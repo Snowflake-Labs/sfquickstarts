@@ -58,7 +58,7 @@ ZLens runs inside your Snowflake account with Snowpark Container Services. It re
 
 ![The ZLens listing on Snowflake Marketplace with the Get button](assets/zlens-marketplace-listing.jpg)
 
-When you get the app, Snowflake gives it what it needs to run: a small compute pool, its own address, and an extra-small warehouse for its queries. ZLens starts by itself. The app's **Permissions** tab shows the three account privileges it asks for (`BIND SERVICE ENDPOINT`, `CREATE COMPUTE POOL` and `CREATE WAREHOUSE`) and the `SNOWFLAKE.CORTEX_USER` database role.
+When you get the app, Snowflake gives it what it needs to run: a small compute pool, its own address, and an extra-small warehouse for its queries. ZLens starts by itself. The app's **Permissions** tab shows the three account privileges it asks for (`BIND SERVICE ENDPOINT`, `CREATE COMPUTE POOL` and `CREATE WAREHOUSE`). It usually also shows the `SNOWFLAKE.CORTEX_USER` database role as granted: Snowflake gives apps access to Cortex.
 
 > **Note:** The **Get** dialog also lists privileges under **Future upgrades**. Snowflake shows that list for every app that asks for its privileges this way. ZLens asks for none of them; the [app's README](https://github.com/duckcode-ai-labs/zlens/blob/main/deploy/snowflake-app/app/README.md) explains the list.
 
@@ -120,13 +120,11 @@ GRANT USAGE ON SCHEMA ZLENS_SAMPLE.TPCH TO APPLICATION ZLENS_APP;
 GRANT SELECT ON ALL TABLES IN SCHEMA ZLENS_SAMPLE.TPCH TO APPLICATION ZLENS_APP;
 ```
 
-ZLens asks Claude through Snowflake Cortex, and its **Ask** page needs the `SNOWFLAKE.CORTEX_USER` database role. If the app's **Permissions** tab does not show `CORTEX_USER` as granted yet, run:
+ZLens asks Claude through Snowflake Cortex. There's usually nothing to grant for that, because Snowflake gives apps access to Cortex. If ZLens says **Ask is not ready**, it shows the one line an ACCOUNTADMIN runs, such as:
 
 ```sql
 GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO APPLICATION ZLENS_APP;
 ```
-
-Without it, Ask is off and everything else works. The rest of this guide uses Ask.
 
 ZLens picks up these changes within a minute, without a restart.
 
@@ -141,17 +139,27 @@ ZLens picks up these changes within a minute, without a restart.
 > **Note:** If Snowsight asks you to select a warehouse before the page opens, pick `ZLENS_APP_WH` (your app's name followed by `_WH`), the app's own warehouse. If the page says **Set up ZLens first** or **One step is missing: grant ZLens a database**, it names the missing step: finish it, and the page moves on at its next check, or press **Check again**. A browser that blocks pop-ups blocks **Open ZLens** too; copy the address from the page instead.
 
 <!-- ------------------------ -->
+## Choose Your Data
+
+The first time ZLens opens, it shows **Choose your data**. It lists the schemas granted to the app with their tables, rows and size, and estimates how long the data checks take and what they cost on the app's warehouse.
+
+1. Leave `TPCH` in `ZLENS_SAMPLE` ticked and select **Read these tables**. ZLens reads names, types, comments and keys first and scans no table, so this takes seconds.
+2. ZLens says **Ready to ask**. Select **Finish setup · Open Ask**.
+
+In the background, ZLens checks the keys and joins on the warehouse and drafts the models.
+
+<!-- ------------------------ -->
 ## Review the Drafted Models
 
-Once it has the database, ZLens reads every schema in it that the app can see and drafts the models: entities, their keys and the joins between them. Within a minute or two, a strip at the top of ZLens says it read 4 tables in ZLENS_SAMPLE and drafted 4 models and 3 joins, and points to the drafts in **Modeling**. Nothing is saved until you review them.
+Within a minute or two, a strip at the top of ZLens says it read 4 tables and views in ZLENS_SAMPLE and drafted 4 models and 3 joins: entities, their keys and the joins between them. Nothing is saved until you review them.
 
-1. Open the drafts from the strip.
+1. In the strip, select **Review the drafts**, then **Review drafts**.
 2. Check the four tables (CUSTOMER, NATION, ORDERS and REGION) and the three joins. ZLens checked each join on the warehouse and marks the ones that passed.
-3. Accept the drafts that passed (**Accept all that passed**), then select **Save**.
+3. Select **Accept all that passed**. ZLens saves the drafts that passed and leaves out anything that needs a look.
 
 ![The review panel: four tables to answer from and three joins, each marked Passed](assets/zlens-review-drafted-models.png)
 
-After you save, **Modeling** shows the four models (Order, Customer, Nation and Region) and the joins between them.
+**Modeling** then shows the four models (Order, Customer, Nation and Region) and the joins between them on its **Map**.
 
 <!-- ------------------------ -->
 ## Ask a Question
@@ -164,7 +172,7 @@ No certified saved query or metric answers this yet, so Claude reads the questio
 
 Select **How it was answered** under the answer to see each step, the SQL that ran, and the checks it passed.
 
-![An AI-generated answer: 3 checks passed, five rows with UNITED STATES first](assets/zlens-ai-generated-answer.png)
+![An AI-generated answer: its checks passed, five rows with UNITED STATES first](assets/zlens-ai-generated-answer.png)
 
 Review the SQL, or certify the query, before relying on an AI-generated answer. The next steps certify it.
 
@@ -193,17 +201,21 @@ N_NATIONKEY,N_NAME,ORDER_REVENUE
 13,JORDAN,1396943500.98
 ```
 
-ZLens already keeps every AI answer as an automatic draft for review. Saving it gives it a name and an owner.
+Saving an AI answer makes it a draft saved query with a name and an owner. A draft never answers questions until someone certifies it.
 
-1. On the nations answer, select **Save as saved query**. Keep the suggested name or type your own, enter an owner (an email, for example `sales-analytics@yourcompany.com`), and select **Save draft**. ZLens opens the saved query; later you find it under **Saved queries**.
-2. In **Compare with the old report**, choose `old-report.csv` and select **Compare**. ZLens says **Matches: 5 of 5 rows, every value**.
-3. Select **Certify**. Because AI wrote this saved query, ZLens first asks you to confirm you reviewed what AI wrote: check its SQL and its result, then select **I reviewed it — certify**.
+1. Under the nations answer, select **Save as saved query**. Keep the suggested name or type your own. The owner is filled in with your Snowflake user; change it to the person or team to ask if you like. Select **Save draft**.
+2. ZLens says **Saved as a draft**. Select **Review it** to open the saved query. Select **Run** and look at the rows it returns. **How it's worked out** says in plain words what the query reads and keeps. Later you find it under **Saved queries**.
+3. Select **⋯** (More) » **Compare with an old report**, choose `old-report.csv`, and select **Compare**. ZLens says **Matches: 5 of 5 rows, every value**.
 
 ![Compare with the old report: Matches: 5 of 5 rows, every value](assets/zlens-compare-old-report.png)
 
+4. Select **Certify**. Because AI wrote this saved query, ZLens shows **One last step: confirm you reviewed it**. Look over its SQL and the rows it returns, then select **I reviewed it — certify**.
+
+![One last step: confirm you reviewed it, with the I reviewed it — certify button and the checks that passed](assets/zlens-certify-review.png)
+
 ZLens matches the file's columns to the answer's by name, ignoring case, spaces and underscores. Claude wrote the answer's SQL, so its columns can be named differently; if they are, change the file's first line to match. When the old report disagrees, ZLens says **Differs** and names the row, the column and both values.
 
-The saved query's receipt records who certified it, the checks it passed, and the comparison with the old report at that time.
+The saved query is now **CERTIFIED**. Its receipt records who certified it, the checks it passed, and the comparison with the old report at that time.
 
 <!-- ------------------------ -->
 ## Ask Again
@@ -212,7 +224,7 @@ Back on the **Ask** page, ask the first question again:
 
 > Which 5 nations had the most order revenue in 1997?
 
-The answer is now **Certified**. ZLens answers from certified saved queries first, so this answer comes from the saved query you certified, not from new SQL.
+The answer is now a **Certified answer**, with the saved query and its owner. ZLens answers from certified saved queries first, so this answer runs the query you reviewed, not new SQL that AI wrote.
 
 ![The same question answered as Certified, from the certified saved query](assets/zlens-certified-answer.png)
 
@@ -240,7 +252,7 @@ DROP APPLICATION ZLENS_APP CASCADE;
 <!-- ------------------------ -->
 ## Conclusion And Resources
 
-You installed ZLens, granted it a copy of the TPC-H sample data and reviewed the models it drafted. You saw an **AI-generated** answer and a **Not in this data** answer. Then you compared the AI-generated answer with an old report's export, certified it, and got it back as **Certified**.
+You installed ZLens, granted it a copy of the TPC-H sample data, chose the data it reads and reviewed the models it drafted. You saw an **AI-generated** answer and a **Not in this data** answer. Then you saved the AI-generated answer as a draft, compared it with an old report's export, certified it, and got it back as **Certified**.
 
 To try it on your own data, grant ZLens one of your databases (the app's README has the lines, including views) and compare the answers people rely on with the reports they use today.
 
