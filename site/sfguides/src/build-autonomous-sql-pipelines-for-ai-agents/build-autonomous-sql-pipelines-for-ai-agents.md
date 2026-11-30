@@ -631,7 +631,7 @@ You should see data flowing through the connector. The flow counters in the Open
 
 ### (Optionally) Import an existing Flow
 
- In the [`4_openflow/Openflow_Kafka_SUMMIT_DE238.json`](4_openflow/Openflow_Kafka_SUMMIT_DE238.json) you can find an example flow, that can be imported in case you get into configuration problems. 
+ In the [`4_openflow/Openflow_Kafka_SUMMIT_DE238.json`](https://github.com/Snowflake-Labs/sfguide-build-autonomous-pipelines-for-ai-agents/blob/main/4_openflow/Openflow_Kafka_SUMMIT_DE238.json) you can find an example flow, that can be imported in case you get into configuration problems. 
 
 You drag-and-drop a new `Processor Group` in the main canvas, and import the file as in the screen bellow.
 
@@ -789,7 +789,7 @@ This generates 50 orders with a 10% fraud rate, meaning roughly 5 orders will ha
 
 ### Score Payments Using the Notebook
 
-Open the [`5_fraud_detection/fraud_detection_notebook.ipynb`](5_fraud_detection/fraud_detection_notebook.ipynb) notebook in Snowflake Notebooks or your local Jupyter environment.
+Open the [`5_fraud_detection/fraud_detection_notebook.ipynb`](https://github.com/Snowflake-Labs/sfguide-build-autonomous-pipelines-for-ai-agents/blob/main/5_fraud_detection/fraud_detection_notebook.ipynb) notebook in Snowflake Notebooks or your local Jupyter environment.
 
 **Snowflake Notebooks setup:** When you create or import the notebook in Snowsight (Projects → Workspaces → Upload Files), you'll need to configure your default compute service:
 
@@ -961,7 +961,7 @@ We'll use **Cortex Code** to generate the semantic view SQL from a natural langu
 
 ### The Prompt
 
-Open Cortex Code (in Snowsight or the Cortex Code CLI) and paste the following prompt from [`6_cortex-agent/create_semantic_view_prompt.txt`](6_cortex-agent/create_semantic_view_prompt.txt):
+Open Cortex Code (in Snowsight or the Cortex Code CLI) and paste the following prompt from [`6_cortex-agent/create_semantic_view_prompt.txt`](https://github.com/Snowflake-Labs/sfguide-build-autonomous-pipelines-for-ai-agents/blob/main/6_cortex-agent/create_semantic_view_prompt.txt):
 
 ```text
 Create a semantic view named SUMMIT_DB_DEV.ANALYTICS.TMS_SEMANTIC_VIEW over the following views
@@ -992,7 +992,7 @@ Cortex Code will generate a `CREATE SEMANTIC VIEW` statement with tables, relati
 
 ### The Generated SQL
 
-Explore the generated SQL. There is one for backup here as well [`6_cortex-agent/create_semantic_view.sql`](6_cortex-agent/create_semantic_view.sql). Here are the key elements:
+Explore the generated SQL. There is one for backup here as well [`6_cortex-agent/create_semantic_view.sql`](https://github.com/Snowflake-Labs/sfguide-build-autonomous-pipelines-for-ai-agents/blob/main/6_cortex-agent/create_semantic_view.sql). Here are the key elements:
 
 **Tables** — Maps 5 analytics views with primary keys, synonyms, and business descriptions:
 
@@ -1082,7 +1082,7 @@ Now let's create a conversational agent that uses the semantic view to answer qu
 
 ### The Prompt
 
-Open Cortex Code and use the prompt from [`6_cortex-agent/create_agent_prompt.txt`](6_cortex-agent/create_agent_prompt.txt):
+Open Cortex Code and use the prompt from [`6_cortex-agent/create_agent_prompt.txt`](https://github.com/Snowflake-Labs/sfguide-build-autonomous-pipelines-for-ai-agents/blob/main/6_cortex-agent/create_agent_prompt.txt):
 
 ```text
 Create a Cortex Agent named SUMMIT_DB_DEV.ANALYTICS.TMS_AGENT that uses the semantic view SUMMIT_DB_DEV.ANALYTICS.TMS_SEMANTIC_VIEW as its data source.
@@ -1104,7 +1104,7 @@ Use the local repository to get information about schema objects.
 
 ### Agent Configuration
 
-Explore the generated SQL, there is one. backup here as well at [`6_cortex-agent/create_agent.sql`](6_cortex-agent/create_agent.sql):
+Explore the generated SQL, there is one. backup here as well at [`6_cortex-agent/create_agent.sql`](https://github.com/Snowflake-Labs/sfguide-build-autonomous-pipelines-for-ai-agents/blob/main/6_cortex-agent/create_agent.sql):
 
 **Tools** — The agent uses two tools:
 - `cortex_analyst_text_to_sql` — translates natural language to SQL using the semantic view
@@ -1180,7 +1180,7 @@ Now let's use **Cortex Code** to vibe-code a Streamlit in Snowflake (SiS) operat
 
 ### Prepare the Prompt
 
-The prompt file is already provided at [`7_streamlit/create_streamlit_app_prompt.txt`](7_streamlit/create_streamlit_app_prompt.txt). It instructs Cortex Code to build a multi-page Streamlit app with:
+The prompt file is already provided at [`7_streamlit/create_streamlit_app_prompt.txt`](https://github.com/Snowflake-Labs/sfguide-build-autonomous-pipelines-for-ai-agents/blob/main/7_streamlit/create_streamlit_app_prompt.txt). It instructs Cortex Code to build a multi-page Streamlit app with:
 
 - **Dashboard** — KPIs (total orders, packages in transit, fraud alerts, avg transit hours) and trend charts
 - **Package Tracking** — Searchable, filterable table of all packages

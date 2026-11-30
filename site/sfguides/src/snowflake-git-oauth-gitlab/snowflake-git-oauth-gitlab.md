@@ -197,4 +197,4 @@ You configured OAuth2 between Snowflake and GitLab, and your team can now sign i
 - [Connect to a Git repository over a public network](https://docs.snowflake.com/en/developer-guide/git/git-setting-up-public)
 - [`CREATE API INTEGRATION` SQL reference](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration)
 - [GitLab — Configure GitLab as an OAuth 2.0 authentication identity provider](https://docs.gitlab.com/ee/integration/oauth_provider.html)
-- Companion guides: [Azure DevOps](../snowflake-git-oauth-azure-devops/snowflake-git-oauth-azure-devops.md), [Bitbucket](../snowflake-git-oauth-bitbucket/snowflake-git-oauth-bitbucket.md)
+- Companion guides: [Azure DevOps](https://www.snowflake.com/en/developers/guides/snowflake-git-oauth-azure-devops/), [Bitbucket](https://www.snowflake.com/en/developers/guides/snowflake-git-oauth-bitbucket/)
