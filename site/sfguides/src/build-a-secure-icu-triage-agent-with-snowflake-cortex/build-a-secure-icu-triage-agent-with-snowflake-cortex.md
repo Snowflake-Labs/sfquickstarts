@@ -6,8 +6,6 @@ categories: snowflake-site:taxonomy/solution-center/certification/quickstart
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
-fork repo link: <optional but modify to link to your repo>
-open in snowflake: <optional but modify to link into the product>
 
 # Build a Secure ICU Triage Agent with Snowflake Cortex
 <!-- ------------------------ -->
@@ -51,7 +49,7 @@ The guide follows two Snowflake Notebooks:
 ## Import the Notebooks
 
 1. In Snowsight, open **Projects » Workspaces**.
-2. Upload `icu_triage.ipynb` and `icu_security_hardening.ipynb` to your workspace.
+2. Upload [site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_triage.ipynb](assets/icu_triage.ipynb) and [site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_security_hardening.ipynb](assets/icu_security_hardening.ipynb) to your workspace.
 3. Open each notebook and connect it to a notebook service (a default CPU service is fine).
 
 Run the cells in this order:
@@ -619,6 +617,23 @@ ORDER BY METRIC_NAME;
 ```
 
 Give each iteration a new `run_name` (for example `icu-prompt-v2`), so you can compare runs after you change the instructions or tools.
+
+<!-- ------------------------ -->
+
+## Clean-up
+
+We can now remove all the resources created for this quickstart.
+
+Ensure that you are stopping the running application, press `ctrl+c` in the terminal.
+
+In the Snowflake Snowsight interface, drop the database, warehouse and role created:
+
+```sql
+DROP WAREHOUSE ICU_ANALYTICS_WH;
+DROP DATABASE ICU_TRIAGE_DB;
+USE ROLE ACCOUNTADMIN;
+DROP ROLE ICU_TRIAGE_ADMIN_ROLE;
+```
 
 <!-- ------------------------ -->
 ## Conclusion And Resources
