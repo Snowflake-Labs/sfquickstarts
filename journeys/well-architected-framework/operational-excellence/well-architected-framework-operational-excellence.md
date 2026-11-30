@@ -1358,7 +1358,7 @@ based on its classification.
     setting the appropriate tags on tables and columns as they are
     created (e.g., ALTER TABLE ... MODIFY COLUMN email SET TAG pii_level
     = 'HIGH'). With DCM Projects, tags are attached in the definitions
-    with `ATTACH TAG` statements, and every deployment reconciles the
+    with `ATTACH TAG` statements (preview), and every deployment reconciles the
     declared tag assignments, so a tag removed or changed outside the
     pipeline is restored on the next deployment.
 
