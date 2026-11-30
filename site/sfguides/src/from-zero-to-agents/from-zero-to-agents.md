@@ -59,7 +59,7 @@ Run [setup.sql](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site
 
 ### What Gets Provisioned
 
-- **Infrastructure:** Provisions the `dash_wh_si` warehouse and `snowflake_intelligence` database. Snowflake CoWork was previously called Snowflake Intelligence, so some object and role names still use the old name.
+- **Infrastructure:** Provisions the `dash_wh_si` warehouse and `snowflake_intelligence` database. 
 - **Ingestion:** Loads **structured metrics** (campaign spend, product sales) and **unstructured transcripts** (`support_cases`)
 
 <!-- ------------------------ -->
