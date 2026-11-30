@@ -502,17 +502,17 @@ increase efficiency and capability.
   every change is versioned and peer-reviewed. The same definitions,
   parameterized per environment, are deployed to dev, staging and
   production. Define your CI/CD pipeline so that it automatically runs
-  `PLAN` when a change is proposed for review and `DEPLOY` when it is
-  merged. `PLAN` previews the exact changes and catches deployment
+  DCM PLAN when a change is proposed for review and DCM DEPLOY when it
+  is merged. DCM PLAN previews the exact changes and catches deployment
   failures before they happen. You can also run checks against the
-  `PLAN` output to ensure that new code changes do not violate your
+  DCM PLAN output to ensure that new code changes do not violate your
   security and cost guidelines. Each deployment is also kept as an
-  auditable artifact, so you can trace what changed, when and why.
+  auditable artifact, so you can trace what changed and when, while Git records why.
   Removing a definition drops the object on the next deployment, so the
   definition files remain a complete inventory of what the project
   manages. Projects can be authored in Snowsight Workspaces, the
-  Snowflake CLI, or Cortex Code. See the
-  [supported object types](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-overview)
+  Snowflake CLI, or CoCo. See the
+  [supported object types](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-supported-entities)
   for current coverage.
 
 - **Empower teams with self-service:** The goal of automation is to
@@ -1619,7 +1619,8 @@ ensures consistency.
   code is merged. This streamlines onboarding and enforces best
   practices automatically.
 
-These CI/CD pipelines can use the Snowflake CLI, Snowflake's first-party
+These CI/CD pipelines can use the
+[Snowflake CLI](https://docs.snowflake.com/en/developer-guide/cicd), Snowflake's first-party
 CI/CD integrations, or the [Snowflake Connector for
 Python](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector)
 to deploy objects against Snowflake environments. For DCM Projects, the
@@ -1636,11 +1637,11 @@ be prohibited.
 
 - **Declarative management with DCM Projects:** Developers change the
   `DEFINE` statements of the objects they work on in a feature branch.
-  On every pull request, the CI pipeline runs a DCM `PLAN` against the
+  On every pull request, the CI pipeline runs DCM PLAN against the
   target environment and posts the changeset to the pull request, so
   reviewers see the exact object changes the code change will cause, and
-  a failed `PLAN` blocks the merge. After the merge, the CD pipeline
-  runs DCM `DEPLOY` through a dedicated service user. See
+  a failed DCM PLAN blocks the merge. After the merge, the CD pipeline
+  runs DCM DEPLOY through a dedicated service user. See
   [Collaboration and CI/CD for DCM Projects](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-cicd).
 
 - **Production access through the pipeline only:** Grant the role that
