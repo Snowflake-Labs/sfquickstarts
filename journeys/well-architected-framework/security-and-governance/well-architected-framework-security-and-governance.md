@@ -300,9 +300,10 @@ and grants outside the deployment pipeline.
 
 **Declarative data protection**
 
-Masking policies and row access policies can be defined and attached in
-code in the same DCM Project, and tags can be attached to objects with
-`ATTACH TAG`. As with RBAC, every policy and tag assignment defined in
+Masking policies and row access policies can be defined in code in the
+same DCM Project and attached with `ATTACH MASKING POLICY` and
+`ATTACH ROW ACCESS POLICY` (preview), and tags can be attached to objects
+with `ATTACH TAG` (preview). As with RBAC, every policy and tag assignment defined in
 the project is versioned and auditable, so Git and the deployment history
 show which of these protections were deployed and when. Policies and
 tags attached outside the project are not part of this record and still
