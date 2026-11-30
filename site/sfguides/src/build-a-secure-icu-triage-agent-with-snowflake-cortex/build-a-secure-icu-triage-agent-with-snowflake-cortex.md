@@ -2,7 +2,7 @@ author: Parshu Anantharam
 id: build-a-secure-icu-triage-agent-with-snowflake-cortex
 language: en
 summary: Build an ICU triage Cortex Agent over structured vitals and unstructured clinical notes, harden it with layered AI security controls, attack it, and evaluate it.
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
