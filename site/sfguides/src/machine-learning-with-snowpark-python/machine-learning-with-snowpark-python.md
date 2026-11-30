@@ -294,7 +294,7 @@ _**Note:** This will require a docker process running on the local machine, e.g.
 * Start up the *astrocloud* instance by running `astro dev start` in the repo directory.
 * After a few mins you will have an Airflow instance running at http://localhost:8080.
 
-_**Note:** The `Dockerfile` file for this project has been modified to make things run quicker, see [the Dockerfile](Dockerfile) for details._
+_**Note:** The `Dockerfile` file for this project has been modified to make things run quicker, see [the Dockerfile](https://github.com/Snowflake-Labs/sfguide-citibike-ml-snowpark-python/blob/main/Dockerfile) for details._
 
 
 <!-- ------------------------ -->
