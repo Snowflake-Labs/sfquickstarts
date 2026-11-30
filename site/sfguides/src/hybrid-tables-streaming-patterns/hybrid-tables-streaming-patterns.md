@@ -809,7 +809,7 @@ You can now:
 
 - [Analytics Patterns for Hybrid Tables](https://www.snowflake.com/en/developers/guides/hybrid-tables-analytics-patterns/)
 - [Data Management and Operations Patterns](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/)
-- [Architectural Patterns Overview and Decision Matrix](https://www.snowflake.com/en/developers/guides/hybrid-tables-architectural-patterns/)
+- [Getting Started with Hybrid Tables](https://www.snowflake.com/en/developers/guides/getting-started-with-hybrid-tables/)
 - [Connecting Applications to Hybrid Tables](https://www.snowflake.com/en/developers/guides/hybrid-tables-application-connectors/)
 - [Best Practices for Hybrid Tables](https://docs.snowflake.com/en/user-guide/tables-hybrid-best-practices)
 - [Notification Integrations](https://docs.snowflake.com/en/sql-reference/sql/create-notification-integration)
