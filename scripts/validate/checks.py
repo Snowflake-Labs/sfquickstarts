@@ -338,7 +338,7 @@ def check_frontmatter(content: Content) -> dict[str, Any] | None:
 
 
 def corpus_markdown(root: Path) -> list[tuple[str, Path]]:
-    """Return (name, path) for every guide and journey topic in the checked-out repo."""
+    """Return active guide and journey markdown in the checked-out repository."""
     found = []
     quickstarts = root / QUICKSTART_PREFIX
     if quickstarts.is_dir():
@@ -346,13 +346,16 @@ def corpus_markdown(root: Path) -> list[tuple[str, Path]]:
             if not folder.is_dir() or folder.name.startswith("_"):
                 continue
             markdown = folder / f"{folder.name}.md"
-            if markdown.is_file():
+            if markdown.is_file() and md.field(md.read(markdown), "status") != "Archived":
                 found.append((folder.name, markdown))
 
     journeys = root / JOURNEY_PREFIX
     if journeys.is_dir():
         for markdown in sorted(journeys.glob("*/*/*.md")):
-            if markdown.name.lower() != "readme.md":
+            if (
+                markdown.name.lower() != "readme.md"
+                and md.field(md.read(markdown), "status") != "Archived"
+            ):
                 found.append((f"{JOURNEY_PREFIX}{markdown.parent.name}", markdown))
 
     return found
