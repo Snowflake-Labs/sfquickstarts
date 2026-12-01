@@ -177,4 +177,4 @@ You configured OAuth2 between Snowflake and Azure DevOps via Microsoft Entra ID,
 - [`CREATE API INTEGRATION` SQL reference](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration)
 - [Microsoft Entra — Register an application](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app)
 - [Azure DevOps OAuth scopes](https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/oauth)
-- Companion guides: [GitLab](../snowflake-git-oauth-gitlab/snowflake-git-oauth-gitlab.md), [Bitbucket](../snowflake-git-oauth-bitbucket/snowflake-git-oauth-bitbucket.md)
+- Companion guides: [GitLab](https://www.snowflake.com/en/developers/guides/snowflake-git-oauth-gitlab/), [Bitbucket](https://www.snowflake.com/en/developers/guides/snowflake-git-oauth-bitbucket/)
