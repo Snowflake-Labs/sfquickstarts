@@ -632,7 +632,7 @@ In the Snowflake Snowsight interface, drop the database, warehouse and role crea
 DROP WAREHOUSE ICU_ANALYTICS_WH;
 DROP DATABASE ICU_TRIAGE_DB;
 USE ROLE ACCOUNTADMIN;
-DROP ROLE ICU_TRIAGE_ADMIN_ROLE;
+DROP ROLE ICU_TRIAGE_ADMIN;
 ```
 
 <!-- ------------------------ -->
@@ -647,7 +647,7 @@ You built a clinical decision-support agent over hybrid data, added six layers o
 - How to audit security events and evaluate agent quality
 
 ### Related Resources
-- <link to github code repo>
+- [https://github.com/Snowflake-Labs/sfquickstarts/tree/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex](GitHub respository)
 - [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
 - [Cortex Agent evaluations](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-evaluations)
 - [EXECUTE_AI_EVALUATION](https://docs.snowflake.com/en/sql-reference/functions/execute_ai_evaluation)
