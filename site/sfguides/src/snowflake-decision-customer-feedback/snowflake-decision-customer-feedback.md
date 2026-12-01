@@ -56,7 +56,7 @@ Duration: 5 minutes
 
 ### Import the Notebook
 
-1. Download [snowflake_decision_customer_feedback_quickstart.ipynb](assets/snowflake_decision_customer_feedback_quickstart.ipynb). For a GitHub-hosted notebook, select **Download raw file**.
+1. Download [snowflake_decision_customer_feedback_quickstart.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/snowflake-decision-customer-feedback/assets/snowflake_decision_customer_feedback_quickstart.ipynb). For a GitHub-hosted notebook, select **Download raw file**.
 2. In Snowsight, go to **Projects > Workspaces**.
 3. Click **+ Add new > Upload files** and select the downloaded `.ipynb` file.
 4. Open the notebook and select an available query warehouse and a role with the privileges listed above.
@@ -773,7 +773,7 @@ This is a static sample of individual messages. Its counts do not represent uniq
 
 ### Related Resources
 
-- [Customer feedback notebook used in this guide](assets/snowflake_decision_customer_feedback_quickstart.ipynb)
+- [Customer feedback notebook used in this guide](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/snowflake-decision-customer-feedback/assets/snowflake_decision_customer_feedback_quickstart.ipynb)
 - [Snowflake Decision preview documentation](https://docs.snowflake.com/en/LIMITEDACCESS/snowflake-cortex/ai-complete-snowflake-decision)
 - [Snowflake Decision request and response example](https://www.snowflake.com/en/blog/snowflake-decision-cortex-ai-functions/)
 - [AI_COMPLETE and error behavior](https://docs.snowflake.com/en/sql-reference/functions/ai_complete)
