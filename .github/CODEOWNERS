@@ -21,3 +21,15 @@ site/sfguides/src/snowflake-northstar-data-engineering/ @snowflake-labs/northsta
 
 # Horizon data governance agentic HOL guide
 site/sfguides/src/getting-started-with-horizon-for-data-governance-in-snowflake/ @sfc-gh-sgassauerfleissner @sfc-gh-mtakada @sfc-gh-myanase
+
+# Hybrid Tables guides (Transactional / Unistore team)
+site/sfguides/src/getting-started-with-hybrid-tables/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/build-a-data-application-with-hybrid-tables/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/hybrid-tables-serving-layer/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/hybrid-tables-write-optimization/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/hybrid-tables-standard-to-hybrid-migration/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/hybrid-tables-secondary-index-design/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/hybrid-tables-performance-optimization-primer/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/hybrid-tables-jmeter-performance-testing/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/hybrid-tables-application-connectors/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/kafka-interactive-tables-streaming/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
