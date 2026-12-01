@@ -23,7 +23,7 @@ site/sfguides/src/snowflake-northstar-data-engineering/ @snowflake-labs/northsta
 site/sfguides/src/getting-started-with-horizon-for-data-governance-in-snowflake/ @sfc-gh-sgassauerfleissner @sfc-gh-mtakada @sfc-gh-myanase
 
 # Hybrid Tables guides (Transactional / Unistore team)
-site/sfguides/src/getting-started-with-hybrid-tables/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/getting-started-with-hybrid-tables/ @Snowflake-Labs/oltp-maintainers
 site/sfguides/src/build-a-data-application-with-hybrid-tables/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
 site/sfguides/src/hybrid-tables-serving-layer/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
 site/sfguides/src/hybrid-tables-write-optimization/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
