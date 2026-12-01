@@ -24,7 +24,7 @@ This guide provides a hands-on experience in building and evaluating an AI agent
 
 ### What You’ll Need 
 - A [GitHub](https://github.com/) Account 
-- Access to a snowflake account. If you do not have an account, sign up for a [trial account here](signup.snowflake.com/?utm_source=&utm_medium=webinar&utm_campaign=em-gb-en-&utm_content=-evp-build-london-lab)
+- Access to a snowflake account. If you do not have an account, sign up for a [trial account here](https://signup.snowflake.com/?utm_source=&utm_medium=webinar&utm_campaign=em-gb-en-&utm_content=-evp-build-london-lab)
 
 
 ### What You’ll Build 
@@ -36,7 +36,7 @@ This guide provides a hands-on experience in building and evaluating an AI agent
 ## Getting Started
 
 ### Setup
-- Log into your Snowflake account. If you do not have an account, sign up for a [trial account here](signup.snowflake.com/?utm_source=&utm_medium=webinar&utm_campaign=em-gb-en-&utm_content=-evp-build-london-lab)
+- Log into your Snowflake account. If you do not have an account, sign up for a [trial account here](https://signup.snowflake.com/?utm_source=&utm_medium=webinar&utm_campaign=em-gb-en-&utm_content=-evp-build-london-lab)
 - Go to the Snowflake Marketplace.
 - Find the Clinical Trials Database:
     - Search for "clinical trials".

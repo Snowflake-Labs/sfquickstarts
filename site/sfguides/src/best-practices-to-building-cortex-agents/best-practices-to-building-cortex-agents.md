@@ -593,7 +593,7 @@ The setup flow for MCP connectors is:
 -   **Disable rather than drop integrations during maintenance.** Disabling preserves configuration and secrets while immediately blocking tool invocations. Dropping is permanent.
 -   **Use hyphens, not underscores, in hostnames.** Hostnames containing underscores cause connection issues.
 
-👉 [*Getting Started with MCP Connectors*](https://www.snowflake.com/en/developers/guides/getting-started-with-mcp-connectors/)
+👉 [*Getting Started with MCP Connectors*](https://www.snowflake.com/en/developers/guides/sfguide-getting-started-with-mcp-connectors/)
 
 ### Help users find and use your agent effectively
 
@@ -862,10 +862,10 @@ By following these best practices, you can confidently build **Cortex Agents** t
 
 ## Additional resources
 - [Snowflake CoWork Documentation](https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork)
-- Guide: [Best Practices for Evaluating Cortex Agents](https://www.snowflake.com/en/developers/guides/best-practices-to-evaluating-cortex-agents/)
+- Guide: [Best Practices for Evaluating Cortex Agents](https://www.snowflake.com/en/developers/guides/best-practices-for-evaluating-cortex-agents/)
 - Guide: [Getting started with Snowflake CoWork](https://www.snowflake.com/en/developers/guides/getting-started-with-cowork/)
 - Guide: [Getting started with Snowflake CoWork and Cortex Knowledge Extensions (CKEs)](https://www.snowflake.com/en/developers/guides/getting-started-with-cowork-and-cke/)
-- Guide: [Getting Started with MCP Connectors](https://www.snowflake.com/en/developers/guides/getting-started-with-mcp-connectors/)
+- Guide: [Getting Started with MCP Connectors](https://www.snowflake.com/en/developers/guides/sfguide-getting-started-with-mcp-connectors/)
 - [Code execution tool documentation](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-code-execution-tool)
 - [MCP Connectors documentation](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp-connectors)
 - [More Snowflake Guides](https://www.snowflake.com/en/developers/guides/)

@@ -555,7 +555,7 @@ Congratulations! You've built a real-time fraud detection system using the Snowf
 
 ### Related Resources
 - [Serving Online Features (Postgres)](https://docs.snowflake.com/en/developer-guide/snowflake-ml/feature-store/online-feature-store)
-- [Online Feature Store Quickstart Notebook](assets/online_feature_store_fraud_detection.ipynb)
+- [Online Feature Store Quickstart Notebook](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/intro-to-online-feature-store-with-postgres-in-snowflake/assets/online_feature_store_fraud_detection.ipynb)
 - [Snowflake Feature Store Documentation](https://docs.snowflake.com/en/developer-guide/snowflake-ml/feature-store/overview)
 - [Ingest API Reference](https://docs.snowflake.com/developer-guide/snowflake-ml/feature-store/online-feature-store-ingest-api-reference)
 - [Query API Reference](https://docs.snowflake.com/developer-guide/snowflake-ml/feature-store/online-feature-store-query-api-reference)
