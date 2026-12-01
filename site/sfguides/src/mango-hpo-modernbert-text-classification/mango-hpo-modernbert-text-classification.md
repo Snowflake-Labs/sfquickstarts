@@ -32,9 +32,9 @@ This guide demonstrates building a **production-grade distributed text classific
 
 | File | Description |
 |------|-------------|
-| [src/setup.sql](src/setup.sql) | Database, schema, stages, and table DDL |
-| [src/cfpb_pipeline.py](src/cfpb_pipeline.py) | Complete Python pipeline implementation |
-| [src/requirements.txt](src/requirements.txt) | Python package dependencies |
+| [src/setup.sql](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/setup.sql) | Database, schema, stages, and table DDL |
+| [src/cfpb_pipeline.py](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/cfpb_pipeline.py) | Complete Python pipeline implementation |
+| [src/requirements.txt](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/requirements.txt) | Python package dependencies |
 
 ### Prerequisites
 - Snowflake account with Container Runtime enabled
@@ -99,7 +99,7 @@ Run the SQL setup script to create all required database objects.
 
 ### Download Setup Script
 
-<button>[Download setup.sql](src/setup.sql)</button>
+<button>[Download setup.sql](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/setup.sql)</button>
 
 ### Quick Setup
 
@@ -117,7 +117,7 @@ CREATE STAGE IF NOT EXISTS ML_ARTIFACTS_STAGE DIRECTORY = (ENABLE = TRUE);
 CREATE STAGE IF NOT EXISTS RAW_DATA_STAGE DIRECTORY = (ENABLE = TRUE);
 ```
 
-> **Full Setup**: See [src/setup.sql](src/setup.sql) for complete DDL including tables, file formats, and verification queries.
+> **Full Setup**: See [src/setup.sql](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/setup.sql) for complete DDL including tables, file formats, and verification queries.
 
 ### Tables Created
 
@@ -173,12 +173,12 @@ The complete pipeline is implemented in `src/cfpb_pipeline.py`.
 
 ### Download Files
 
-<button>[Download cfpb_pipeline.py](src/cfpb_pipeline.py)</button>
-<button>[Download requirements.txt](src/requirements.txt)</button>
+<button>[Download cfpb_pipeline.py](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/cfpb_pipeline.py)</button>
+<button>[Download requirements.txt](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/requirements.txt)</button>
 
 ### Dependencies
 
-Install required packages (from [src/requirements.txt](src/requirements.txt)):
+Install required packages (from [src/requirements.txt](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/requirements.txt)):
 
 ```bash
 pip install arm-mango>=1.3.0 scikit-learn>=1.3.0 pandas numpy
@@ -186,7 +186,7 @@ pip install arm-mango>=1.3.0 scikit-learn>=1.3.0 pandas numpy
 
 ### Configuration
 
-The pipeline uses a configuration dataclass defined in [src/cfpb_pipeline.py](src/cfpb_pipeline.py):
+The pipeline uses a configuration dataclass defined in [src/cfpb_pipeline.py](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/cfpb_pipeline.py):
 
 ```python
 @dataclass
@@ -214,7 +214,7 @@ PARAM_SPACE = {
 
 ### DPF Worker Function
 
-The `process_text_partition()` function in [src/cfpb_pipeline.py](src/cfpb_pipeline.py) runs on each worker node:
+The `process_text_partition()` function in [src/cfpb_pipeline.py](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/cfpb_pipeline.py) runs on each worker node:
 
 1. Filters valid records with text narratives
 2. Applies TF-IDF vectorization (5000 features, bigrams)
@@ -235,7 +235,7 @@ Execute the pipeline in a Snowflake Notebook with Container Runtime.
 
 ### Step 2: Upload Pipeline Code
 
-Upload [src/cfpb_pipeline.py](src/cfpb_pipeline.py) to your notebook environment or paste inline.
+Upload [src/cfpb_pipeline.py](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/cfpb_pipeline.py) to your notebook environment or paste inline.
 
 ### Step 3: Install Dependencies
 
@@ -329,9 +329,9 @@ You've built a distributed text classification pipeline using Mango HPO and Snow
 
 | File | Description |
 |------|-------------|
-| [src/setup.sql](src/setup.sql) | Complete SQL DDL |
-| [src/cfpb_pipeline.py](src/cfpb_pipeline.py) | Full Python implementation |
-| [src/requirements.txt](src/requirements.txt) | Dependencies |
+| [src/setup.sql](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/setup.sql) | Complete SQL DDL |
+| [src/cfpb_pipeline.py](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/cfpb_pipeline.py) | Full Python implementation |
+| [src/requirements.txt](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/mango-hpo-modernbert-text-classification/src/requirements.txt) | Dependencies |
 
 ### Related Resources
 

@@ -67,14 +67,14 @@ All screenshots are from Snowsight Workspace notebook runs. Their numbers come f
    - vision: `vision.py`
 2. Use a CPU pool for the weight-space and support notebooks and a GPU pool for vision.
 3. The weight-space notebook needs no tables and no installs beyond NumPy. The support notebook needs DSPy with the `deno` extra (`dspy[deno]>=3.5`), which provides `dspy.RLM` and `dspy.PythonInterpreter`. Supply packages through the Snowflake artifact repository or an approved external access integration.
-4. Run [`assets/setup.sql`](assets/setup.sql) only for the support publishing path, under a write-enabled demo role. It creates `RACO_RLM_DEMO.PUBLIC` and synthetic-only objects.
+4. Run [`assets/setup.sql`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/snowflake-raco-rlm-demo/assets/setup.sql) only for the support publishing path, under a write-enabled demo role. It creates `RACO_RLM_DEMO.PUBLIC` and synthetic-only objects.
 
 > **Note:** each paid section is off by default (`RUN_MODEL`, `RUN_BASELINE`, `SAVE_RESULT`). Run every notebook top to bottom once for the free path before you enable model calls.
 
 <!-- ------------------------ -->
 ## Repair Network Weights
 
-Open [`assets/weight_space_programming.ipynb`](assets/weight_space_programming.ipynb). A frontier **writer** LM repairs a small trained network by editing its weights directly, with no gradients and no training. The method comes from *Sparks of Weight-Space Programming* (Takehi, Teoh, Zhang, Khattab, MIT CSAIL, 2026), which `dspy-wsp` packages as a DSPy optimizer.
+Open [`assets/weight_space_programming.ipynb`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/snowflake-raco-rlm-demo/assets/weight_space_programming.ipynb). A frontier **writer** LM repairs a small trained network by editing its weights directly, with no gradients and no training. The method comes from *Sparks of Weight-Space Programming* (Takehi, Teoh, Zhang, Khattab, MIT CSAIL, 2026), which `dspy-wsp` packages as a DSPy optimizer.
 
 **The student** is a NumPy MLP (10 → 32 → 32 → 3), trained in the notebook to route tickets to billing, technical or account. Three of its ten features (`caps_ratio`, `emoji_count`, `ticket_length`) never affect the labels. The harness then **plants a failure**: a rank-1 shortcut in `block1` that turns one of those features into a push toward one class. The writer isn't told this.
 
@@ -189,7 +189,7 @@ Put `miles_verifier.py`, `weight_space.py` and `weight_space_xor.py` on the work
 <!-- ------------------------ -->
 ## Classify Support Tickets
 
-Open [`assets/support_rlm.ipynb`](assets/support_rlm.ipynb). Here the proposer is a DSPy **RLM**, and it proposes a ticket classification plus evidence. Its generated code runs only in `dspy.PythonInterpreter` (Deno/Pyodide), which has no Snowflake session. Model calls go through `SnowflakeCompleteEngine`, which issues parameterized `AI_COMPLETE` queries over the active session, so no PAT or model HTTP endpoint is needed.
+Open [`assets/support_rlm.ipynb`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/snowflake-raco-rlm-demo/assets/support_rlm.ipynb). Here the proposer is a DSPy **RLM**, and it proposes a ticket classification plus evidence. Its generated code runs only in `dspy.PythonInterpreter` (Deno/Pyodide), which has no Snowflake session. Model calls go through `SnowflakeCompleteEngine`, which issues parameterized `AI_COMPLETE` queries over the active session, so no PAT or model HTTP endpoint is needed.
 
 ### Configure the sandbox and engine
 
@@ -213,7 +213,7 @@ Open [`assets/support_rlm.ipynb`](assets/support_rlm.ipynb). Here the proposer i
 
 ### Optional: Search, agent and evaluation
 
-Run [`assets/search.sql`](assets/search.sql) only after a validated issue exists. Then deploy [`assets/support_agent.agent.yaml`](assets/support_agent.agent.yaml) and run the managed evaluation in [`assets/agent_eval.yaml`](assets/agent_eval.yaml). Search, the agent and the evaluation each incur cost.
+Run [`assets/search.sql`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/snowflake-raco-rlm-demo/assets/search.sql) only after a validated issue exists. Then deploy [`assets/support_agent.agent.yaml`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/snowflake-raco-rlm-demo/assets/support_agent.agent.yaml) and run the managed evaluation in [`assets/agent_eval.yaml`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/snowflake-raco-rlm-demo/assets/agent_eval.yaml). Search, the agent and the evaluation each incur cost.
 
 ### Compare the three approaches
 
@@ -304,7 +304,7 @@ Nothing in this guide creates an ontology draft, approval, association or bindin
 <!-- ------------------------ -->
 ## Verify RaCo Keypoints with Kornia
 
-Open [`assets/vision_raco_kornia.ipynb`](assets/vision_raco_kornia.ipynb) on a GPU pool.
+Open [`assets/vision_raco_kornia.ipynb`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/snowflake-raco-rlm-demo/assets/vision_raco_kornia.ipynb) on a GPU pool.
 
 ![RaCo, ALIKED and LightGlue initialized; RaCo weights loaded from a local checkpoint](assets/raco-checkpoint.png)
 
