@@ -144,7 +144,7 @@ Duration: 2
 
 | Guide | What you build | Skill level |
 |-------|---------------|-------------|
-| [Architectural Patterns — Overview](https://quickstarts.snowflake.com/guide/hybrid-tables-architectural-patterns/) | Decision matrix for all HT patterns | Beginner |
+| [Getting Started with Hybrid Tables](https://www.snowflake.com/en/developers/guides/getting-started-with-hybrid-tables/) | First schema, CRUD operations and indexes | Beginner |
 | [Analytics Patterns](https://quickstarts.snowflake.com/guide/hybrid-tables-analytics-patterns/) | Task snapshot pipeline, Dynamic Tables, Materialized Views, precomputed KPI serving | Intermediate |
 | [Streaming and Change Detection Patterns](https://quickstarts.snowflake.com/guide/hybrid-tables-streaming-patterns/) | HT ingest buffer, watermark CDC, outbound event notifications | Intermediate |
 | [Operations Patterns](https://quickstarts.snowflake.com/guide/hybrid-tables-operations-patterns/) | Fan-in aggregation, hot/cold tiering, alert-based monitoring | Intermediate |
