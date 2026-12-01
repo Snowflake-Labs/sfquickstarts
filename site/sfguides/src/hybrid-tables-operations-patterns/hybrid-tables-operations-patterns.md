@@ -583,7 +583,7 @@ You can now:
 
 - [Analytics Patterns for Hybrid Tables](https://www.snowflake.com/en/developers/guides/hybrid-tables-analytics-patterns/)
 - [Streaming and Change Detection Patterns](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/)
-- [Architectural Patterns Overview and Decision Matrix](https://www.snowflake.com/en/developers/guides/hybrid-tables-architectural-patterns/)
+- [Getting Started with Hybrid Tables](https://www.snowflake.com/en/developers/guides/getting-started-with-hybrid-tables/)
 - [Best Practices for Hybrid Tables](https://docs.snowflake.com/en/user-guide/tables-hybrid-best-practices)
 - [AGGREGATE_QUERY_HISTORY View](https://docs.snowflake.com/en/sql-reference/account-usage/aggregate_query_history)
 - [Snowflake Alerts](https://docs.snowflake.com/en/user-guide/alerts)

@@ -27,8 +27,14 @@ OTHER = (
 )
 
 
-def guide(folder: str, body: str, language: str = "en", repeats: int = 12) -> str:
-    head = ["---", f"id: {folder}", f"language: {language}", "status: Published", "---"]
+def guide(
+    folder: str,
+    body: str,
+    language: str = "en",
+    repeats: int = 12,
+    status: str = "Published",
+) -> str:
+    head = ["---", f"id: {folder}", f"language: {language}", f"status: {status}", "---"]
     return "\n".join([*head, "# Title", "", body * repeats, ""])
 
 
@@ -66,11 +72,13 @@ class DuplicateContentTest(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def add_existing(self, folder: str, body: str, language: str = "en") -> None:
+    def add_existing(
+        self, folder: str, body: str, language: str = "en", status: str = "Published"
+    ) -> None:
         """Write a guide into the simulated base checkout."""
         target = self.corpus / SRC / folder / f"{folder}.md"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(guide(folder, body, language), encoding="utf-8")
+        target.write_text(guide(folder, body, language, status=status), encoding="utf-8")
 
     def add_journey(self, topic: str, body: str) -> None:
         target = self.corpus / "journeys" / "waf" / topic / f"{topic}.md"
@@ -106,6 +114,11 @@ class DuplicateContentTest(unittest.TestCase):
     def test_allows_an_unrelated_guide(self) -> None:
         self.add_existing("existing-guide", LOREM)
         path = self.add_changed("new-guide", OTHER)
+        self.assertEqual(self.errors([path]), [])
+
+    def test_ignores_an_archived_copy(self) -> None:
+        self.add_existing("retired-guide", LOREM, status="Archived")
+        path = self.add_changed("replacement-guide", LOREM)
         self.assertEqual(self.errors([path]), [])
 
     def test_editing_a_guide_does_not_match_itself(self) -> None:

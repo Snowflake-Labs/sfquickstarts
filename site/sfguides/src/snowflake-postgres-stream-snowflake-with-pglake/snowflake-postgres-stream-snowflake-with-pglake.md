@@ -749,4 +749,4 @@ Congratulations! You have successfully:
 - [Snowflake Streams Documentation](https://docs.snowflake.com/en/user-guide/streams-intro)
 - [Snowflake Tasks Documentation](https://docs.snowflake.com/en/user-guide/tasks-intro)
 - [Snowflake Postgres Documentation](https://docs.snowflake.com/en/user-guide/snowflake-postgres/about)
-- [Bidirectional Data Pipelines with pg_lake - Internal Stage](en/developers/guides/snowflake-postgres-pg-lake-iot-internal-stage/)
+- [Bidirectional Data Pipelines with pg_lake - Internal Stage](https://www.snowflake.com/en/developers/guides/snowflake-postgres-pg-lake-iot-internal-stage/)
