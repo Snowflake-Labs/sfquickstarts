@@ -11,6 +11,9 @@ site/sfguides/src/getting-started-with-cortex-analyst/ @snowflake-labs/northstar
 site/sfguides/src/customer-reviews-analytics-using-snowflake-cortex/ @snowflake-labs/northstar-workshop-reviewers
 site/sfguides/src/snowflake-northstar-data-engineering/ @snowflake-labs/northstar-workshop-reviewers
 
+# Hybrid Tables Streams (CDC) guide (Transactional / Unistore team)
+site/sfguides/src/hybrid-tables-streams-cdc/ @Snowflake-Labs/oltp-maintainers
+
 
 # CI. These paths decide what runs with the AEM and AWS credentials, so a change
 # here is a change to what production can be made to do. scripts/ is listed

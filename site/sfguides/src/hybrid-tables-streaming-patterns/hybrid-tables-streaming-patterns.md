@@ -29,6 +29,7 @@ Hybrid Tables do not support Streams. If your workload needs change tracking, in
 3. **Outbound Event Notifications** — publish events from Hybrid Table data to external systems (SNS, webhooks)
 4. **Sharded Buffer + Interactive Analytics** — split writes across multiple databases to exceed the 16K ops/sec per-database quota, then serve via Interactive Tables for sub-100ms analytical queries
 
+> **Streams on Hybrid Tables are in Private Preview.** If the preview is enabled for your account, see [Change Data Capture on Hybrid Tables with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/). The patterns below work on any account.
 ### Patterns in This Guide
 
 | Pattern | Freshness | Best For |
@@ -42,6 +43,7 @@ Hybrid Tables do not support Streams. If your workload needs change tracking, in
 
 - **[Analytics Patterns](https://www.snowflake.com/en/developers/guides/hybrid-tables-analytics-patterns/)** — Task snapshot, Dynamic Tables, MVs, Precomputed KPI serving
 - **[Data Management and Operations](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/)** — Fan-in aggregation, hot/cold tiering, monitoring
+- **[Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/)** — Streams on Hybrid Tables (Private Preview), standard and Iceberg copies, change log
 
 ### Prerequisites
 
@@ -295,6 +297,8 @@ This gives you three query paths in the final architecture:
 ## Step 2: Change Detection Without Streams
 
 Streams are not supported on Hybrid Tables. The timestamp watermark pattern detects changed rows using an `updated_at` column.
+
+> If your account has the Streams on Hybrid Tables Private Preview enabled, a stream captures deletes as well as inserts and updates and does not need an `updated_at` column. See [Change Data Capture on Hybrid Tables with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/).
 
 ### Create the Orders Table and Mirror
 

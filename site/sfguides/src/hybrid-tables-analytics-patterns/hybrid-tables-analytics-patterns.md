@@ -39,6 +39,7 @@ This guide covers four patterns that bridge Hybrid Tables to analytics workloads
 
 - **[Streaming and Change Detection](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/)** — HT ingest buffer, watermark CDC, outbound event notifications
 - **[Data Management and Operations](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/)** — Fan-in aggregation, hot/cold tiering, monitoring
+- **[Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/)** — Streams on Hybrid Tables (Private Preview), standard and Iceberg copies, change log
 
 ### Prerequisites
 
