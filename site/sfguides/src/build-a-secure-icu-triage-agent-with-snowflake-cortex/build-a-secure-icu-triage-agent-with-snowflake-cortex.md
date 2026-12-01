@@ -49,7 +49,7 @@ The guide follows two Snowflake Notebooks:
 ## Import the Notebooks
 
 1. In Snowsight, open **Projects » Workspaces**.
-2. Upload [site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_triage.ipynb](assets/icu_triage.ipynb) and [site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_security_hardening.ipynb](assets/icu_security_hardening.ipynb) to your workspace.
+2. Upload [icu_triage.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_triage.ipynb) and [icu_security_hardening.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_security_hardening.ipynb) to your workspace.
 3. Open each notebook and connect it to a notebook service (a default CPU service is fine).
 
 Run the cells in this order:
