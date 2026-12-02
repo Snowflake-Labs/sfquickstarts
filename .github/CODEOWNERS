@@ -24,12 +24,12 @@ site/sfguides/src/getting-started-with-horizon-for-data-governance-in-snowflake/
 
 # Hybrid Tables guides (Transactional / Unistore team)
 site/sfguides/src/getting-started-with-hybrid-tables/ @Snowflake-Labs/oltp-maintainers
-site/sfguides/src/build-a-data-application-with-hybrid-tables/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
-site/sfguides/src/hybrid-tables-serving-layer/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
-site/sfguides/src/hybrid-tables-write-optimization/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
-site/sfguides/src/hybrid-tables-standard-to-hybrid-migration/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
-site/sfguides/src/hybrid-tables-secondary-index-design/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
-site/sfguides/src/hybrid-tables-performance-optimization-primer/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
-site/sfguides/src/hybrid-tables-jmeter-performance-testing/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
-site/sfguides/src/hybrid-tables-application-connectors/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
-site/sfguides/src/kafka-interactive-tables-streaming/ @sfc-gh-dlavigne @sfc-gh-josborn @sfc-gh-rsunny @sfc-gh-atimm @sfc-gh-gnokes @sfc-gh-jhopkins
+site/sfguides/src/build-a-data-application-with-hybrid-tables/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-serving-layer/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-write-optimization/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-standard-to-hybrid-migration/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-secondary-index-design/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-performance-optimization-primer/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-jmeter-performance-testing/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-application-connectors/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/kafka-interactive-tables-streaming/ @Snowflake-Labs/oltp-maintainers
