@@ -180,7 +180,7 @@ Every row also carries `METADATA$ROW_ID`. On a Hybrid Table, the ROW_ID is deriv
 
 ### Delete Records Carry Only the Primary Key
 
-By default, `DELETE` records contain the **primary key** and `NULL` in every other column. That includes the `DELETE` half of an update. This is the default `DELETED_ROW_COLUMNS = PRIMARY_KEY` behavior, and it is all a consumer needs to remove or replace the matching row in a copy. Step 3 shows how to get full deleted rows when you need them.
+By default, `DELETE` records contain the **primary key** and `NULL` in every other column. That includes the `DELETE` half of an update. This is the default `DELETED_ROW_COLUMNS = PRIMARY_KEY` behavior, and it is all a consumer needs to remove or replace the matching row in a copy. For a composite primary key, the delete record carries every key column; match on all of them. Step 3 shows how to get full deleted rows when you need them.
 
 ### Streams Return the Net Change
 
