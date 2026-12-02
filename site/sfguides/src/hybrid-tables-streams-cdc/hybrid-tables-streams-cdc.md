@@ -24,7 +24,7 @@ snowflake_features: hybrid_tables, streams, tasks, stored_procedures, iceberg_ta
 
 > **Note on Bound Variables:** Every value that changes from one request to the next (order IDs, customer IDs, statuses, amounts) is passed through a session variable (`SET` and `$name`), so each statement keeps the same parameterized hash and reuses its cached plan. In application code, use your driver's prepared statements and bind parameters instead. See [Optimizing Writes to Hybrid Tables](https://www.snowflake.com/en/developers/guides/hybrid-tables-write-optimization/) and [Hybrid Tables Best Practices](https://docs.snowflake.com/en/user-guide/tables-hybrid-best-practices).
 
-Hybrid Tables are built for low-latency transactional workloads. Downstream applications, analytics, and data sharing need to know what *changed* in that data without rescanning the whole table. A **stream** on a Hybrid Table records every committed insert, update, and delete, and hands them to a consumer as a set of change records.
+Hybrid Tables are built for low-latency transactional workloads. Downstream applications, analytics, and data sharing often need to know what *changed* in that data without rescanning the whole table. A **stream** on a Hybrid Table records every committed insert, update, and delete, and hands them to a consumer as a set of change records.
 
 This quickstart builds one source Hybrid Table and three consumers, each fed by its own stream:
 
@@ -381,18 +381,6 @@ HYBRID_ROWS  ANALYTICS_ROWS  MISSING_FROM_COPY  EXTRA_IN_COPY
 ```
 
 The copy matches the Hybrid Table exactly.
-
-### Why Not Copy into Another Hybrid Table?
-
-A DML statement whose **target** is a Hybrid Table cannot read from a stream on a Hybrid Table. The statement fails:
-
-```
-392119: A DML statement that targets a hybrid table cannot read from a stream on a
-hybrid table or use a CHANGES clause on a hybrid table. Consider writing the changes
-to a standard table first.
-```
-
-If the destination must be a Hybrid Table, consume the stream into a standard staging table first, then load the Hybrid Table from the staging table in a separate statement.
 
 <!-- ------------------------ -->
 ## Step 5: Keep a Copy in an Apache Iceberg Table
