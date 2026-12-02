@@ -1200,6 +1200,13 @@ effective governance:
   example, any request for a warehouse of medium size or larger should
   require a business justification and an assigned cost center.
 
+- **Provision through code review:** Define warehouses, their settings
+  (size, auto-suspend, scaling policy), and their cost attribution tags
+  in a DCM project, so that the pull request carries the business
+  justification and the DCM `PLAN` shows the exact change for approval.
+  Templating applies the same standards to every team and environment,
+  for example smaller sizes in development.
+
 - **Near real-time visibility:** Triggered visibility is non-negotiable
   for monitoring resource creation and resizing. Configure alerts that
   notify FinOps or CoE teams whenever a new warehouse is created or an
@@ -2125,4 +2132,3 @@ monitoring.
 This continual improvement framework is the culmination of all subtopics
 within the Cost Optimization Pillar and provides a consistent way for
 you to grow healthily on Snowflake.
-

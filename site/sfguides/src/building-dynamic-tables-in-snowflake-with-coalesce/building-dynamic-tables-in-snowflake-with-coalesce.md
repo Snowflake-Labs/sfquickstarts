@@ -393,6 +393,6 @@ Congratulations, you’ve completed this guide on creating dynamic table nodes i
 ### Additional resources
 - [Coalesce FAQs](https://coalesce.io/faqs/)
 - [Coalesce Documentation](https://docs.coalesce.io/docs)
-- Reach out to our sales team at [coalesce.io](https://coalesce.io/contact-us/) or by emailing [sales@coalesce.io](sales@coalesce.io) to learn more!
+- Reach out to our sales team at [coalesce.io](https://coalesce.io/contact-us/) or by emailing [sales@coalesce.io](mailto:sales@coalesce.io) to learn more!
 
 Happy transforming!
