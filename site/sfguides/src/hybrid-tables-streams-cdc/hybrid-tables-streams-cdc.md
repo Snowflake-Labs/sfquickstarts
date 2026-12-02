@@ -48,7 +48,6 @@ This quickstart builds one source Hybrid Table and three consumers, each fed by 
 
 ### Prerequisites
 
-- A Snowflake account in an AWS or Azure commercial region with Streams on Hybrid Tables enabled
 - The `ACCOUNTADMIN` role, or a role that can create roles, warehouses, and databases and grant `EXECUTE TASK`
 - Familiarity with [Hybrid Tables](https://www.snowflake.com/en/developers/guides/getting-started-with-hybrid-tables/), [streams](https://docs.snowflake.com/en/user-guide/streams-intro), and Snowflake Scripting
 
