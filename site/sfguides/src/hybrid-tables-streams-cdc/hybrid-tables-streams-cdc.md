@@ -533,15 +533,15 @@ Because this stream uses `DELETED_ROW_COLUMNS = ALL`, the `DELETE` half of each 
 <!-- ------------------------ -->
 ## Step 7: Automate the Consumers with Scheduled Tasks
 
-`SYSTEM$STREAM_HAS_DATA` isn't supported for Hybrid Table streams. Calling it returns:
+`SYSTEM$STREAM_HAS_DATA` isn't yet supported for Hybrid Table streams. Calling it returns:
 
 ```
 391411: This feature is not supported for hybrid tables: 'SYSTEM$STREAM_HAS_DATA for Hybrid Table streams'.
 ```
 
-That means:
+Implications for automation:
 
-- **Don't add a `WHEN SYSTEM$STREAM_HAS_DATA(...)` clause.** The task still creates, but every run fails with the error above.
+- **Don't add a `WHEN SYSTEM$STREAM_HAS_DATA(...)` clause.** If you do, the task will be created, but every run will fail with the error above.
 - **Triggered tasks are not supported.** A triggered task has a `WHEN` clause and no `SCHEDULE`. `CREATE TASK` succeeds, and `ALTER TASK ... RESUME` fails. Use a scheduled task.
 - **Use a scheduled task with no `WHEN` clause.** The procedures above do nothing when the stream is empty, so an empty run is harmless.
 
@@ -569,7 +569,7 @@ ALTER TASK APPLY_ORDERS_TO_ICEBERG_TASK RESUME;
 ALTER TASK APPEND_ORDERS_CHANGE_LOG_TASK RESUME;
 ```
 
-> **Cost:** without a `WHEN` clause, each task runs on every schedule tick even when nothing changed, and each run resumes the warehouse. Choose the longest schedule your freshness target allows, and share one small warehouse with a short `AUTO_SUSPEND` across consumers. Tasks can be scheduled as often as every 10 seconds.
+> **A note on automation cost:** without a `WHEN` clause, each task runs on every schedule tick even when nothing changed, and each run resumes the warehouse. Choose the longest schedule your freshness target allows, and share one small warehouse with a short `AUTO_SUSPEND` across consumers. Tasks can be scheduled as often as every 10 seconds.
 
 Generate some changes, then run the tasks right away instead of waiting for the schedule:
 
@@ -617,7 +617,7 @@ HYBRID_ROWS  ANALYTICS_ROWS  ICEBERG_ROWS  HYBRID_CANCELLED  ANALYTICS_CANCELLED
 10090        10090           10090         <n>               <n>                  <n>
 ```
 
-All three consumers are in sync, and they stay that way on the one-minute schedule.
+All three consumers are now in sync, in this case without waiting for the scheduled task.
 
 <!-- ------------------------ -->
 ## Step 8: Operate Streams in Production
@@ -688,7 +688,7 @@ The change log now holds the row's full lifecycle, including the prune.
 | Triggered tasks on a Hybrid Table stream | Error on `ALTER TASK ... RESUME`. Use a scheduled task |
 | Cloning a database | The Hybrid Table and its rows are cloned. Streams are not cloned. See [Cloning and Streams](#cloning-and-streams) |
 | Cloning a schema | Not supported for a schema that contains a Hybrid Table (392105). See [Cloning and Streams](#cloning-and-streams) |
-| Time Travel `SELECT` on a Hybrid Table | `TIMESTAMP` only. `OFFSET` returns 391489 |
+| Time Travel queries on a Hybrid Table (`SELECT ... AT(...)`) | Only `AT(TIMESTAMP => ...)` is supported. `AT(OFFSET => ...)` fails with error 391489. `AT(STATEMENT => ...)` is not supported |
 | Masking or row access policies on the source Hybrid Table | Not supported |
 | Replication of Hybrid Table streams | Not supported |
 | `CREATE STREAM ... AT(STREAM => ...)` | Not supported (391411) |
