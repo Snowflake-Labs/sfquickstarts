@@ -39,7 +39,7 @@ This guide covers four patterns that bridge Hybrid Tables to analytics workloads
 
 - **[Streaming and Change Detection](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/)** — HT ingest buffer, watermark CDC, outbound event notifications
 - **[Data Management and Operations](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/)** — Fan-in aggregation, hot/cold tiering, monitoring
-- **[Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/)** — Streams on Hybrid Tables (Private Preview), standard and Iceberg copies, change log
+- **[Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/)** — Streams on Hybrid Tables: standard and Iceberg copies, change log
 
 ### Prerequisites
 
@@ -167,7 +167,7 @@ SHOW TASKS;
 SELECT COUNT(*) FROM orders_analytics; -- Expected: 500000
 ```
 
-> **Note:** The MERGE scans the full Hybrid Table on each execution (COLUMN_BASED). For large tables, add a watermark filter to limit the scan to recently changed rows. See the [Streaming and Change Detection](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/) guide for the watermark pattern.
+> **Note:** The MERGE scans the full Hybrid Table on each execution (COLUMN_BASED). For large tables, add a watermark filter to limit the scan to recently changed rows. See the [Streaming and Change Detection](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/) guide for the watermark pattern. A stream on the Hybrid Table replaces the watermark: it returns only the rows that changed since the last run, including deletes, so the snapshot no longer needs a full scan or an `updated_at` column. Streams on Hybrid Tables are in Private Preview; to try them, contact your account team. See [Change Data Capture on Hybrid Tables with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/).
 
 Suspend for this quickstart:
 

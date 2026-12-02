@@ -37,7 +37,7 @@ As Hybrid Table workloads grow in production, three operational challenges emerg
 
 - **[Analytics Patterns](https://www.snowflake.com/en/developers/guides/hybrid-tables-analytics-patterns/)** — Task snapshot, Dynamic Tables, MVs, Precomputed KPI serving
 - **[Streaming and Change Detection](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/)** — HT ingest buffer, watermark CDC, outbound event notifications
-- **[Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/)** — Streams on Hybrid Tables (Private Preview), standard and Iceberg copies, change log
+- **[Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/)** — Streams on Hybrid Tables: standard and Iceberg copies, change log
 
 ### Prerequisites
 

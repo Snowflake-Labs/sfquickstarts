@@ -8,7 +8,7 @@ status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 
 <!--
-keywords: hybrid table, streams, CDC, change data capture, Unistore, METADATA$ACTION, METADATA$ISUPDATE, DELETED_ROW_COLUMNS, SHOW_INITIAL_ROWS, scheduled task, Iceberg, change log, archive, prune, fan-out, private preview
+keywords: hybrid table, streams, CDC, change data capture, Unistore, METADATA$ACTION, METADATA$ISUPDATE, DELETED_ROW_COLUMNS, SHOW_INITIAL_ROWS, scheduled task, Iceberg, change log, archive, prune, fan-out
 related_concepts: stream offset, net delta, transactional consumption, current-state copy, delete-then-insert upsert, one stream per consumer, stream staleness, Snowflake storage for Iceberg tables
 prerequisite_guides: getting-started-with-hybrid-tables, hybrid-tables-streaming-patterns
 skill_level: intermediate
@@ -20,21 +20,15 @@ snowflake_features: hybrid_tables, streams, tasks, stored_procedures, iceberg_ta
 <!-- ------------------------ -->
 ## Overview
 
-> **Private Preview:** Streams on Hybrid Tables are in Private Preview and must be enabled for your account by Snowflake. Contact your account team to request access. Behavior and limitations described here reflect the preview and may change before general availability.
+> **Private Preview:** Streams on Hybrid Tables are in Private Preview. To try them, contact your account team.
 
-> **Note on Production Workloads:** The SQL in this quickstart uses string literals for clarity. Production OLTP workloads should use bound variables (parameterized queries). See [Hybrid Tables Best Practices](https://docs.snowflake.com/en/user-guide/tables-hybrid-best-practices).
+> **Note on Bound Variables:** Every value that changes from one request to the next (order IDs, customer IDs, statuses, amounts) is passed through a session variable (`SET` and `$name`), so each statement keeps the same parameterized hash and reuses its cached plan. In application code, use your driver's prepared statements and bind parameters instead. See [Optimizing Writes to Hybrid Tables](https://www.snowflake.com/en/developers/guides/hybrid-tables-write-optimization/) and [Hybrid Tables Best Practices](https://docs.snowflake.com/en/user-guide/tables-hybrid-best-practices).
 
-Hybrid Tables hold your operational data: orders, sessions, entitlements, inventory. Analytics, data sharing, and downstream applications need to know what *changed* in that data without rescanning the whole table. A **stream** on a Hybrid Table records every committed insert, update, and delete, and hands them to a consumer as a set of change records.
+Hybrid Tables are built for low-latency transactional workloads. Downstream applications, analytics, and data sharing need to know what *changed* in that data without rescanning the whole table. A **stream** on a Hybrid Table records every committed insert, update, and delete, and hands them to a consumer as a set of change records.
 
 This quickstart builds one source Hybrid Table and three consumers, each fed by its own stream:
 
-```mermaid
-flowchart LR
-  App[Application writes] --> HT[(ORDERS<br/>Hybrid Table)]
-  HT --> S1[ORDERS_TO_ANALYTICS<br/>stream] --> T1[Task] --> A[(ORDERS_ANALYTICS<br/>standard table)]
-  HT --> S2[ORDERS_TO_ICEBERG<br/>stream] --> T2[Task] --> I[(ORDERS_ICEBERG<br/>Iceberg table)]
-  HT --> S3[ORDERS_TO_CHANGE_LOG<br/>stream] --> T3[Task] --> L[(ORDERS_CHANGE_LOG<br/>standard table)]
-```
+![Architecture: one Hybrid Table, three streams, three scheduled tasks, three targets](assets/hybrid-tables-streams-cdc-architecture.png)
 
 ### What You Will Learn
 
@@ -44,7 +38,7 @@ flowchart LR
 - How to keep a current-state copy in a standard table and in an Apache Iceberg table with a transactional delete-then-insert
 - How to keep a full change history, and use it to prune the Hybrid Table safely
 - How to automate consumers with scheduled tasks, given that `SYSTEM$STREAM_HAS_DATA` is not available for Hybrid Table streams
-- Which stream features are not supported on Hybrid Tables during the preview
+- Which stream features are not supported on Hybrid Tables
 
 ### Other Guides in This Series
 
@@ -54,7 +48,7 @@ flowchart LR
 
 ### Prerequisites
 
-- A Snowflake account in an AWS or Azure commercial region with the Streams on Hybrid Tables preview enabled
+- A Snowflake account in an AWS or Azure commercial region with Streams on Hybrid Tables enabled
 - The `ACCOUNTADMIN` role, or a role that can create roles, warehouses, and databases and grant `EXECUTE TASK`
 - Familiarity with [Hybrid Tables](https://www.snowflake.com/en/developers/guides/getting-started-with-hybrid-tables/), [streams](https://docs.snowflake.com/en/user-guide/streams-intro), and Snowflake Scripting
 
@@ -101,11 +95,13 @@ CREATE OR REPLACE HYBRID TABLE ORDERS (
   INDEX IDX_ORDERS_CUSTOMER (CUSTOMER_ID)
 );
 
+SET new_status = 'NEW';
+
 INSERT INTO ORDERS (ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT)
 SELECT
   SEQ4() + 1,
   UNIFORM(1, 500, RANDOM()),
-  'NEW',
+  $new_status,
   UNIFORM(10, 500, RANDOM())
 FROM TABLE(GENERATOR(ROWCOUNT => 10000));
 
@@ -142,13 +138,16 @@ ORDERS_EXPLORE  Hybrid Table  DELTA  DEFAULT  false  <creation time + 14 days>
 Now make an update, a delete, and an insert:
 
 ```sql
-UPDATE ORDERS SET STATUS = 'SHIPPED', UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
-WHERE ORDER_ID IN (1, 2, 3);
+SET (shipped_status, shipped_from, shipped_to) = ('SHIPPED', 1, 3);
+UPDATE ORDERS SET STATUS = $shipped_status, UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
+WHERE ORDER_ID BETWEEN $shipped_from AND $shipped_to;
 
-DELETE FROM ORDERS WHERE ORDER_ID IN (4, 5);
+SET (deleted_from, deleted_to) = (4, 5);
+DELETE FROM ORDERS WHERE ORDER_ID BETWEEN $deleted_from AND $deleted_to;
 
+SET (new_order_id, new_customer_id, new_amount) = (10001, 42, 120.00);
 INSERT INTO ORDERS (ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT)
-VALUES (10001, 42, 'NEW', 120.00);
+VALUES ($new_order_id, $new_customer_id, $new_status, $new_amount);
 
 SELECT ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT,
        METADATA$ACTION, METADATA$ISUPDATE
@@ -177,7 +176,7 @@ How to read the records:
 | Update | A `DELETE` + `INSERT` pair, both with `METADATA$ISUPDATE = TRUE`. The `INSERT` row holds the new values |
 | Delete | One `DELETE` row, `METADATA$ISUPDATE = FALSE` |
 
-Every row also carries `METADATA$ROW_ID`, a unique identifier for the source row.
+Every row also carries `METADATA$ROW_ID`. On a Hybrid Table, the ROW_ID is derived from the primary key: deleting a row and re-inserting the same key returns the same ROW_ID. A standard table returns a new one.
 
 ### Delete Records Carry Only the Primary Key
 
@@ -188,10 +187,12 @@ By default, `DELETE` records contain the **primary key** and `NULL` in every oth
 A stream returns the *net* change between its offset and now, not every intermediate statement. A row inserted and then deleted inside the same window never appears:
 
 ```sql
-INSERT INTO ORDERS (ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT) VALUES (10002, 43, 'NEW', 15.00);
-DELETE FROM ORDERS WHERE ORDER_ID = 10002;
+SET (temp_order_id, temp_customer_id, temp_amount) = (10002, 43, 15.00);
+INSERT INTO ORDERS (ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT)
+VALUES ($temp_order_id, $temp_customer_id, $new_status, $temp_amount);
+DELETE FROM ORDERS WHERE ORDER_ID = $temp_order_id;
 
-SELECT COUNT(*) AS ROWS_FOR_10002 FROM ORDERS_EXPLORE WHERE ORDER_ID = 10002;
+SELECT COUNT(*) AS ROWS_FOR_10002 FROM ORDERS_EXPLORE WHERE ORDER_ID = $temp_order_id;
 ```
 
 ```
@@ -226,13 +227,14 @@ Some consumers, such as an audit log, need the full contents of a deleted row. S
 CREATE OR REPLACE STREAM ORDERS_EXPLORE_FULL ON TABLE ORDERS
   DELETED_ROW_COLUMNS = ALL;
 
-DELETE FROM ORDERS WHERE ORDER_ID = 6;
+SET deleted_order_id = 6;
+DELETE FROM ORDERS WHERE ORDER_ID = $deleted_order_id;
 
 SELECT 'PRIMARY_KEY' AS STREAM_MODE, ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT
-FROM ORDERS_EXPLORE WHERE ORDER_ID = 6
+FROM ORDERS_EXPLORE WHERE ORDER_ID = $deleted_order_id
 UNION ALL
 SELECT 'ALL', ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT
-FROM ORDERS_EXPLORE_FULL WHERE ORDER_ID = 6;
+FROM ORDERS_EXPLORE_FULL WHERE ORDER_ID = $deleted_order_id;
 ```
 
 ```
@@ -319,7 +321,7 @@ END;
 $$;
 ```
 
-> **Always list columns explicitly.** `SELECT *` from a stream also returns the `METADATA$` columns, and an `INSERT ... SELECT *` breaks as soon as the source table gains a column.
+> **Always list columns explicitly.** `SELECT *` from a stream also returns the `METADATA$` columns, and an `INSERT ... SELECT *` breaks as soon as the source table gains a column. Stream reads return the table's current schema. Update the target table and the consumer in the same change as the source.
 
 The first call loads the existing rows:
 
@@ -335,11 +337,18 @@ deleted=0, inserted=9998
 Make more changes, then apply again:
 
 ```sql
-UPDATE ORDERS SET STATUS = 'SHIPPED', UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
-WHERE ORDER_ID BETWEEN 100 AND 199;
-DELETE FROM ORDERS WHERE ORDER_ID BETWEEN 200 AND 209;
+SET (shipped_from, shipped_to) = (100, 199);
+UPDATE ORDERS SET STATUS = $shipped_status, UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
+WHERE ORDER_ID BETWEEN $shipped_from AND $shipped_to;
+
+SET (deleted_from, deleted_to) = (200, 209);
+DELETE FROM ORDERS WHERE ORDER_ID BETWEEN $deleted_from AND $deleted_to;
+
+SET (order_id_1, customer_id_1, amount_1, order_id_2, customer_id_2, amount_2)
+  = (20001, 7, 55.00, 20002, 8, 65.00);
 INSERT INTO ORDERS (ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT)
-VALUES (20001, 7, 'NEW', 55.00), (20002, 8, 'NEW', 65.00);
+VALUES ($order_id_1, $customer_id_1, $new_status, $amount_1),
+       ($order_id_2, $customer_id_2, $new_status, $amount_2);
 
 CALL APPLY_ORDERS_TO_ANALYTICS();
 ```
@@ -376,7 +385,7 @@ The copy matches the Hybrid Table exactly.
 
 ### Why Not Copy into Another Hybrid Table?
 
-A DML statement whose **target** is a Hybrid Table cannot read from a stream on a Hybrid Table:
+A DML statement whose **target** is a Hybrid Table cannot read from a stream on a Hybrid Table. The statement fails:
 
 ```
 392119: A DML statement that targets a hybrid table cannot read from a stream on a
@@ -509,8 +518,9 @@ $$;
 A single `INSERT` reads and consumes the stream, so this consumer doesn't need an explicit transaction.
 
 ```sql
-UPDATE ORDERS SET STATUS = 'DELIVERED', UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
-WHERE ORDER_ID BETWEEN 100 AND 104;
+SET (delivered_status, delivered_from, delivered_to) = ('DELIVERED', 100, 104);
+UPDATE ORDERS SET STATUS = $delivered_status, UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
+WHERE ORDER_ID BETWEEN $delivered_from AND $delivered_to;
 
 CALL APPEND_ORDERS_CHANGE_LOG();
 
@@ -545,7 +555,7 @@ Because this stream uses `DELETED_ROW_COLUMNS = ALL`, the `DELETE` half of each 
 That means:
 
 - **Don't add a `WHEN SYSTEM$STREAM_HAS_DATA(...)` clause.** The task still creates, but every run fails with the error above.
-- **Triggered tasks don't work.** A triggered task has a `WHEN` clause but no `SCHEDULE`. It creates, but `ALTER TASK ... RESUME` fails with `Unsupported feature 'triggered task with HYBRID_TABLE stream'; use 'task with SCHEDULE' instead`.
+- **Triggered tasks are not supported.** A triggered task has a `WHEN` clause and no `SCHEDULE`. `CREATE TASK` succeeds, and `ALTER TASK ... RESUME` fails. Use a scheduled task.
 - **Use a scheduled task with no `WHEN` clause.** The procedures above do nothing when the stream is empty, so an empty run is harmless.
 
 ```sql
@@ -577,10 +587,13 @@ ALTER TASK APPEND_ORDERS_CHANGE_LOG_TASK RESUME;
 Generate some changes, then run the tasks right away instead of waiting for the schedule:
 
 ```sql
-UPDATE ORDERS SET STATUS = 'CANCELLED', UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
-WHERE CUSTOMER_ID = 42;
+SET (cancelled_status, cancel_customer_id) = ('CANCELLED', 42);
+UPDATE ORDERS SET STATUS = $cancelled_status, UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
+WHERE CUSTOMER_ID = $cancel_customer_id;
+
+SET first_new_order_id = 30000;
 INSERT INTO ORDERS (ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT)
-SELECT 30000 + SEQ4(), UNIFORM(1, 500, RANDOM()), 'NEW', UNIFORM(10, 500, RANDOM())
+SELECT $first_new_order_id + SEQ4(), UNIFORM(1, 500, RANDOM()), $new_status, UNIFORM(10, 500, RANDOM())
 FROM TABLE(GENERATOR(ROWCOUNT => 100));
 
 EXECUTE TASK APPLY_ORDERS_TO_ANALYTICS_TASK;
@@ -602,9 +615,9 @@ SELECT
   (SELECT COUNT(*) FROM ORDERS) AS HYBRID_ROWS,
   (SELECT COUNT(*) FROM ORDERS_ANALYTICS) AS ANALYTICS_ROWS,
   (SELECT COUNT(*) FROM ORDERS_ICEBERG) AS ICEBERG_ROWS,
-  (SELECT COUNT(*) FROM ORDERS WHERE STATUS = 'CANCELLED') AS HYBRID_CANCELLED,
-  (SELECT COUNT(*) FROM ORDERS_ANALYTICS WHERE STATUS = 'CANCELLED') AS ANALYTICS_CANCELLED,
-  (SELECT COUNT(*) FROM ORDERS_ICEBERG WHERE STATUS = 'CANCELLED') AS ICEBERG_CANCELLED;
+  (SELECT COUNT(*) FROM ORDERS WHERE STATUS = $cancelled_status) AS HYBRID_CANCELLED,
+  (SELECT COUNT(*) FROM ORDERS_ANALYTICS WHERE STATUS = $cancelled_status) AS ANALYTICS_CANCELLED,
+  (SELECT COUNT(*) FROM ORDERS_ICEBERG WHERE STATUS = $cancelled_status) AS ICEBERG_CANCELLED;
 ```
 
 ```
@@ -649,18 +662,19 @@ Hybrid Tables perform best when they hold *operational* data, not years of histo
 ```sql
 SELECT COUNT(*) AS DELIVERED_IN_LOG
 FROM ORDERS_CHANGE_LOG
-WHERE CHANGE_ACTION = 'INSERT' AND STATUS = 'DELIVERED';
+WHERE CHANGE_ACTION = 'INSERT' AND STATUS = $delivered_status;
 
 DELETE FROM ORDERS
-WHERE STATUS = 'DELIVERED'
+WHERE STATUS = $delivered_status
   AND ORDER_ID IN (SELECT ORDER_ID FROM ORDERS_CHANGE_LOG
-                   WHERE CHANGE_ACTION = 'INSERT' AND STATUS = 'DELIVERED');
+                   WHERE CHANGE_ACTION = 'INSERT' AND STATUS = $delivered_status);
 
 CALL APPEND_ORDERS_CHANGE_LOG();
 
+SET lookup_order_id = 100;
 SELECT ORDER_ID, STATUS, CHANGE_ACTION, IS_UPDATE
 FROM ORDERS_CHANGE_LOG
-WHERE ORDER_ID = 100
+WHERE ORDER_ID = $lookup_order_id
 ORDER BY CAPTURED_AT, CHANGE_ACTION;
 ```
 
@@ -673,11 +687,9 @@ ORDER_ID  STATUS     CHANGE_ACTION  IS_UPDATE
 
 The change log now holds the row's full lifecycle, including the prune.
 
-> **Pruning deletes are changes like any other.** The analytics and Iceberg streams also see the prune as `DELETE` records, and their current-state copies remove those rows. If a copy should keep pruned rows, have its apply procedure skip deletes for rows your prune rule targets, or point analytics at the change log instead of the current-state copy.
+> **Pruning deletes are changes like any other.** The analytics and Iceberg streams also see the prune as `DELETE` records, and their current-state copies remove those rows. To keep pruned rows in a copy, have its apply procedure skip deletes for rows your prune rule targets, or point analytics at the change log instead of the current-state copy.
 
-### Limitations During the Preview
-
-The following were confirmed against the preview:
+### Known Limitations
 
 | Feature | Behavior on Hybrid Tables |
 |---------|---------------------------|
@@ -687,15 +699,57 @@ The following were confirmed against the preview:
 | DML targeting a Hybrid Table that reads a Hybrid Table stream | Error 392119. Stage changes in a standard table first |
 | `SYSTEM$STREAM_HAS_DATA`, including in a task `WHEN` clause | Error 391411 at run time. Use scheduled tasks with no `WHEN` clause |
 | Triggered tasks on a Hybrid Table stream | Error on `ALTER TASK ... RESUME`. Use a scheduled task |
-| Cloning a schema or database | Requires `IGNORE HYBRID TABLES`. The Hybrid Table and its streams are not cloned |
-| `SHOW_INITIAL_ROWS = TRUE` | Supported |
-| `AT` / `BEFORE` with `OFFSET` or `TIMESTAMP` | Supported |
-| `DELETED_ROW_COLUMNS = PRIMARY_KEY \| ALL` | Supported. `PRIMARY_KEY` is the default |
+| Cloning a database | The Hybrid Table and its rows are cloned. Streams are not cloned. See [Cloning and Streams](#cloning-and-streams) |
+| Cloning a schema | Not supported for a schema that contains a Hybrid Table (392105). See [Cloning and Streams](#cloning-and-streams) |
+| Time Travel `SELECT` on a Hybrid Table | `TIMESTAMP` only. `OFFSET` returns 391489 |
+| Masking or row access policies on the source Hybrid Table | Not supported |
+| Replication of Hybrid Table streams | Not supported |
+| `CREATE STREAM ... AT(STREAM => ...)` | Not supported (391411) |
+| `UNDROP TABLE` on a Hybrid Table | Not supported (391411). A dropped Hybrid Table and its streams are not recoverable |
+| `CREATE OR REPLACE` on the Hybrid Table | Invalidates every stream on the table (091901). Recreate the streams |
+| Time Travel on a Hybrid Table inside `BEGIN ... COMMIT` | Not supported. Stream reads inside a transaction are supported |
 
-The preview also does not support the following. Check with your account team before you design around them:
+### Cloning and Streams
 
-- Masking or row access policies on the source Hybrid Table
-- Replication of Hybrid Table streams
+A stream is an offset into its source table's change history. A clone starts its own history at the moment it is created, so a stream on the clone has nothing to resume from. For that reason, cloning never copies streams on Hybrid Tables.
+
+**Cloning a database** copies the Hybrid Table, its rows, the standard tables, and the tasks. The tasks arrive suspended and still reference the streams by name. Recreate each stream on the clone with the same name before you resume its task.
+
+The cloned copies hold the rows as of the source stream's last consumed offset, while the cloned Hybrid Table holds the rows as of clone time. To make a current-state copy exact, truncate it and recreate its stream with `SHOW_INITIAL_ROWS = TRUE`. The first run then reloads every row:
+
+```sql
+CREATE DATABASE HT_STREAMS_QS_DB_CLONE CLONE HT_STREAMS_QS_DB;
+USE SCHEMA HT_STREAMS_QS_DB_CLONE.CDC;
+
+TRUNCATE TABLE ORDERS_ANALYTICS;
+CREATE STREAM ORDERS_TO_ANALYTICS ON TABLE ORDERS
+  SHOW_INITIAL_ROWS = TRUE;
+```
+
+Truncate before the first run. The apply procedure removes only rows that have `DELETE` records, so initial rows loaded into a populated copy duplicate it. For the change log, recreate its stream without `SHOW_INITIAL_ROWS`. The log keeps its history and records changes from clone time forward.
+
+**Cloning a schema** that contains a Hybrid Table fails with error 392105. `IGNORE HYBRID TABLES` completes the clone without the Hybrid Table and its streams. Rebuild the Hybrid Table in the cloned schema, then recreate the streams:
+
+```sql
+CREATE SCHEMA HT_STREAMS_QS_DB.CDC_CLONE CLONE HT_STREAMS_QS_DB.CDC
+  IGNORE HYBRID TABLES;
+USE SCHEMA HT_STREAMS_QS_DB.CDC_CLONE;
+
+CREATE HYBRID TABLE ORDERS (
+  ORDER_ID     NUMBER(38,0)  PRIMARY KEY,
+  CUSTOMER_ID  NUMBER(38,0)  NOT NULL,
+  STATUS       VARCHAR(20)   NOT NULL,
+  AMOUNT       NUMBER(12,2)  NOT NULL,
+  UPDATED_AT   TIMESTAMP_NTZ NOT NULL DEFAULT CURRENT_TIMESTAMP()::TIMESTAMP_NTZ,
+  INDEX IDX_ORDERS_CUSTOMER (CUSTOMER_ID)
+) AS SELECT ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT, UPDATED_AT
+  FROM HT_STREAMS_QS_DB.CDC.ORDERS;
+
+CREATE STREAM ORDERS_TO_ANALYTICS ON TABLE ORDERS
+  SHOW_INITIAL_ROWS = TRUE;
+```
+
+Repeat the `CREATE STREAM` for each consumer, truncating each current-state copy first as described above, then resume the cloned tasks.
 
 <!-- ------------------------ -->
 ## Streams Design Checklist
@@ -708,6 +762,7 @@ The preview also does not support the following. Check with your account team be
 | Deleted columns | `PRIMARY_KEY` (default) for current-state copies; `ALL` only where old values are needed |
 | Destination | Standard or Iceberg table. For a Hybrid Table destination, stage in a standard table first |
 | Explicit columns | Never `SELECT *` from a stream into a table |
+| Bound variables | Bind every per-request value: session variables in worksheets, prepared statements in applications |
 | Scheduling | Scheduled task, no `WHEN` clause; pick the longest interval your freshness target allows |
 | Staleness | Alert on task failures and on `stale_after` approaching |
 | Table size | Archive to a change log, then prune the Hybrid Table; account for prune deletes in current-state copies |
@@ -757,7 +812,7 @@ You can now:
 | You need deletes as well as inserts and updates | Inserts and updates are enough |
 | The table has no reliable `updated_at` column | The application always sets `updated_at` |
 | You want exactly the committed changes since the last run | Approximate windows with some overlap are acceptable |
-| The preview is enabled on your account | You need a pattern that works on any account today |
+| Streams on Hybrid Tables are enabled on your account | You need a pattern that works on any account |
 
 For the watermark approach, see [Change Detection Without Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/).
 
@@ -775,9 +830,9 @@ For the watermark approach, see [Change Detection Without Streams](https://www.s
 <!-- ------------------------ -->
 ## FAQ
 
-**Q: Does Snowpipe Streaming work with Hybrid Tables in this preview?**
+**Q: Does Snowpipe Streaming work with Hybrid Tables?**
 
-No. This preview covers streams (change data capture) *on* Hybrid Tables. Ingesting *into* Hybrid Tables with Snowpipe Streaming isn't part of it. To land streaming data in a Hybrid Table today, see [HT as Ingest Buffer](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/).
+No. Streams capture changes *on* Hybrid Tables. Snowpipe Streaming *into* Hybrid Tables is not supported. To land streaming data in a Hybrid Table, see [HT as Ingest Buffer](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/).
 
 **Q: Do I need to enable change tracking on the Hybrid Table?**
 
@@ -797,7 +852,7 @@ No. Only a committed DML statement that reads the stream advances its offset. `S
 
 **Q: Can I use a triggered task instead of a schedule?**
 
-Not for Hybrid Table streams during the preview. A triggered task on a Hybrid Table stream can't be resumed, and a `WHEN SYSTEM$STREAM_HAS_DATA` clause makes every run fail. Use a scheduled task with no `WHEN` clause.
+No. Triggered tasks are not supported on Hybrid Table streams. A triggered task on a Hybrid Table stream can't be resumed, and a `WHEN SYSTEM$STREAM_HAS_DATA` clause makes every run fail. Use a scheduled task with no `WHEN` clause.
 
 **Q: Can I write the changes straight into another Hybrid Table?**
 
