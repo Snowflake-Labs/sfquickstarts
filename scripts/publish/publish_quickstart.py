@@ -272,9 +272,7 @@ def write_page(target: Target, client: aem.Client) -> None:
         time.sleep(PAGE_COPY_SETTLE_SECONDS)
 
     print(f"Updating page: {page_path}")
-    payload = page_payload_for_write(
-        payload_field("page_payload"), page_exists=page_exists
-    )
+    payload = page_payload_for_write(payload_field("page_payload"), page_exists=page_exists)
     client.post(page_path, payload, "update page")
 
 
