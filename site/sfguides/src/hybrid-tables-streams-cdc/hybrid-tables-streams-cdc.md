@@ -38,7 +38,7 @@ This quickstart builds one source Hybrid Table and three consumers, each fed by 
 - How to keep a current-state copy in a standard table and in an Apache Iceberg table with a transactional delete-then-insert
 - How to keep a full change history, and use it to prune the Hybrid Table safely
 - How to automate consumers with scheduled tasks, given that `SYSTEM$STREAM_HAS_DATA` is not available for Hybrid Table streams
-- Which stream features are not supported on Hybrid Tables
+- Which stream features are not yet supported on Hybrid Tables
 
 ### Other Guides in This Series
 
