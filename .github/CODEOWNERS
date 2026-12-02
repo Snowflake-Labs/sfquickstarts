@@ -33,3 +33,9 @@ site/sfguides/src/hybrid-tables-performance-optimization-primer/ @Snowflake-Labs
 site/sfguides/src/hybrid-tables-jmeter-performance-testing/ @Snowflake-Labs/oltp-maintainers
 site/sfguides/src/hybrid-tables-application-connectors/ @Snowflake-Labs/oltp-maintainers
 site/sfguides/src/kafka-interactive-tables-streaming/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-overview/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-analytics-patterns/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-architectural-patterns/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-operations-patterns/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-streaming-patterns/ @Snowflake-Labs/oltp-maintainers
+site/sfguides/src/hybrid-tables-monitoring-observability/ @Snowflake-Labs/oltp-maintainers
