@@ -160,4 +160,4 @@ You configured OAuth2 between Snowflake and Bitbucket, and your team can now sig
 - [Connect to a Git repository over a public network](https://docs.snowflake.com/en/developer-guide/git/git-setting-up-public)
 - [`CREATE API INTEGRATION` SQL reference](https://docs.snowflake.com/en/sql-reference/sql/create-api-integration)
 - [Bitbucket Cloud — OAuth on Bitbucket Cloud](https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/)
-- Companion guides: [GitLab](../snowflake-git-oauth-gitlab/snowflake-git-oauth-gitlab.md), [Azure DevOps](../snowflake-git-oauth-azure-devops/snowflake-git-oauth-azure-devops.md)
+- Companion guides: [GitLab](https://www.snowflake.com/en/developers/guides/snowflake-git-oauth-gitlab/), [Azure DevOps](https://www.snowflake.com/en/developers/guides/snowflake-git-oauth-azure-devops/)

@@ -110,7 +110,7 @@ Operational excellence for interoperable architectures extends the Operational E
 
 - Prefer native Snowflake CDC mechanisms (Streams + Tasks, Dynamic Tables) and managed integration (Openflow, Snowpipe) over custom pipelines.
 - Curate data as products—each dataset should have a designated owner, documented SLAs, and self-service discoverability through Horizon.
-- For version-controlled deployment of interop infrastructure (catalog integrations, external volumes, Iceberg tables), evaluate DCM Projects for declarative, Git-backed change management across environments (see Feature Status).
+- For version-controlled deployment of the Snowflake objects around interoperable workloads, such as databases, schemas, Dynamic Tables, views, roles, and grants, evaluate DCM Projects for declarative, Git-backed change management across environments. See the [supported object types](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-overview) for current coverage.
 
 #### Recommendations
 
@@ -351,7 +351,7 @@ The following table shows features referenced in this lens and their current ava
 <tr><td>External engine writes to Iceberg tables via Horizon</td><td>Public Preview</td><td>Mar 2026</td></tr>
 <tr><td>Apache Iceberg v3 — new data types (geography, geometry, nanosecond, variant), default values</td><td>Public Preview</td><td>Mar 2026</td></tr>
 <tr><td>Iceberg table replication via Failover Groups</td><td>Public Preview</td><td>Mar 2026</td></tr>
-<tr><td>DCM Projects (declarative change management)</td><td>Public Preview</td><td>Mar 2026</td></tr>
+<tr><td>DCM Projects (declarative change management)</td><td>GA</td><td>Aug 2026</td></tr>
 <tr><td>Full change streams on externally-managed Iceberg v2 tables</td><td>Not supported (append-only only)</td><td>Apr 2026</td></tr>
 <tr><td>Time Travel / UNDROP for externally-managed Iceberg tables</td><td>Not supported</td><td>Apr 2026</td></tr>
 <tr><td>Row-access policies and masking — Spark via Snowflake Connector for Spark v3.1.6+</td><td>GA (Spark Connector v3.1.6+); not yet supported for other engines (Trino, Flink, DuckDB)</td><td>Mar 2026</td></tr>
