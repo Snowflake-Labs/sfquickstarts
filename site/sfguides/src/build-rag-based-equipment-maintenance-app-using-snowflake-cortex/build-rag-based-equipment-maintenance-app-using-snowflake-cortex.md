@@ -1,12 +1,14 @@
 id: build-rag-based-equipment-maintenance-app-using-snowflake-cortex
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/community-sourced, snowflake-site:taxonomy/solution-center/includes/architecture, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/build, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/community-sourced, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/build, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/snowflake-feature/cortex-search, snowflake-site:taxonomy/snowflake-feature/snowflake-intelligence
 language: en
 summary: Build an equipment maintenance agent with RAG, Cortex Search and Snowflake Cortex for intelligent troubleshooting and manuals search.
 environments: web
-authors: Ryan Ellis, Tim Long
+status: Published
+feedback link: https://github.com/Snowflake-Labs/sfguides/issues
+author: Ryan Ellis, Tim Long
 
 
-# Build Rag Based Equipment Maintenance App Using Snowflake Cortex
+# Build a RAG-Based Equipment Maintenance Agent Using Snowflake Cortex
 <!-- ------------------------ -->
 ## Overview
 
@@ -17,9 +19,6 @@ Here is a summary of what you will be able to learn in each step by following th
 
 - **Setup Environment**: Use stages and tables to ingest and organize raw data from repair manuals into Snowflake
 - **Data Engineering**: Use Snowflake's native AI functions to parse the PDF manuals with AI_PARSE_DOCUMENT, split them into chunks with SPLIT_TEXT_RECURSIVE_CHARACTER, and index them with a Cortex Search Service. No Python UDFs, PDF libraries, or embedding code required.
-<!---
-- **Data Pipelines**: Use Snowflake Tasks to turn your data pipeline code into operational pipelines with integrated monitoring
---->
 
 **[AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql)**: SQL functions that use large language models (LLMs) to parse documents, and to understand, query, translate, summarize, and generate free-form text.
 
@@ -27,12 +26,13 @@ Here is a summary of what you will be able to learn in each step by following th
 
 **Cortex Agents and Snowflake CoWork**: A Cortex Agent plans how to answer a question, uses tools such as Cortex Search to find the data it needs, and writes the response. [Snowflake CoWork](https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork/deploy-agents) (formerly Snowflake Intelligence) is the chat interface at [ai.snowflake.com](https://ai.snowflake.com) where your users talk to those agents.
 
-![Snowpark](assets/cortex.png)
+![Snowflake AI platform](assets/cortex.png)
 
-### What are we going to do?
+### What You'll Build
+
 In this quickstart, you will build a document-based RAG pipeline using Snowflake Cortex AI functions to parse repair manuals and split them into searchable chunks. You will then create a Cortex Search Service over the processed documents and build a Cortex Agent that technicians can access through Snowflake CoWork to ask questions and receive repair instructions grounded in the manuals.
 
-### What You Will Learn
+### What You'll Learn
 
 - How to parse PDF's on a stage into Markdown with AI_PARSE_DOCUMENT
 - How to chunk text for retrieval with SPLIT_TEXT_RECURSIVE_CHARACTER
@@ -40,11 +40,12 @@ In this quickstart, you will build a document-based RAG pipeline using Snowflake
 - How to create a Cortex Agent that searches the repair manuals and repair logs
 - How to chat with the agent in Snowflake CoWork
 
-### Prerequisites
+### What You'll Need
 
 - Access to [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git) for source code
 - A Snowflake account, if you do not have a Snowflake account, you can register for a [free trial account](https://signup.snowflake.com/?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_cta=developer-guides).
 - A Snowflake account login with ACCOUNTADMIN role. If you have this role in your environment, you may choose to use it. If not, you will need to 1) Register for a free trial, 2) Use a different role that has the ability to create database, schema, tables, stages and Cortex Search Services OR 3) Use an existing database and schema in which you are able to create the mentioned objects.
+- Snowflake Enterprise Edition or higher, in a region that supports [Adaptive Warehouses](https://docs.snowflake.com/en/user-guide/warehouses-adaptive), to use the adaptive warehouse in this guide. On Standard Edition, or in a region without Adaptive Warehouses, use the standard warehouse shown in the Setup Environment section instead.
 
 ### Vocabulary
 
@@ -81,6 +82,9 @@ USE ROLE ACCOUNTADMIN;
 CREATE OR REPLACE ADAPTIVE WAREHOUSE AD_WH
     WITH MAX_QUERY_PERFORMANCE_LEVEL = MEDIUM
          QUERY_THROUGHPUT_MULTIPLIER = 2;
+
+-- Standard Edition, or a region without Adaptive Warehouses? Use a standard warehouse instead:
+-- CREATE OR REPLACE WAREHOUSE AD_WH WAREHOUSE_SIZE = MEDIUM AUTO_SUSPEND = 300;
 
 CREATE OR REPLACE DATABASE LLM;
 
@@ -338,7 +342,7 @@ INSERT INTO repair_logs (date_reported, equipment_model, equipment_id, problem_r
 ('2026-02-16 09:42:31', 'Otto 1500', 'AGV-001', 'Hydraulic System Overpressure', 'Adjusted hydraulic system and replaced faulty pressure valves. Ensured safe and stable operation.'),
 ('2026-10-29 23:44:57', 'Otto 600', 'AGV-003', 'Erratic Forklift Movement', 'Repaired damaged forklift steering components and recalibrated steering controls. Ensured smooth and accurate movement.'),('2026-11-21 18:35:09', 'Otto 600', 'AGV-002', 'Motor Torque Fluctuations', 'Replaced worn motor brushes and serviced motor components. Calibrated motor for consistent torque output.'),
 ('2026-07-04 14:22:33', 'Otto Forklift', 'AGV-005', 'Control Software Hangs', 'Diagnosed software hanging issue, optimized system resources, and applied software updates. Conducted stress tests for reliability.'),
-('2026-12-13 21:16:49', 'Otto 1500', 'AGV-004', 'Path Deviation in Navigation', 'Updated navigation algorithms and recalibrated wheel encoders. Performed path accuracy tests in different layouts.'),
+('2026-11-13 21:16:49', 'Otto 1500', 'AGV-004', 'Path Deviation in Navigation', 'Updated navigation algorithms and recalibrated wheel encoders. Performed path accuracy tests in different layouts.'),
 ('2026-08-10 10:55:43', 'Otto 100', 'AGV-012', 'Steering Response Delay', 'Diagnosed and fixed the delay in steering response. Calibrated the steering system for immediate and accurate response.'),
 ('2026-05-15 16:11:28', 'Otto Forklift', 'AGV-009', 'Unresponsive Touch Panel', 'Replaced the touch panel and updated the interface software. Tested for user interaction and responsiveness.'),
 ('2026-08-31 02:54:20', 'Otto 100', 'AGV-003', 'Charging System Inefficiency', 'Upgraded the charging system components and optimized charging algorithms for faster and more efficient charging.'),
@@ -348,7 +352,7 @@ INSERT INTO repair_logs (date_reported, equipment_model, equipment_id, problem_r
 ('2026-04-30 01:03:03', 'Otto 600', 'AGV-002', 'Laser Scanner Inaccuracy', 'Calibrated laser scanners and updated scanning software. Ensured precise environmental mapping and obstacle detection.'),
 ('2026-03-14 13:15:52', 'Otto Forklift', 'AGV-006', 'Conveyor Belt Misalignment', 'Realigned the conveyor belt and adjusted tension settings. Conducted operational tests for smooth and consistent movement.'),
 ('2026-11-14 08:11:58', 'Otto 1500', 'AGV-012', 'Forklift Sensor Misalignment', 'Realigned forklift sensors and calibrated for precise object positioning and handling.'),
-('2026-12-24 22:35:13', 'Otto 600', 'AGV-008', 'Erratic Forklift Movement', 'Repaired damaged forklift steering components and recalibrated steering controls. Ensured smooth and accurate movement.'),
+('2026-11-24 22:35:13', 'Otto 600', 'AGV-008', 'Erratic Forklift Movement', 'Repaired damaged forklift steering components and recalibrated steering controls. Ensured smooth and accurate movement.'),
 ('2026-09-20 08:08:16', 'Otto 100', 'AGV-007', 'Hydraulic System Overpressure', 'Adjusted hydraulic system pressure settings and replaced faulty pressure valves. Ensured safe and stable operation.'),
 ('2026-10-20 00:37:29', 'Otto 600', 'AGV-003', 'Forklift Sensor Misalignment', 'Performed alignment on forklift sensors and calibrated for precise object positioning and handling.'),('2026-08-20 12:49:44', 'Otto 1500', 'AGV-008', 'Control Software Hangs', 'Diagnosed software hanging issue, optimized system resources, and applied software updates. Conducted stress tests for reliability.'),
 ('2026-07-08 03:37:26', 'Otto 1500', 'AGV-002', 'Wireless Receiver Malfunction', 'Replaced faulty wireless receiver and updated communication protocols. Ensured robust signal reception.'),
@@ -506,25 +510,36 @@ The JSON `content` array shows the agent's work: a `tool_use` entry for each sea
 ![AgentValidate](assets/agentvalidate.png)
 
 <!-- ------------------------ -->
-## Chat with the Agent in Snowflake CoWork
+## Chat in Snowflake CoWork
 
 [Snowflake CoWork](https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork/deploy-agents) is the chat interface for Cortex Agents. It gives your maintenance crew a ready made app, with conversation history, citations and charts, without any application code. Imagine it open on a tablet as they go from robot to robot.
 
-1) Add the agent to the Snowflake CoWork object. Users can only agents they can access, in the next step we have to grant access.
+1) Add the agent to the Snowflake CoWork object. CoWork only lists the agents that have been added to this object. Check whether your account already has one:
 
 ```sql
 USE ROLE ACCOUNTADMIN;
 
+SHOW SNOWFLAKE INTELLIGENCES;
+```
+
+If the result is empty, for example on a new trial account, the first statement below creates the object. If it already exists, the statement does nothing. Then add the agent to it.
+
+```sql
+CREATE SNOWFLAKE INTELLIGENCE IF NOT EXISTS SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT;
+
 ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT ADD AGENT LLM.RAG.REPAIR_ASSISTANT;
 ```
 
-2) Give your technicians access. They need USAGE on the agent, and on the database, schema and both search services the agent uses. Set `cowork_role` to the role they use in CoWork. `PUBLIC` lets everyone in your account use the agent.
+If `SHOW SNOWFLAKE INTELLIGENCES` returned an object with a different name, use that name in these statements and in the grants below.
+
+2) Give your technicians access. They need USAGE on the Snowflake CoWork object, on the agent, and on the database, schema and both search services the agent uses. Set `cowork_role` to the role they use in CoWork. `PUBLIC` lets everyone in your account use the agent.
 
 ```sql
 -- Role your technicians use in Snowflake CoWork. PUBLIC lets everyone in the account use it;
 -- change it to a narrower role to restrict access.
 SET cowork_role = 'PUBLIC';
 
+GRANT USAGE ON SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT TO ROLE IDENTIFIER($cowork_role);
 GRANT USAGE ON DATABASE LLM TO ROLE IDENTIFIER($cowork_role);
 GRANT USAGE ON SCHEMA LLM.RAG TO ROLE IDENTIFIER($cowork_role);
 GRANT USAGE ON CORTEX SEARCH SERVICE LLM.RAG.REPAIR_MANUALS_SEARCH TO ROLE IDENTIFIER($cowork_role);
@@ -548,17 +563,23 @@ You can now ask any question you like in regards to fixing the OTTO AMRs. The an
 > IMPORTANT:
 >
 > - If you have created other solutions in your LLM database, do not DROP it.  You will lose those solutions.
-> - If other workloads use the MEDIUM warehouse, do not DROP it.
+> - If other workloads use the AD_WH warehouse, do not DROP it.
+> - If you have granted cortex_user_role to other users for other work, do not DROP it.
 >
 
-To clean up and completely remove this app run the below SQL commands.
+To clean up and completely remove this agent run the below SQL commands. The first statement removes the agent from Snowflake CoWork before it is dropped.
 
 ```sql
+USE ROLE ACCOUNTADMIN;
+
+ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT DROP AGENT LLM.RAG.REPAIR_ASSISTANT;
+
 DROP DATABASE LLM;
 DROP WAREHOUSE AD_WH;
+DROP ROLE cortex_user_role;
 ```
 
-This drops all the created database objects including the internal stage, tables, Cortex Search Services and the agent, as well as the warehouse. If you added the agent to the Snowflake CoWork object, remove it first with `ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT DROP AGENT LLM.RAG.REPAIR_ASSISTANT;`
+This drops all the created database objects including the internal stage, tables, Cortex Search Services and the agent, as well as the warehouse and the role.
 
 ## Conclusion And Resources
 
