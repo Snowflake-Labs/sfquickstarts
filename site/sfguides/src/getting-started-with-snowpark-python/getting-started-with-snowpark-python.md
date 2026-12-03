@@ -2,7 +2,7 @@ author: Caleb Baechtold
 id: getting-started-with-snowpark-python
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform
 language: en
-summary: This is a sample Snowflake Guide
+summary: Get started with Snowpark Python for data science: query and transform Snowflake data with the DataFrame API, and run Python with UDFs and stored procedures.
 environments: web
 status: Hidden
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
