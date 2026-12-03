@@ -2,7 +2,7 @@ author: Caleb Baechtold
 id: machine-learning-with-snowpark-python
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/data-engineering
 language: en
-summary: This is a sample Snowflake Guide 
+summary: Advanced Snowpark Python lab: engineer features, train an ML model, and deploy it with Python UDFs to run predictions in Snowflake without moving data.
 environments: web
 status: Archived
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
