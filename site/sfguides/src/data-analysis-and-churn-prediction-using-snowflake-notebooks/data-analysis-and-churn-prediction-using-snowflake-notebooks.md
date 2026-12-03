@@ -16,9 +16,9 @@ fork repo link: https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-pr
 
 Acquiring a new telecom subscriber costs far more than retaining an existing one, yet early warning signs of cancellation are often buried across billing, plan renewal, usage, and customer-support tables. Exploratory data analysis turns raw telemetry into concrete behavioral hypotheses, and machine learning operationalizes those signals so retention teams can intervene before a subscriber cancels.
 
-In this Quickstart, you step into the role of a telecom data scientist using **Snowflake Notebooks in Workspaces** to build an end-to-end churn prediction workflow without moving data out of Snowflake or installing third-party packages:
-1. In **Part 1 (`0_start_here.ipynb`)**, you ingest raw Parquet subscriber telemetry from Amazon S3 into Snowflake, reference SQL query results directly as a lazy Snowpark DataFrame, standardize schema naming, profile data quality, and visualize key churn triggers with Altair.
-2. In **Part 2 (`1_telco_churn_ml_feature_engineering.ipynb`)**, you engineer domain-specific churn ratios in Snowpark, load the curated feature table with Container Runtime `DataConnector`, train a class-balanced `RandomForestClassifier`, log the model with Snowpark table lineage and built-in **SHAP explainability** to **Snowflake Model Registry**, and score plus explain new subscriber cohorts in both Python and SQL.
+In this Quickstart, you step into the role of a telecom data scientist using **Snowflake Notebooks in Workspaces** to build an end-to-end churn prediction workflow in a single unified notebook ([`telco_churn_prediction.ipynb`](https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks/blob/main/notebooks/telco_churn_prediction.ipynb))—without moving data out of Snowflake or installing third-party packages:
+1. **Ingest, Standardize, and Explore (Steps 1–8):** Ingest raw Parquet subscriber telemetry from Amazon S3 into Snowflake, reference SQL query results directly as a lazy Snowpark DataFrame, standardize schema naming, profile data quality, visualize key churn triggers with Altair, and materialize the curated base table (`CHURN_PROD.ANALYTICS.CUSTOMER_CHURN_BASE`).
+2. **Engineer Features, Train, Register, and Explain (Steps 9–15):** Engineer behavioral churn ratios in Snowpark (`CHURN_PROD.ANALYTICS.CUSTOMER_CHURN_FEATURES`), load the curated feature table with Container Runtime `DataConnector`, train a class-balanced `RandomForestClassifier`, log the model with Snowpark table lineage and built-in **SHAP explainability** to **Snowflake Model Registry**, and score plus explain new subscriber cohorts in both Python and SQL.
 
 ### Prerequisites
 - Familiarity with basic SQL and Python
@@ -105,34 +105,32 @@ SELECT 'Churn prediction environment setup is complete.' AS status;
 Confirm that the final statement returns `Churn prediction environment setup is complete.` before moving to the next section.
 
 <!-- ------------------------ -->
-## Open Notebooks in Workspaces
+## Open Notebook in Workspaces
 
-This Quickstart uses two Workspace notebooks that run sequentially:
-1. [`0_start_here.ipynb`](https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks/blob/main/notebooks/0_start_here.ipynb) — Ingests the public S3 Parquet dataset, standardizes column names, profiles data quality, renders Altair EDA charts, and writes `CHURN_PROD.ANALYTICS.CUSTOMER_CHURN_BASE`.
-2. [`1_telco_churn_ml_feature_engineering.ipynb`](https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks/blob/main/notebooks/1_telco_churn_ml_feature_engineering.ipynb) — Engineers churn features, trains and evaluates a balanced Random Forest pipeline, logs `TELCO_CHURN_MODEL` (`V1`) to Snowflake Model Registry, and runs Python and SQL inference.
+The entire workflow—from cloud Parquet ingestion and exploratory Altair charts through Snowpark feature engineering, `RandomForestClassifier` training, and Model Registry SHAP scoring—runs in a single Workspace notebook: [`telco_churn_prediction.ipynb`](https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks/blob/main/notebooks/telco_churn_prediction.ipynb).
 
-### Add the Notebooks to Your Workspace
+### Add the Notebook to Your Workspace
 1. Switch your active Snowsight role (bottom-left profile menu or top context selector) to **`CHURN_DATA_SCIENTIST`**.
-2. Download [`0_start_here.ipynb`](https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks/blob/main/notebooks/0_start_here.ipynb) and [`1_telco_churn_ml_feature_engineering.ipynb`](https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks/blob/main/notebooks/1_telco_churn_ml_feature_engineering.ipynb) from the companion GitHub repository.
+2. Download [`telco_churn_prediction.ipynb`](https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks/blob/main/notebooks/telco_churn_prediction.ipynb) from the companion GitHub repository.
 3. In Snowsight, navigate to **Projects » Workspaces** and open your default personal workspace (**My Workspace**).
-4. In the **Files** pane on the left, create a folder (for example, `churn_quickstart`) and upload both `.ipynb` files into that folder.
+4. In the **Files** pane on the left, create a folder (for example, `churn_quickstart`) and upload `telco_churn_prediction.ipynb` into that folder.
 
 > **Note:** If your account already has a GitHub `API INTEGRATION` configured, you can also clone `https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks` directly as a Git-backed Workspace via **+ » Git workspace**.
 
 ### Connect Your Notebook Service and Query Warehouse
-1. Click **`0_start_here.ipynb`** in the Workspace **Files** pane to open Part 1.
+1. Click **`telco_churn_prediction.ipynb`** in the Workspace **Files** pane to open the notebook.
 2. In the top-right corner of the notebook editor, click **Connect** (or the compute selector) to open **Connect your notebook**:
    - **Service:** Choose **Create a service** (or select an existing CPU notebook service if you already have one running), name it `churn_service`, select **CPU**, choose compute pool **`SYSTEM_COMPUTE_POOL_CPU`**, and keep Container Runtime **`3.0`** (Python `3.12`).
    - **Query warehouse:** Select **`CHURN_DS_WH`**.
    - **Role:** Confirm **`CHURN_DATA_SCIENTIST`** is selected.
-3. Click **Create and connect** (initial service startup typically takes 1–2 minutes; once active, both notebooks share the same warm service).
+3. Click **Create and connect** (initial service startup typically takes 1–2 minutes).
 
 > **Zero extra package installs required:** Container Runtime `3.0` pre-installs `snowflake-snowpark-python`, `snowflake-ml-python`, `scikit-learn`, `altair`, `pandas`, and `numpy`, so you can run every cell immediately without an `environment.yml` file or `pip install` step.
 
 <!-- ------------------------ -->
 ## Ingest and Explore Data
 
-With `0_start_here.ipynb` connected to `churn_service` and `CHURN_DS_WH`, click **Run all** in the top-right toolbar (or execute cells top-to-bottom) to complete Part 1.
+With `telco_churn_prediction.ipynb` connected to `churn_service` and `CHURN_DS_WH`, click **Run all** in the top-right toolbar (or execute cells top-to-bottom) to run the end-to-end pipeline.
 
 ### Step 1: Set Session Context and Ingest Parquet from S3
 Unlike legacy schema-bound notebooks, `.ipynb` files in Workspaces live in a file tree rather than inside a single schema. The opening SQL cell explicitly sets the execution context and uses `INFER_SCHEMA` + `COPY INTO ... MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE` to load `3,333` subscriber records from `s3://sfquickstarts/notebook_demos/churn/telco_churn.parquet` into `CHURN_PROD.ANALYTICS.TELCO_CHURN_RAW`:
@@ -166,6 +164,8 @@ COPY INTO CHURN_PROD.ANALYTICS.TELCO_CHURN_RAW
     FILE_FORMAT = (FORMAT_NAME = 'CHURN_PROD.ANALYTICS.PARQUET_FORMAT')
     MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE
     PURGE = FALSE;
+
+SELECT COUNT(*) AS LOADED_SUBSCRIBERS FROM CHURN_PROD.ANALYTICS.TELCO_CHURN_RAW;
 ```
 
 ### Step 2: Reference SQL Results as a Snowpark DataFrame and Normalize Columns
@@ -176,7 +176,7 @@ Because Parquet schema inference preserves mixed-case source column names (`"Acc
 ### Step 3: Visualize Class Imbalance and Churn Drivers with Altair
 After enabling `alt.renderers.enable("mimetype")` for Workspace notebook rendering, Snowpark aggregates the subscriber counts in the warehouse before handing compact summary frames to Altair.
 
-First, the target distribution confirms a moderate class imbalance—**`85.5%` retained (`2,850` subscribers)** vs. **`14.5%` churned (`483` subscribers)**—which informs our class-weighted modeling strategy in Part 2:
+First, the target distribution confirms a moderate class imbalance—**`85.5%` retained (`2,850` subscribers)** vs. **`14.5%` churned (`483` subscribers)**—which informs our class-weighted modeling strategy during training:
 
 ![Subscriber Retention vs. Churn Distribution](assets/churn_distribution.png)
 
@@ -186,15 +186,15 @@ Next, cohort aggregations reveal two clear operational churn signals:
 
 ![Churn Rate by Contract Renewal and Customer Service Calls](assets/churn_drivers_eda.png)
 
-Finally, `0_start_here.ipynb` materializes the standardized 11-column dataset to **`CHURN_PROD.ANALYTICS.CUSTOMER_CHURN_BASE`** (`3,333` rows) so Part 2 starts from a clean, typed table.
+At the end of the exploratory section (Step 8), the notebook materializes the standardized 11-column dataset to **`CHURN_PROD.ANALYTICS.CUSTOMER_CHURN_BASE`** (`3,333` rows) as a reusable curated analytics table before adding model-specific features.
 
 <!-- ------------------------ -->
 ## Engineer Features and Train
 
-Open **`1_telco_churn_ml_feature_engineering.ipynb`** in the Workspace **Files** pane, attach it to your running **`churn_service`** and **`CHURN_DS_WH`** warehouse, and click **Run all**.
+Continuing in the same notebook session (Steps 9–11), `telco_churn_prediction.ipynb` transforms the exploratory findings into engineered features and trains a class-balanced classifier.
 
 ### Step 1: Engineer Behavioral Features in Snowpark
-Building directly on the EDA findings from Part 1, Snowpark computes three domain features inside the warehouse and saves the 14-column modeling table to **`CHURN_PROD.ANALYTICS.CUSTOMER_CHURN_FEATURES`**:
+Building directly on `CUSTOMER_CHURN_BASE` and the EDA findings above, Snowpark computes three domain features inside the warehouse and saves the 14-column modeling table to **`CHURN_PROD.ANALYTICS.CUSTOMER_CHURN_FEATURES`**:
 - **`HIGH_SUPPORT_CALLS`:** Binary indicator (`1` when `CUST_SERV_CALLS >= 4`, else `0`) capturing the support-escalation threshold (`267` subscribers flagged).
 - **`AVG_MINS_PER_CALL`:** `DAY_MINS / NULLIF(DAY_CALLS, 0)` (defaulting to `0.0` when `DAY_CALLS = 0`) to distinguish long-call daytime patterns from frequent short calls.
 - **`OVERAGE_SHARE`:** `OVERAGE_FEE / NULLIF(MONTHLY_CHARGE, 0)` to measure bill-shock intensity relative to total monthly spend.
@@ -245,7 +245,7 @@ Pairing the holdout confusion matrix with Random Forest Gini feature importances
 ## Register and Score Model
 
 ### Step 1: Log the Model with Lineage and Built-In SHAP Explainability
-Next, `1_telco_churn_ml_feature_engineering.ipynb` logs `churn_model` and its holdout metrics to **Snowflake Model Registry** as **`CHURN_PROD.ANALYTICS.TELCO_CHURN_MODEL`** (version **`V1`**) with `target_platforms=["WAREHOUSE"]`:
+Next (Steps 12–15), `telco_churn_prediction.ipynb` logs `churn_model` and its holdout metrics to **Snowflake Model Registry** as **`CHURN_PROD.ANALYTICS.TELCO_CHURN_MODEL`** (version **`V1`**) with `target_platforms=["WAREHOUSE"]`:
 
 ```python
 from snowflake.ml.model import task
@@ -344,10 +344,10 @@ Congratulations! You have built, evaluated, registered, and scored an end-to-end
 - How to provision least-privilege role, warehouse, compute pool, and Model Registry grants for Notebooks in Workspaces
 - How to ingest external Parquet telemetry into Snowflake and reference SQL cells directly as Snowpark DataFrames
 - How to combine Snowpark pushdown aggregations with Altair visualizations to uncover churn drivers
-- How to train a leak-free, class-balanced `scikit-learn` pipeline and log it to Snowflake Model Registry for governed Python and SQL inference
+- How to load features via Container Runtime `DataConnector`, train a leak-free, class-balanced `scikit-learn` classifier, and log it to Snowflake Model Registry with built-in SHAP explainability for governed Python and SQL inference
 
 ### Related Resources
 - [Companion GitHub Repository: sfguide-data-analysis-churn-prediction-in-snowflake-notebooks](https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks)
-- [Snowflake Notebooks in Workspaces Documentation](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces)
+- [Snowflake Notebooks in Workspaces Documentation](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks-in-workspaces/notebooks-in-workspaces-overview)
 - [Snowflake Model Registry Documentation](https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/overview)
 - [Snowpark Developer Guide for Python](https://docs.snowflake.com/en/developer-guide/snowpark/python/index)
