@@ -28,7 +28,7 @@ Every step ends with a check query and the exact numbers you should see.
 
 This guide focuses on how the three features work together in a 45-minute lab, including two teams with different definitions of the same metric. For a deeper look at Business Ontology alone, including an A/B benchmark of agents with and without it, see [Getting Started with Business Ontology](https://www.snowflake.com/en/developers/guides/getting-started-with-business-ontology/).
 
-> **Public Preview:** Cortex Sense is in public preview, rolling out by region through the end of January 2027. If Part 1 of `sense.sql` reports that Cortex Context Builder is not enabled for this account, your region may not have it yet. Your account team can enable your account, or you can wait for your region. Business Ontology is also in public preview.
+> **Public Preview:** Cortex Sense is in public preview, rolling out by region through the end of January 2027. If Part 1 of `sense.sql` fails with an error saying Cortex Sense or Cortex Context Builder isn't enabled for your account, your region may not have it yet. Your account team can enable your account, or you can wait for your region. Business Ontology is also in public preview.
 
 > **Note:** CoCo is powered by LLMs and is non-deterministic, so its wording and the SQL it writes will differ from what you see here. The check queries read your data, not CoCo's chat, so they tell you whether an answer is right.
 
@@ -281,7 +281,7 @@ That's the record of who approved each definition, with which role, and when.
 
 In the navigation menu, select **Catalog** » **Business Ontology**. Filter by the Procurement or Logistics domain, and switch between the **List** and **Graph** views to see the nodes and how they connect.
 
-> **Prefer to work in plain language?** CoCo can draft, connect and approve nodes for you. On the **Business Ontology** page, select **Generate Ontology** to open CoCo. In the Cortex Code CLI, start the request with `$context-builder`: the `context-builder` skill replaces the earlier `business-ontology` skill. Either way, CoCo shows each draft for review before anything is written. Its wording will differ from the script, so the counts in CHECK 3 apply to the script.
+> **Prefer to work in plain language?** On the **Business Ontology** page, select **Generate Ontology** to work on terms with CoCo instead of a script. In the Cortex Code CLI, the `context-builder` skill replaces the earlier `business-ontology` skill, so start those requests with `$context-builder`. CoCo's wording will differ from the script, so the counts in CHECK 3 apply to the script.
 
 ### CHECK 3
 
@@ -328,15 +328,15 @@ The build runs in the background. Run the **CHECK 4** block in `checks.sql` ever
 | PROCUREMENT context processed | processed |
 | T320 (outside the semantic view) documented | documented |
 
-The first row passes when the build finishes, usually within a few minutes. The second row checks that Cortex Sense documented `T320`, one of the tables outside the semantic view. The first build doesn't always document those tables. In our tests, one first build documented `T320` within a few minutes. Two others documented only the 11 tables in the semantic view, and in one of those the other six were still missing more than an hour later.
+The first row passes when the build finishes, usually within a few minutes. The second row checks that Cortex Sense documented `T320`, one of the tables outside the semantic view. The first build doesn't always document those tables. In our tests, one first build documented `T320` within a few minutes. In two others it was missing: one documented only the 11 tables in the semantic view, and in the other `T320` was still missing more than an hour later.
 
-If the first row passes and the second still says **not yet**, run **Part 1** of `sense.sql` again. It keeps the context, saves the scope again and starts a second build. In both of our tests that needed it, the second build documented all 17 tables. In the one we timed, the second row passed about a minute after Part 1 finished. Until the second row passes, CoCo can't answer the storage location question in Prompt 3.
+If the second row still says **not yet** a few minutes after the first row passes, run **Part 1** of `sense.sql` once more. It keeps the context, saves the scope again and starts a second build. Wait a few minutes before you check again. In both of our tests that needed it, the second build documented all 17 tables. Both of those rebuilds started an hour or more after setup; in the one we timed, the second row passed about a minute after Part 1 finished. Until the second row passes, CoCo can't answer the storage location question in Prompt 3.
 
 During a rebuild, the first row keeps saying PASS, because it reads the last finished build.
 
 ### See what Cortex Sense discovered
 
-Once CHECK 4 passes, select and run **Part 2** of `sense.sql`. Each of its three lookups returns the documents an agent gets for a question.
+Once both rows of CHECK 4 pass, select and run **Part 2** of `sense.sql`. Each of its three lookups returns the documents an agent gets for a question.
 
 For *"How many suppliers do we have?"* you should see something like this. The order can differ.
 
@@ -355,7 +355,7 @@ For *"storage location"*, the first document is `T320`. That table isn't in the 
 
 The last query shows the full document for `LFA1`. Cortex Sense combined the column metadata, the semantic view's descriptions and its join to `T077K` into one document, and added example questions people are likely to ask of the table.
 
-> **Optional: review what Cortex Sense suggests.** After a build, Cortex Sense compares what it found with the ontology and files suggestions for a domain steward to review. In the Cortex Code CLI, send `$context-builder Review the Cortex Sense report for the PROCUREMENT context against the Procurement domain.` In our test the Procurement domain had one suggestion: add *On Time Delivery Rate*, the semantic view's name for the metric, as a synonym of **On-Time Delivery Rate**. CoCo offered to approve or reject it. It didn't review the build's full report, because that needs the context bound to a managing domain, and this lab's context isn't. Nothing changes until you approve.
+> **Optional: review what Cortex Sense suggests.** After a build, Cortex Sense compares what it found with the ontology and files suggestions for a domain steward to review. In the Cortex Code CLI, connected as `SENSE_ONTOLOGY_ROLE` (steps 1 and 2 of **Optional: Score the Context** below set that up), send `$context-builder Review the Cortex Sense report for the PROCUREMENT context against the Procurement domain.` In our test the Procurement domain had one suggestion: add *On Time Delivery Rate*, the semantic view's name for the metric, as a synonym of **On-Time Delivery Rate**. CoCo offered to approve or reject it. It didn't review the build's full report, because that needs the context bound to a managing domain, and this lab's context isn't. Nothing changes until you approve.
 
 <!-- ------------------------ -->
 ## Ask CoCo
@@ -435,7 +435,7 @@ Three questions show what the context can do. To measure it, the companion repo 
 
 The eval runs in the Cortex Code CLI, as `SENSE_ONTOLOGY_ROLE`. Wait until both rows of CHECK 4 pass before you start it.
 
-1. Open `~/.snowflake/connections.toml`, copy the block for the connection you normally use, and add a block that differs only in name, role and warehouse:
+1. Where your Snowflake connections are defined (`~/.snowflake/connections.toml`, or `config.toml` if you keep them there), copy the block for the connection you normally use, and add a block that differs only in name, role and warehouse:
 
    ```toml
    [sense_ontology_lab]
@@ -471,7 +471,7 @@ In our run the agent scored a mean answer correctness of **0.91**: 13 questions 
 
 Waiting for CHECK 4 matters. In an earlier run, scored before Cortex Sense had documented the tables outside the semantic view, the agent declined all six of those questions and scored **0.63**. It followed its instructions and didn't search the account for tables the context didn't know about. None of the ontology questions failed in either run.
 
-The eval adds a dataset table to `SENSE_ONTOLOGY_QS.SAP`, and the scope includes every table in that schema, so the next build documents it too. `teardown.sql` removes it with the database, along with the agent.
+The eval adds a dataset table, `PROCUREMENT_EVAL_DATASET_<timestamp>`, to `SENSE_ONTOLOGY_QS.SAP`. It holds the questions and expected answers, so the scope in `sense.sql` excludes it: a later build doesn't hand the answers to the agent. `teardown.sql` removes the table with the database, along with the agent.
 
 <!-- ------------------------ -->
 ## Optional: Compare Two Agents
