@@ -21,3 +21,21 @@ site/sfguides/src/snowflake-northstar-data-engineering/ @snowflake-labs/northsta
 
 # Horizon data governance agentic HOL guide
 site/sfguides/src/getting-started-with-horizon-for-data-governance-in-snowflake/ @sfc-gh-sgassauerfleissner @sfc-gh-mtakada @sfc-gh-myanase
+
+# Hybrid Tables guides (Transactional / Unistore team)
+site/sfguides/src/getting-started-with-hybrid-tables/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/build-a-data-application-with-hybrid-tables/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-serving-layer/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-write-optimization/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-standard-to-hybrid-migration/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-secondary-index-design/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-performance-optimization-primer/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-jmeter-performance-testing/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-application-connectors/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/kafka-interactive-tables-streaming/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-overview/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-analytics-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-architectural-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-operations-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-streaming-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-monitoring-observability/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
