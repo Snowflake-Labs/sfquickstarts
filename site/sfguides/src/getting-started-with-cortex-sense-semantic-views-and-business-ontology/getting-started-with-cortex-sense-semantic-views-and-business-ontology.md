@@ -49,7 +49,7 @@ This guide focuses on how the three features work together in a 45-minute lab, i
 - The `ACCOUNTADMIN` role for setup and clean up. Setup creates a lab role, `SENSE_ONTOLOGY_ROLE`, that you use for everything after that.
 - The companion GitHub repo, which you'll open as a workspace: [sfc-gh-JCHAEARLEY/sfguide-getting-started-with-cortex-sense-semantic-views-and-business-ontology](https://github.com/sfc-gh-JCHAEARLEY/sfguide-getting-started-with-cortex-sense-semantic-views-and-business-ontology)
 - Nothing to install for the main lab. Everything runs in your browser.
-- For the optional eval only: the [Cortex Code CLI](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli), the stable release from December 7, 2026 or later, which includes the `context-builder` skill, and a Snowflake CLI connection to your account in `~/.snowflake/connections.toml`
+- For the optional eval only: the [Cortex Code CLI](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli), with the `context-builder` skill (to check, type `$context-builder` in CoCo; if it doesn't appear in the suggestions, update CoCo), and a Snowflake CLI connection to your account
 
 > **Using a trial account?** AI features, including CoCo, are disabled by default on self-service trial accounts. To turn them on, go to **Admin** » **Billing**, open the **Snowflake billing** tab, and add a credit card. Adding a card doesn't upgrade the trial to a paid account or end the trial period.
 
