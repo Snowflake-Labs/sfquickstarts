@@ -28,7 +28,7 @@ Every step ends with a check query and the exact numbers you should see.
 
 This guide focuses on how the three features work together in a 45-minute lab, including two teams with different definitions of the same metric. For a deeper look at Business Ontology alone, including an A/B benchmark of agents with and without it, see [Getting Started with Business Ontology](https://www.snowflake.com/en/developers/guides/getting-started-with-business-ontology/).
 
-> **Public Preview:** Cortex Sense is in public preview. If Part 1 of `sense.sql` fails with an error saying Cortex Sense or Cortex Context Builder isn't enabled for your account, your region may not have it yet. Your account team can enable your account, or you can wait for your region. Business Ontology is also in public preview.
+> **Public Preview:** Cortex Sense is in public preview. If Part 1 of `sense.ipynb` fails with an error saying Cortex Sense or Cortex Context Builder isn't enabled for your account, your region may not have it yet. Your account team can enable your account, or you can wait for your region. Business Ontology is also in public preview.
 
 > **Note:** CoCo is powered by LLMs and is non-deterministic, so its wording and the SQL it writes will differ from what you see here. The check queries read your data, not CoCo's chat, so they tell you whether an answer is right.
 
@@ -143,15 +143,15 @@ The workspace opens with the repo's files in the file explorer on the left:
 | `setup.sql` | Creates the lab role, warehouse, database and SAP tables |
 | `semantic_view.sql` | Step 1: the semantic view |
 | `ontology.sql` | Step 2: the two domains and their terms |
-| `sense.sql` | Step 3: the Cortex Sense context |
-| `checks.sql` | One check block per step, with the expected answers |
+| `sense.ipynb` | Step 3: a notebook that builds the Cortex Sense context |
+| `checks.ipynb` | A notebook with one check per step and the expected answers |
 | `teardown.sql` | Removes everything the lab created |
 | `optional/agents.sql` | Compares two Cortex Agents on the same questions |
 
 ### Run the setup script
 
 Open **`setup.sql`** and select **Run all**. The script:
-- creates `SENSE_ONTOLOGY_ROLE` and grants it to you. It gets `SNOWFLAKE.CORTEX_USER` for CoCo and agents, `SNOWFLAKE.CORTEX_SENSE_USER` to build a Cortex Sense context, `CREATE ONTOLOGY DOMAIN` to create ontology domains, and `EXECUTE TASK` for the optional eval.
+- creates `SENSE_ONTOLOGY_ROLE` and grants it to you. It gets `SNOWFLAKE.CORTEX_USER` for CoCo and agents, `SNOWFLAKE.CORTEX_SENSE_USER` to build a Cortex Sense context, `CREATE ONTOLOGY DOMAIN` to create ontology domains, `EXECUTE TASK` for the optional eval, and `USAGE` on the `SYSTEM_COMPUTE_POOL_CPU` compute pool to run the two notebooks.
 - creates `SENSE_ONTOLOGY_WH`, an X-Small warehouse that suspends after 60 seconds
 - creates `SENSE_ONTOLOGY_QS` and makes `SENSE_ONTOLOGY_ROLE` its owner
 - switches to `SENSE_ONTOLOGY_ROLE` and loads the 17 SAP tables in the `SAP` schema
@@ -164,7 +164,9 @@ In the user menu in the lower-left corner, switch your role to **SENSE_ONTOLOGY_
 
 ### CHECK 1
 
-Open **`checks.sql`**. You'll run one block from it after each step. Select and run the **CHECK 1** block. Every row should say **PASS**:
+Open **`checks.ipynb`**. You'll come back to it after each step. The first time you run a cell in a notebook, Snowflake asks you to create a notebook service to run it: choose the `SYSTEM_COMPUTE_POOL_CPU` compute pool and keep the other defaults.
+
+Run the two cells at the top, which set the lab role and warehouse for the notebook's session. Then run the **CHECK 1** cell. Every row should say **PASS**:
 
 | check_name | expected |
 |---|---|
@@ -205,7 +207,7 @@ Six tables are left out of the view on purpose, including `T320` (storage locati
 
 ### CHECK 2
 
-Run the **CHECK 2** block in `checks.sql`:
+In `checks.ipynb`, run the **CHECK 2** cell:
 
 | check_name | expected |
 |---|---|
@@ -285,7 +287,7 @@ In the navigation menu, select **Catalog** » **Business Ontology**. Filter by t
 
 ### CHECK 3
 
-Run the **CHECK 3** block in `checks.sql`:
+In `checks.ipynb`, run the **CHECK 3** cell:
 
 | check_name | expected |
 |---|---|
@@ -315,13 +317,13 @@ This lab shows discovery from metadata, the semantic view and the ontology. Your
 
 ### Build the context
 
-Open **`sense.sql`**. Select and run **Part 1**. It saves the scope as a context named `PROCUREMENT`, starts the build, and returns:
+Open **`sense.ipynb`**. Run the two cells at the top, then the two cells under **Part 1**. The first saves the scope as a context named `PROCUREMENT`, starts the build, and returns:
 
 ```
-Context PROCUREMENT saved. The build is running: run CHECK 4 in checks.sql until both rows say PASS.
+Context PROCUREMENT saved. The build is running: run CHECK 4 in checks.ipynb until both rows say PASS.
 ```
 
-The build runs in the background. Run the **CHECK 4** block in `checks.sql` every few minutes until both rows say **PASS**:
+The build runs in the background. In `checks.ipynb`, run the **CHECK 4** cell every few minutes until both rows say **PASS**:
 
 | check_name | expected |
 |---|---|
@@ -330,13 +332,13 @@ The build runs in the background. Run the **CHECK 4** block in `checks.sql` ever
 
 The first row passes when the build finishes, usually within a few minutes. The second row checks that Cortex Sense documented `T320`, one of the tables outside the semantic view. The first build doesn't always document those tables. In our tests, one first build documented `T320` within a few minutes. In two others it was missing: one documented only the 11 tables in the semantic view, and in the other `T320` was still missing more than an hour later.
 
-If the second row still says **not yet** a few minutes after the first row passes, run **Part 1** of `sense.sql` once more. It keeps the context, saves the scope again and starts a second build. Wait a few minutes before you check again. In both of our tests that needed it, the second build documented all 17 tables. Both of those rebuilds started an hour or more after setup; in the one we timed, the second row passed about a minute after Part 1 finished. Until the second row passes, CoCo can't answer the storage location question in Prompt 3.
+If the second row still says **not yet** a few minutes after the first row passes, run the **Part 1** cells of `sense.ipynb` once more. It keeps the context, saves the scope again and starts a second build. Wait a few minutes before you check again. In both of our tests that needed it, the second build documented all 17 tables. Both of those rebuilds started an hour or more after setup; in the one we timed, the second row passed about a minute after Part 1 finished. Until the second row passes, CoCo can't answer the storage location question in Prompt 3.
 
 During a rebuild, the first row keeps saying PASS, because it reads the last finished build.
 
 ### See what Cortex Sense discovered
 
-Once both rows of CHECK 4 pass, select and run **Part 2** of `sense.sql`. Each of its three lookups returns the documents an agent gets for a question.
+Once both rows of CHECK 4 pass, run the three cells under **Part 2** of `sense.ipynb`. Each lookup returns the documents an agent gets for a question.
 
 For *"How many suppliers do we have?"* you should see something like this. The order can differ.
 
@@ -353,7 +355,7 @@ The table documents, the approved terms and the semantic view come back together
 
 For *"storage location"*, the first document is `T320`. That table isn't in the semantic view and has no ontology node, but Cortex Sense found it and documented its grain and columns.
 
-The last query shows the full document for `LFA1`. Cortex Sense combined the column metadata, the semantic view's descriptions and its join to `T077K` into one document, and added example questions people are likely to ask of the table.
+The last cell shows the full document for `LFA1`. Cortex Sense combined the column metadata, the semantic view's descriptions and its join to `T077K` into one document, and added example questions people are likely to ask of the table.
 
 > **Optional: review what Cortex Sense suggests.** After a build, Cortex Sense compares what it found with the ontology and files suggestions for a domain steward to review. In the Cortex Code CLI, connected as `SENSE_ONTOLOGY_ROLE` (steps 1 and 2 of **Optional: Score the Context** below set that up), send `$context-builder Review the Cortex Sense report for the PROCUREMENT context against the Procurement domain.` In our test the Procurement domain had one suggestion: add *On Time Delivery Rate*, the semantic view's name for the metric, as a synonym of **On-Time Delivery Rate**. CoCo offered to approve or reject it. It didn't review the build's full report, because that needs the context bound to a managing domain, and this lab's context isn't. Nothing changes until you approve.
 
@@ -412,7 +414,7 @@ There's no approved definition here, so CoCo is making its own judgment. It may 
 
 ### CHECK 5
 
-Run the **CHECK 5** block in `checks.sql`. It computes the three answers without CoCo, so you can compare them with CoCo's:
+In `checks.ipynb`, run the **CHECK 5** cell. It computes the three answers without CoCo, so you can compare them with CoCo's:
 
 | question | expected |
 |---|---|
@@ -471,7 +473,7 @@ In our run the agent scored a mean answer correctness of **0.91**: 13 questions 
 
 Waiting for CHECK 4 matters. In an earlier run, scored before Cortex Sense had documented the tables outside the semantic view, the agent declined all six of those questions and scored **0.63**. It followed its instructions and didn't search the account for tables the context didn't know about. None of the ontology questions failed in either run.
 
-The eval adds a dataset table, `PROCUREMENT_EVAL_DATASET_<timestamp>`, to `SENSE_ONTOLOGY_QS.SAP`. It holds the questions and expected answers, so the scope in `sense.sql` excludes it: a later build doesn't hand the answers to the agent. `teardown.sql` removes the table with the database, along with the agent.
+The eval adds a dataset table, `PROCUREMENT_EVAL_DATASET_<timestamp>`, to `SENSE_ONTOLOGY_QS.SAP`. It holds the questions and expected answers, so the scope in `sense.ipynb` excludes it: a later build doesn't hand the answers to the agent. `teardown.sql` removes the table with the database, along with the agent.
 
 <!-- ------------------------ -->
 ## Optional: Compare Two Agents
@@ -504,7 +506,8 @@ Ontology domains are account-level objects, so dropping the database doesn't rem
    - deletes the `PROCUREMENT` context
    - empties the Procurement and Logistics domains (representations, then relationships, then nodes) and deletes them. It deletes a domain only if its description carries this lab's `[sense-ontology-qs]` marker, and reports any other domain with those names as left in place.
    - switches to `ACCOUNTADMIN` and drops `SENSE_ONTOLOGY_QS` (including the semantic view, any agents and the eval dataset), `SENSE_ONTOLOGY_WH`, `SENSE_ONTOLOGY_ROLE`, and the `GITHUB_SENSE_ONTOLOGY_LAB` API integration
-2. In **Projects** » **Workspaces**, delete your lab workspace. Then delete the SQL file in **My Workspace** that you used for the API integration.
+2. Stop the notebook service. In either notebook, select **Connected**, hover over the service name, and select **Suspend**. Otherwise it keeps its compute pool node until its idle timeout, which is 24 hours by default.
+3. In **Projects** » **Workspaces**, delete your lab workspace. Then delete the SQL file in **My Workspace** that you used for the API integration.
 
 <!-- ------------------------ -->
 ## Conclusion and Resources
