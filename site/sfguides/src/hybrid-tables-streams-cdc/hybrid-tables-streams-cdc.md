@@ -48,13 +48,15 @@ This quickstart builds one source Hybrid Table and three consumers, each fed by 
 
 ### Prerequisites
 
+- A Snowflake account with Streams on Hybrid Tables enabled. Hybrid Tables are not supported in trial accounts
+- For Step 5, an account on AWS or Microsoft Azure. [Snowflake storage for Apache Iceberg tables](https://docs.snowflake.com/en/user-guide/tables-iceberg-internal-storage) is available on AWS and Azure, and support on Google Cloud is in private preview
 - The `ACCOUNTADMIN` role, or a role that can create roles, warehouses, and databases and grant `EXECUTE TASK`
 - Familiarity with [Hybrid Tables](https://www.snowflake.com/en/developers/guides/getting-started-with-hybrid-tables/), [streams](https://docs.snowflake.com/en/user-guide/streams-intro), and Snowflake Scripting
 
 <!-- ------------------------ -->
 ## Setup
 
-Create a dedicated role, warehouse, and database. The role needs `EXECUTE TASK` for Step 7.
+Create a dedicated role, warehouse, and database. The role needs `EXECUTE TASK` for Step 7 and `CREATE DATABASE` for the database clone in Step 8.
 
 ```sql
 USE ROLE ACCOUNTADMIN;
@@ -62,6 +64,7 @@ USE ROLE ACCOUNTADMIN;
 CREATE OR REPLACE ROLE HT_STREAMS_QS_ROLE;
 GRANT ROLE HT_STREAMS_QS_ROLE TO ROLE ACCOUNTADMIN;
 GRANT EXECUTE TASK ON ACCOUNT TO ROLE HT_STREAMS_QS_ROLE;
+GRANT CREATE DATABASE ON ACCOUNT TO ROLE HT_STREAMS_QS_ROLE;
 
 CREATE OR REPLACE WAREHOUSE HT_STREAMS_QS_WH
   WAREHOUSE_SIZE = XSMALL
@@ -107,7 +110,7 @@ FROM TABLE(GENERATOR(ROWCOUNT => 10000));
 SELECT COUNT(*) AS ORDER_COUNT FROM ORDERS;
 ```
 
-```
+```text
 ORDER_COUNT
 10000
 ```
@@ -115,7 +118,7 @@ ORDER_COUNT
 Change tracking is always on for Hybrid Tables, so there is nothing to enable before you create a stream. Running `ALTER TABLE ORDERS SET CHANGE_TRACKING = TRUE` returns error `391406: CHANGE_TRACKING cannot be set for a hybrid table`.
 
 <!-- ------------------------ -->
-## Step 2: Create a Stream and Read Change Records
+## Step 2: Read Change Records
 
 Create a stream with the standard `CREATE STREAM` syntax. A new stream starts empty: it returns only changes committed after it was created.
 
@@ -127,7 +130,7 @@ SELECT "name", "source_type", "type", "mode", "stale", "stale_after"
 FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()));
 ```
 
-```
+```text
 name            source_type   type   mode     stale  stale_after
 ORDERS_EXPLORE  Hybrid Table  DELTA  DEFAULT  false  <creation time + 14 days>
 ```
@@ -137,6 +140,7 @@ ORDERS_EXPLORE  Hybrid Table  DELTA  DEFAULT  false  <creation time + 14 days>
 Now make an update, a delete, and an insert:
 
 ```sql
+SET new_status = 'NEW';
 SET (shipped_status, shipped_from, shipped_to) = ('SHIPPED', 1, 3);
 UPDATE ORDERS SET STATUS = $shipped_status, UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
 WHERE ORDER_ID BETWEEN $shipped_from AND $shipped_to;
@@ -154,7 +158,7 @@ FROM ORDERS_EXPLORE
 ORDER BY ORDER_ID, METADATA$ACTION;
 ```
 
-```
+```text
 ORDER_ID  CUSTOMER_ID  STATUS   AMOUNT  METADATA$ACTION  METADATA$ISUPDATE
 1         NULL         NULL     NULL    DELETE           TRUE
 1         <id>         SHIPPED  <amt>   INSERT           TRUE
@@ -194,7 +198,7 @@ DELETE FROM ORDERS WHERE ORDER_ID = $temp_order_id;
 SELECT COUNT(*) AS ROWS_FOR_10002 FROM ORDERS_EXPLORE WHERE ORDER_ID = $temp_order_id;
 ```
 
-```
+```text
 ROWS_FOR_10002
 0
 ```
@@ -210,7 +214,7 @@ SELECT COUNT(*) AS PENDING_CHANGES FROM ORDERS_EXPLORE;
 SELECT COUNT(*) AS PENDING_CHANGES FROM ORDERS_EXPLORE;
 ```
 
-```
+```text
 PENDING_CHANGES
 9
 ```
@@ -218,7 +222,7 @@ PENDING_CHANGES
 The offset advances only when a DML statement that reads the stream **commits**. Step 4 uses this.
 
 <!-- ------------------------ -->
-## Step 3: Get Full Deleted Rows with DELETED_ROW_COLUMNS = ALL
+## Step 3: Full Deleted Rows
 
 Some consumers, such as an audit log, need the full contents of a deleted row. Set `DELETED_ROW_COLUMNS = ALL` when you create the stream:
 
@@ -236,7 +240,7 @@ SELECT 'ALL', ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT
 FROM ORDERS_EXPLORE_FULL WHERE ORDER_ID = $deleted_order_id;
 ```
 
-```
+```text
 STREAM_MODE  ORDER_ID  CUSTOMER_ID  STATUS  AMOUNT
 PRIMARY_KEY  6         NULL         NULL    NULL
 ALL          6         <id>         NEW     <amt>
@@ -257,7 +261,7 @@ DROP STREAM ORDERS_EXPLORE_FULL;
 ```
 
 <!-- ------------------------ -->
-## Step 4: Keep a Current-State Copy in a Standard Table
+## Step 4: Standard Table Copy
 
 The most common consumer keeps an analytical copy of the Hybrid Table in a standard table, so dashboards and heavy scans run on columnar storage instead of the row store.
 
@@ -328,7 +332,7 @@ The first call loads the existing rows:
 CALL APPLY_ORDERS_TO_ANALYTICS();
 ```
 
-```
+```text
 APPLY_ORDERS_TO_ANALYTICS
 deleted=0, inserted=9998
 ```
@@ -336,6 +340,7 @@ deleted=0, inserted=9998
 Make more changes, then apply again:
 
 ```sql
+SET (new_status, shipped_status) = ('NEW', 'SHIPPED');
 SET (shipped_from, shipped_to) = (100, 199);
 UPDATE ORDERS SET STATUS = $shipped_status, UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
 WHERE ORDER_ID BETWEEN $shipped_from AND $shipped_to;
@@ -352,7 +357,7 @@ VALUES ($order_id_1, $customer_id_1, $new_status, $amount_1),
 CALL APPLY_ORDERS_TO_ANALYTICS();
 ```
 
-```
+```text
 APPLY_ORDERS_TO_ANALYTICS
 deleted=110, inserted=102
 ```
@@ -375,7 +380,7 @@ SELECT
      SELECT ORDER_ID, CUSTOMER_ID, STATUS, AMOUNT, UPDATED_AT FROM ORDERS)) AS EXTRA_IN_COPY;
 ```
 
-```
+```text
 HYBRID_ROWS  ANALYTICS_ROWS  MISSING_FROM_COPY  EXTRA_IN_COPY
 9990         9990            0                  0
 ```
@@ -383,7 +388,7 @@ HYBRID_ROWS  ANALYTICS_ROWS  MISSING_FROM_COPY  EXTRA_IN_COPY
 The copy matches the Hybrid Table exactly.
 
 <!-- ------------------------ -->
-## Step 5: Keep a Copy in an Apache Iceberg Table
+## Step 5: Iceberg Table Copy
 
 To make the same data readable by external engines such as Spark or Trino, keep a copy in an Iceberg table. This step uses **Snowflake storage** (`EXTERNAL_VOLUME = 'SNOWFLAKE_MANAGED'`), so you don't need to configure an external volume. To write to your own cloud storage instead, replace it with your external volume name and add a `BASE_LOCATION`. See [Storage for Apache Iceberg tables](https://docs.snowflake.com/en/user-guide/tables-iceberg-storage).
 
@@ -437,7 +442,7 @@ $$;
 CALL APPLY_ORDERS_TO_ICEBERG();
 ```
 
-```
+```text
 APPLY_ORDERS_TO_ICEBERG
 deleted=0, inserted=9990
 ```
@@ -451,7 +456,7 @@ SELECT
   (SELECT COUNT(*) FROM ORDERS_TO_ANALYTICS) AS ANALYTICS_PENDING;
 ```
 
-```
+```text
 HYBRID_ROWS  ICEBERG_ROWS  ANALYTICS_PENDING
 9990         9990          0
 ```
@@ -459,7 +464,7 @@ HYBRID_ROWS  ICEBERG_ROWS  ANALYTICS_PENDING
 Loading the Iceberg copy had no effect on the analytics stream, which still has nothing pending. Each stream has its own offset.
 
 <!-- ------------------------ -->
-## Step 6: Keep a Change Log, One Stream per Consumer
+## Step 6: Change Log
 
 ### Why Each Consumer Needs Its Own Stream
 
@@ -516,7 +521,7 @@ FROM ORDERS_CHANGE_LOG
 ORDER BY ORDER_ID, CHANGE_ACTION;
 ```
 
-```
+```text
 APPEND_ORDERS_CHANGE_LOG
 appended=10
 
@@ -531,11 +536,11 @@ ORDER_ID  STATUS     CHANGE_ACTION  IS_UPDATE
 Because this stream uses `DELETED_ROW_COLUMNS = ALL`, the `DELETE` half of each update keeps the old status (`SHIPPED`) next to the new one (`DELIVERED`).
 
 <!-- ------------------------ -->
-## Step 7: Automate the Consumers with Scheduled Tasks
+## Step 7: Scheduled Tasks
 
 `SYSTEM$STREAM_HAS_DATA` isn't yet supported for Hybrid Table streams. Calling it returns:
 
-```
+```text
 391411: This feature is not supported for hybrid tables: 'SYSTEM$STREAM_HAS_DATA for Hybrid Table streams'.
 ```
 
@@ -574,6 +579,7 @@ ALTER TASK APPEND_ORDERS_CHANGE_LOG_TASK RESUME;
 Generate some changes, then run the tasks right away instead of waiting for the schedule:
 
 ```sql
+SET new_status = 'NEW';
 SET (cancelled_status, cancel_customer_id) = ('CANCELLED', 42);
 UPDATE ORDERS SET STATUS = $cancelled_status, UPDATED_AT = CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
 WHERE CUSTOMER_ID = $cancel_customer_id;
@@ -607,7 +613,7 @@ SELECT
   (SELECT COUNT(*) FROM ORDERS_ICEBERG WHERE STATUS = $cancelled_status) AS ICEBERG_CANCELLED;
 ```
 
-```
+```text
 NAME                            STATE      ERROR_MESSAGE
 APPLY_ORDERS_TO_ICEBERG_TASK    SUCCEEDED  NULL
 APPLY_ORDERS_TO_ANALYTICS_TASK  SUCCEEDED  NULL
@@ -619,8 +625,18 @@ HYBRID_ROWS  ANALYTICS_ROWS  ICEBERG_ROWS  HYBRID_CANCELLED  ANALYTICS_CANCELLED
 
 All three consumers are now in sync, in this case without waiting for the scheduled task.
 
+Suspend the tasks before you continue. Step 8 calls the procedures directly, and a scheduled run in between would consume the changes first:
+
+```sql
+ALTER TASK APPLY_ORDERS_TO_ANALYTICS_TASK SUSPEND;
+ALTER TASK APPLY_ORDERS_TO_ICEBERG_TASK SUSPEND;
+ALTER TASK APPEND_ORDERS_CHANGE_LOG_TASK SUSPEND;
+```
+
+In production, leave the tasks resumed.
+
 <!-- ------------------------ -->
-## Step 8: Operate Streams in Production
+## Step 8: Production Operations
 
 ### Watch for Staleness
 
@@ -633,7 +649,7 @@ FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
 ORDER BY "name";
 ```
 
-```
+```text
 name                  stale  stale_after
 ORDERS_TO_ANALYTICS   false  <last consumed + 14 days>
 ORDERS_TO_CHANGE_LOG  false  <last consumed + 14 days>
@@ -647,6 +663,8 @@ Each successful consumption pushes `stale_after` forward. A suspended task or a 
 Hybrid Tables perform best when they hold *operational* data, not years of history. With a change log in place, you can delete finished rows from the Hybrid Table and still have their history:
 
 ```sql
+SET delivered_status = 'DELIVERED';
+
 SELECT COUNT(*) AS DELIVERED_IN_LOG
 FROM ORDERS_CHANGE_LOG
 WHERE CHANGE_ACTION = 'INSERT' AND STATUS = $delivered_status;
@@ -665,7 +683,7 @@ WHERE ORDER_ID = $lookup_order_id
 ORDER BY CAPTURED_AT, CHANGE_ACTION;
 ```
 
-```
+```text
 ORDER_ID  STATUS     CHANGE_ACTION  IS_UPDATE
 100       SHIPPED    DELETE         TRUE
 100       DELIVERED  INSERT         TRUE
@@ -722,6 +740,8 @@ CREATE SCHEMA HT_STREAMS_QS_DB.CDC_CLONE CLONE HT_STREAMS_QS_DB.CDC
   IGNORE HYBRID TABLES;
 USE SCHEMA HT_STREAMS_QS_DB.CDC_CLONE;
 
+TRUNCATE TABLE ORDERS_ANALYTICS;
+
 CREATE HYBRID TABLE ORDERS (
   ORDER_ID     NUMBER(38,0)  PRIMARY KEY,
   CUSTOMER_ID  NUMBER(38,0)  NOT NULL,
@@ -776,6 +796,7 @@ ALTER TASK IF EXISTS HT_STREAMS_QS_DB.CDC.APPLY_ORDERS_TO_ICEBERG_TASK SUSPEND;
 ALTER TASK IF EXISTS HT_STREAMS_QS_DB.CDC.APPEND_ORDERS_CHANGE_LOG_TASK SUSPEND;
 
 USE ROLE ACCOUNTADMIN;
+DROP DATABASE IF EXISTS HT_STREAMS_QS_DB_CLONE;
 DROP DATABASE IF EXISTS HT_STREAMS_QS_DB;
 DROP WAREHOUSE IF EXISTS HT_STREAMS_QS_WH;
 DROP ROLE IF EXISTS HT_STREAMS_QS_ROLE;
@@ -783,6 +804,8 @@ DROP ROLE IF EXISTS HT_STREAMS_QS_ROLE;
 
 <!-- ------------------------ -->
 ## Conclusion and Resources
+
+### What You Learned
 
 You can now:
 
