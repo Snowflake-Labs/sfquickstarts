@@ -20,7 +20,7 @@ An agent with full access to your tables can usually find the right columns and 
 
 In this guide you work with **Juniper Valley Health**, a fictional health system. Its analytics warehouse has 8 tables and about 16,000 synthetic rows covering facilities, patients, encounters, claims, denials, readmissions, and patient surveys. As at a real organization, its business definitions are in internal docs, saved queries, and a dashboard. You ask an agent the same questions without and with a Cortex Sense context, as the same analyst role, and compare the answers.
 
-> **Public Preview:** Cortex Sense is in public preview. If the build reports that Cortex Context Builder is not enabled for this account, contact your account team.
+> **Public Preview:** Cortex Sense is in public preview, rolling out by region through the end of January 2027. If the build reports that Cortex Context Builder is not enabled for this account, your region may not have it yet. Your account team can enable your account, or you can wait for your region.
 
 ### How it compares to semantic views and the Business Ontology
 
@@ -44,8 +44,7 @@ Cortex Sense works best with the query history, dashboards, and documentation of
 - How to grant a context to another role
 
 ### What You'll Need
-- [Cortex Code CLI](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli) with the `context-builder` skill. Type `$context-builder` in CoCo; if it doesn't appear in the suggestions, the skill isn't installed. This guide was tested with CoCo 1.2.56. It also uses the CLI's `/sense` page to check the build and run evals.
-  <!-- TODO before publishing: name the first CoCo release that bundles context-builder, or how to install it until then. Asked in #agent-context-dev. -->
+- [Cortex Code CLI](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli), the stable release from December 7, 2026 or later, which includes the `context-builder` skill. To check, type `$context-builder` in CoCo; if it doesn't appear in the suggestions, update CoCo. This guide also uses the CLI's `/sense` page to check the build.
 - A Snowflake CLI connection to your account in `~/.snowflake/connections.toml`
 
 ### What You'll Build
