@@ -28,7 +28,7 @@ Every step ends with a check query and the exact numbers you should see.
 
 This guide focuses on how the three features work together in a 45-minute lab, including two teams with different definitions of the same metric. For a deeper look at Business Ontology alone, including an A/B benchmark of agents with and without it, see [Getting Started with Business Ontology](https://www.snowflake.com/en/developers/guides/getting-started-with-business-ontology/).
 
-> **Public Preview:** Cortex Sense is in public preview, rolling out by region through the end of January 2027. If Part 1 of `sense.sql` fails with an error saying Cortex Sense or Cortex Context Builder isn't enabled for your account, your region may not have it yet. Your account team can enable your account, or you can wait for your region. Business Ontology is also in public preview.
+> **Public Preview:** Cortex Sense is in public preview. If Part 1 of `sense.sql` fails with an error saying Cortex Sense or Cortex Context Builder isn't enabled for your account, your region may not have it yet. Your account team can enable your account, or you can wait for your region. Business Ontology is also in public preview.
 
 > **Note:** CoCo is powered by LLMs and is non-deterministic, so its wording and the SQL it writes will differ from what you see here. The check queries read your data, not CoCo's chat, so they tell you whether an answer is right.
 
