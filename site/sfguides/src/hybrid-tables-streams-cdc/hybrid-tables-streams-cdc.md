@@ -4,7 +4,7 @@ categories: snowflake-site:taxonomy/solution-center/certification/quickstart, sn
 language: en
 summary: Capture inserts, updates, and deletes from a Hybrid Table with Streams, then keep a standard table, an Apache Iceberg table, and a change log in sync using stored procedures and scheduled tasks.
 environments: web
-status: Published
+status: Hidden
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 
 <!--
