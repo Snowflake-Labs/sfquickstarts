@@ -24,6 +24,7 @@ import os
 import subprocess
 import sys
 import time
+import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,6 +54,7 @@ PAGE_PROCESSING_SECONDS = 30
 
 # How long a write needs to be visible to the replication agent before activating it.
 REPLICATION_SETTLE_SECONDS = 15
+PUBLICATION_DATE_FIELD = "./jcr:content/customPublicationDate"
 
 
 class PublishError(RuntimeError):
@@ -202,6 +204,18 @@ def payload_field(name: str) -> str:
     return value
 
 
+def page_payload_for_write(payload: str, *, page_exists: bool) -> str:
+    """Omit the publication date when updating a page so AEM preserves its value."""
+    if not page_exists:
+        return payload
+    fields = [
+        (name, value)
+        for name, value in urllib.parse.parse_qsl(payload, keep_blank_values=True)
+        if name != PUBLICATION_DATE_FIELD
+    ]
+    return urllib.parse.urlencode(fields, safe=":/")
+
+
 def write_content_fragment(target: Target, client: aem.Client) -> None:
     """Create the content fragment from the base if new, then write the parsed content."""
     cf_path = target.content_fragment
@@ -249,7 +263,8 @@ def publish_images(target: Target, client: aem.Client) -> int:
 def write_page(target: Target, client: aem.Client) -> None:
     """Create the page from the base template if new, then write its content."""
     page_path = target.page
-    if client.exists(page_path):
+    page_exists = client.exists(page_path)
+    if page_exists:
         print(f"Page exists: {page_path}")
     else:
         print(f"Creating page {page_path} from {target.page_base_path}")
@@ -257,7 +272,8 @@ def write_page(target: Target, client: aem.Client) -> None:
         time.sleep(PAGE_COPY_SETTLE_SECONDS)
 
     print(f"Updating page: {page_path}")
-    client.post(page_path, payload_field("page_payload"), "update page")
+    payload = page_payload_for_write(payload_field("page_payload"), page_exists=page_exists)
+    client.post(page_path, payload, "update page")
 
 
 def publish_page(target: Target, client: aem.Client, status: str) -> None:

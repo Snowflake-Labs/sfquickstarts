@@ -2,7 +2,7 @@ author: Jakub Swiatkowski
 id: build-a-voice-assistant-with-gpt-live-and-cortex-agents
 language: en
 summary: Build a hands-free voice assistant that talks with openai-gpt-live-1 in the browser and answers data questions with a Snowflake Cortex Agent.
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/ingestion/conversational-assistants, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/industry/healthcare-and-life-sciences
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/ingestion/conversational-assistants, snowflake-site:taxonomy/industry/healthcare-and-life-sciences
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
