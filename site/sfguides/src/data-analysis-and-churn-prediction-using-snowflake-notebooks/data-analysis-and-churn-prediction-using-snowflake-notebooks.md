@@ -4,7 +4,7 @@ categories: snowflake-site:taxonomy/solution-center/certification/quickstart, sn
 language: en
 summary: Explore telecom subscriber data, engineer behavioral features, train a balanced Random Forest classifier, and run governed SQL and Python churn predictions with per-subscriber SHAP explanations using Snowflake Notebooks in Workspaces and Snowflake Model Registry.
 environments: web
-status: Draft
+status: Published
 feedback link: https://github.com/Snowflake-Labs/sfquickstarts/issues
 fork repo link: https://github.com/Snowflake-Labs/sfguide-data-analysis-churn-prediction-in-snowflake-notebooks
 
