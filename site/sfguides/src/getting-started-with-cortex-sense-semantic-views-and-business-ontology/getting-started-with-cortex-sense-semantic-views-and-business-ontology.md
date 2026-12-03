@@ -1,4 +1,4 @@
-author: Chanin Nantasenamat, James Cha-Earley
+author: James Cha-Earley
 id: getting-started-with-cortex-sense-semantic-views-and-business-ontology
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/platform
 language: en
