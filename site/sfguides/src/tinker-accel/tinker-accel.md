@@ -487,4 +487,4 @@ Duration: 2
 - [Tinker](https://tinker.ai/)
 - [GSM8K dataset](https://huggingface.co/datasets/openai/gsm8k)
 - [Cortex Python completion API](https://docs.snowflake.com/en/developer-guide/snowpark-ml/reference/latest/api/cortex/snowflake.cortex.complete)
-- [Companion notebook](tinker-accel.ipynb)
+- [Companion notebook](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/tinker-accel/tinker-accel.ipynb)
