@@ -8,7 +8,7 @@ status: Hidden
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 fork repo link: https://github.com/sfc-gh-JCHAEARLEY/sfguide-getting-started-with-cortex-sense-semantic-views-and-business-ontology
 
-# Getting Started with Cortex Sense, Semantic Views, and Business Ontology
+# Ground Agents in Governed Definitions with Business Ontology, Cortex Sense, and Semantic Views
 <!-- ------------------------ -->
 ## Overview
 
@@ -157,7 +157,7 @@ The workspace opens with the repo's files in the file explorer on the left:
 ### Run the setup script
 
 Open **`setup.sql`** and select **Run all**. The script:
-- creates `SENSE_ONTOLOGY_ROLE` and grants it to you. It gets `SNOWFLAKE.CORTEX_USER` for CoCo and agents, `SNOWFLAKE.CORTEX_SENSE_USER` to build a Cortex Sense context, `CREATE ONTOLOGY DOMAIN` to create ontology domains, and `EXECUTE TASK` for the optional eval.
+- creates `SENSE_ONTOLOGY_ROLE` and grants it to you. It gets `SNOWFLAKE.CORTEX_USER` for CoCo and agents, `SNOWFLAKE.CORTEX_SENSE_BUILDER` to build a Cortex Sense context (and `CORTEX_SENSE_USER`, which grants the same access today), `CREATE ONTOLOGY DOMAIN` to create ontology domains, and `EXECUTE TASK` for the optional eval.
 - creates `SENSE_ONTOLOGY_WH`, an X-Small warehouse that suspends after 60 seconds
 - creates `SENSE_ONTOLOGY_QS` and makes `SENSE_ONTOLOGY_ROLE` its owner
 - switches to `SENSE_ONTOLOGY_ROLE` and loads the 17 SAP tables in the `SAP` schema
