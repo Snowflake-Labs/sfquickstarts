@@ -7,14 +7,6 @@
 # by SYSTEM$CREATE_EVALUATION_DATASET (it mapped GROUND_TRUTH as 'expected_tools'),
 # or delete this block to reuse it. Remove this block for later runs.
 
-dataset:
-  dataset_type: "CORTEX AGENT"
-  table_name: "ICU_TRIAGE_DB.CLINICAL_DATA.ICU_AGENT_EVAL_INPUTS"
-  dataset_name: "ICU_AGENT_EVALSET"
-  column_mapping:
-    query_text: "INPUT_QUERY"
-    ground_truth: "GROUND_TRUTH"
-
 evaluation:
   agent_params:
     agent_name: "ICU_TRIAGE_DB.CLINICAL_DATA.ICU_TRIAGE_AGENT"
