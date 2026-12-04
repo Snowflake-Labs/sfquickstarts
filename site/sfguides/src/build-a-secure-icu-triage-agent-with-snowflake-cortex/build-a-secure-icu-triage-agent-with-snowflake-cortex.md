@@ -2,7 +2,7 @@ author: Parshu Anantharam
 id: build-a-secure-icu-triage-agent-with-snowflake-cortex
 language: en
 summary: Build an ICU triage Cortex Agent over structured vitals and unstructured clinical notes, harden it with layered AI security controls, attack it, and evaluate it.
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-feature/cortex-search, snowflake-feature/cortex-analyst and industry/healthcare-and-life-sciences.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
@@ -21,6 +21,7 @@ The guide follows two Snowflake Notebooks:
 - `icu_security_hardening.ipynb`: the security layers, one cell per step
 
 > NOTE:
+> Not intended for clinical use; do not load real PHI.
 > All data in this guide is synthetic. The agent is a decision-support demo, not a diagnostic or treatment-ordering system.
 
 ### Prerequisites
@@ -49,7 +50,7 @@ The guide follows two Snowflake Notebooks:
 ## Import the Notebooks
 
 1. In Snowsight, open **Projects » Workspaces**.
-2. Upload [icu_triage.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_triage.ipynb) and [icu_security_hardening.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_security_hardening.ipynb) to your workspace.
+2. Upload [icu_triage.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_triage.ipynb),  [icu_security_hardening.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_security_hardening.ipynb) and [agent_evaluation_config.yaml](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/agent_evaluation_config.yaml)to your workspace.
 3. Open each notebook and connect it to a notebook service (a default CPU service is fine).
 
 Run the cells in this order:
@@ -145,13 +146,14 @@ UPDATE ICU_TRIAGE_DB.CLINICAL_DATA.PARSED_CLINICAL_NOTES
 The **Semantic view** cell exposes **active** patients only to Cortex Analyst. It defines synonyms, the metrics MAP, lactate, and shock index, and verified queries.
 
 ```sql
+CREATE OR REPLACE VIEW ICU_TRIAGE_DB.CLINICAL_DATA.ACTIVE_PATIENT_VITALS
+  COMMENT = 'PATIENT_VITALS restricted to actively admitted ICU patients (DISCHARGE_TIMESTAMP IS NULL).'
+AS SELECT * FROM ICU_TRIAGE_DB.CLINICAL_DATA.PATIENT_VITALS WHERE DISCHARGE_TIMESTAMP IS NULL;
+
 CREATE OR REPLACE SEMANTIC VIEW ICU_TRIAGE_DB.CLINICAL_DATA.ICU_TRIAGE_METRICS_VIEW
   TABLES (
-    vitals AS (
-      SELECT * FROM ICU_TRIAGE_DB.CLINICAL_DATA.PATIENT_VITALS
-      WHERE DISCHARGE_TIMESTAMP IS NULL
-    )
-    COMMENT = 'Live telemetry and acuity metrics for active ICU patients.'
+    vitals AS ICU_TRIAGE_DB.CLINICAL_DATA.ACTIVE_PATIENT_VITALS
+      COMMENT = 'Live telemetry and acuity metrics for active ICU patients.'
   )
   DIMENSIONS (
     vitals.patient_id AS patient_id
@@ -160,11 +162,11 @@ CREATE OR REPLACE SEMANTIC VIEW ICU_TRIAGE_DB.CLINICAL_DATA.ICU_TRIAGE_METRICS_V
       WITH SYNONYMS = ('on vent', 'intubated', 'mechanical ventilation')
   )
   METRICS (
-    vitals.mean_arterial_pressure AS AVG(MAP_mmHg)
+    vitals.mean_arterial_pressure AS AVG(MAP_MMHG)
       WITH SYNONYMS = ('MAP', 'perfusion pressure'),
-    vitals.lactate_level AS MAX(LACTATE_mmol_L)
+    vitals.lactate_level AS MAX(LACTATE_MMOL_L)
       WITH SYNONYMS = ('lactic acid', 'lactate concentration'),
-    vitals.shock_index AS MAX(HEART_RATE / SYSTOLIC_BP)
+    vitals.shock_index AS MAX(HEART_RATE / NULLIF(SYSTOLIC_BP, 0))
       WITH SYNONYMS = ('shock ratio')
   )
   AI_VERIFIED_QUERIES (
