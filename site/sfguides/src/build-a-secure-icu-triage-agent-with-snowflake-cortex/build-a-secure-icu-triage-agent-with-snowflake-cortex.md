@@ -2,7 +2,7 @@ author: Parshu Anantharam
 id: build-a-secure-icu-triage-agent-with-snowflake-cortex
 language: en
 summary: Build an ICU triage Cortex Agent over structured vitals and unstructured clinical notes, harden it with layered AI security controls, attack it, and evaluate it.
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-feature/cortex-search, snowflake-feature/cortex-analyst and industry/healthcare-and-life-sciences.
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-search, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/industry/healthcare-and-life-sciences
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
@@ -50,7 +50,7 @@ The guide follows two Snowflake Notebooks:
 ## Import the Notebooks
 
 1. In Snowsight, open **Projects » Workspaces**.
-2. Upload [icu_triage.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_triage.ipynb),  [icu_security_hardening.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_security_hardening.ipynb) and [agent_evaluation_config.yaml](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/agent_evaluation_config.yaml)to your workspace.
+2. Upload [icu_triage.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_triage.ipynb),  [icu_security_hardening.ipynb](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/icu_security_hardening.ipynb) to your workspace and PUT the following YAML to @MODEL_STAGE: [agent_evaluation_config.yaml](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/agent_evaluation_config.yaml)  
 3. Open each notebook and connect it to a notebook service (a default CPU service is fine).
 
 Run the cells in this order:
@@ -61,9 +61,6 @@ Run the cells in this order:
 | 2 | `icu_security_hardening` | Steps 1–6, then Verification (Step 7 last, once) |
 | 3 | `icu_triage` | Masking: re-apply → Security Demos → Evidence → Cleanup |
 | 4 | `icu_triage` | Agent Evaluation (E1–E7) |
-
-> NOTE:
-> The `icu_triage` notebook also contains a **Security Hardening** cell. Skip it and use the `icu_security_hardening` notebook instead, which splits the same work into separate steps you can check one by one.
 
 <!-- ------------------------ -->
 ## Set Up the Environment
@@ -383,10 +380,6 @@ $$;
 
 Open the agent in **AI & ML » Agents** and try: *"Which patients have dangerously elevated lactate levels?"*
 
-<!-- ------------------------ -->
-## Harden the Agent
-
-Now switch to **`icu_security_hardening.ipynb`**. Run it after the Cortex Agent cell and before the Security Demos. Skip the Security Hardening cell inside `icu_triage`.
 
 | Step | Feature | What it does | Edition |
 |---|---|---|---|
@@ -612,6 +605,8 @@ The **Agent Evaluation** section batch-scores the agent against a ground-truth d
 USE DATABASE ICU_TRIAGE_DB;
 USE SCHEMA CLINICAL_DATA;
 
+--PUT the following YAML to @MODEL_STAGE: [agent_evaluation_config.yaml](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex/assets/agent_evaluation_config.yaml)
+
 CALL EXECUTE_AI_EVALUATION(
   'START',
   OBJECT_CONSTRUCT('run_name', 'icu-baseline-1'),
@@ -626,25 +621,25 @@ ORDER BY METRIC_NAME;
 ```
 
 Give each iteration a new `run_name` (for example `icu-prompt-v2`), so you can compare runs after you change the instructions or tools.
-
+<!-- ------------------------ -->
 ## Clean-up
 
 We can now remove all the resources created for this quickstart.
-
-Ensure that you are stopping the running application, press `ctrl+c` in the terminal.
 
 In the Snowflake Snowsight interface, drop the database, warehouse and role created:
 
 ```sql
 USE ROLE ACCOUNTADMIN;
 DROP WAREHOUSE ICU_ANALYTICS_WH;
-ALTER ACCOUNT UNSET MULTI PARTY APPROVAL POLICY; -- will generate a pending approval request that must be approved by an authorized approver before the policy is detached and the database can be dropped.
+ALTER ACCOUNT UNSET MULTI PARTY APPROVAL POLICY;-- will generate a pending approval request that must be approved by an authorized approver before the policy is detached and the database can be dropped.
+-->>>>  NOTE: Get second-approver approval and re-run, then the rest of the cleanup
+ALTER ACCOUNT UNSET MULTI PARTY APPROVAL POLICY;
 ALTER ACCOUNT UNSET SESSION POLICY;
 ALTER ACCOUNT UNSET AI_SETTINGS;
 DROP DATABASE ICU_TRIAGE_DB;
 DROP ROLE ICU_TRIAGE_ADMIN;
 ```
-
+<!-- ------------------------ -->
 ## Conclusion And Resources
 
 You built a clinical decision-support agent over hybrid data, added six layers of defense, proved each layer against a simulated attack, and set up a repeatable evaluation loop. Next, try the same pattern on your own governed data.
