@@ -401,6 +401,9 @@ Step 4 is a placeholder because Multi-Party Approval runs last, as Step 7.
 
 ```sql
 USE ROLE ACCOUNTADMIN;
+--==================================================================================================================
+--CAUTION: Use a dedicated account since this is an account-wide change and will apply to every user in the account
+--==================================================================================================================
 ALTER ACCOUNT SET AI_SETTINGS = $$
 guardrails:
   advanced_prompt_injection:
@@ -432,7 +435,9 @@ $$;
 
 CREATE SESSION POLICY IF NOT EXISTS ICU_TRIAGE_DB.GOVERNANCE.ICU_AGENT_SESSION_POLICY
   AGENT_RESTRICTED_SESSION_SCOPE = 'ICU_TRIAGE_DB.GOVERNANCE.ICU_AGENT_SCOPE';
-
+--=================================================================================================================
+--CAUTION: Use a dedicated account since this is an account-wide change and will apply to every user in the account
+--==================================================================================================================
 ALTER ACCOUNT SET SESSION POLICY ICU_TRIAGE_DB.GOVERNANCE.ICU_AGENT_SESSION_POLICY;
 ```
 
@@ -507,7 +512,9 @@ rules:
     required_approvals: 1
     self_approval_allowed: false
 $$;
-
+--===================================================================================================================
+-- CAUTION: Use a dedicated account since this is an account-wide change and will apply to every user in the account
+--===================================================================================================================
 ALTER ACCOUNT SET MULTI PARTY APPROVAL POLICY ICU_TRIAGE_DB.GOVERNANCE.ICU_MPA_POLICY;
 ```
 
@@ -618,8 +625,6 @@ ORDER BY METRIC_NAME;
 
 Give each iteration a new `run_name` (for example `icu-prompt-v2`), so you can compare runs after you change the instructions or tools.
 
-<!-- ------------------------ -->
-
 ## Clean-up
 
 We can now remove all the resources created for this quickstart.
@@ -629,13 +634,15 @@ Ensure that you are stopping the running application, press `ctrl+c` in the term
 In the Snowflake Snowsight interface, drop the database, warehouse and role created:
 
 ```sql
-DROP WAREHOUSE ICU_ANALYTICS_WH;
-DROP DATABASE ICU_TRIAGE_DB;
 USE ROLE ACCOUNTADMIN;
+DROP WAREHOUSE ICU_ANALYTICS_WH;
+ALTER ACCOUNT UNSET MULTI PARTY APPROVAL POLICY; -- will generate a pending approval request that must be approved by an authorized approver before the policy is detached and the database can be dropped.
+ALTER ACCOUNT UNSET SESSION POLICY;
+ALTER ACCOUNT UNSET AI_SETTINGS;
+DROP DATABASE ICU_TRIAGE_DB;
 DROP ROLE ICU_TRIAGE_ADMIN;
 ```
 
-<!-- ------------------------ -->
 ## Conclusion And Resources
 
 You built a clinical decision-support agent over hybrid data, added six layers of defense, proved each layer against a simulated attack, and set up a repeatable evaluation loop. Next, try the same pattern on your own governed data.
@@ -647,7 +654,7 @@ You built a clinical decision-support agent over hybrid data, added six layers o
 - How to audit security events and evaluate agent quality
 
 ### Related Resources
-- [https://github.com/Snowflake-Labs/sfquickstarts/tree/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex](GitHub respository)
+- [GitHub repository](https://github.com/Snowflake-Labs/sfquickstarts/tree/master/site/sfguides/src/build-a-secure-icu-triage-agent-with-snowflake-cortex)
 - [Cortex Agents](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents)
 - [Cortex Agent evaluations](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-evaluations)
 - [EXECUTE_AI_EVALUATION](https://docs.snowflake.com/en/sql-reference/functions/execute_ai_evaluation)
