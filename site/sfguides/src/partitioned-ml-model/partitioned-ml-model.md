@@ -2,7 +2,7 @@ author: Charlie Hammond
 id: partitioned-ml-model
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/model-development
 language: en
-summary: This is a sample Snowflake Guide 
+summary: Train one model per data partition, such as per store, with partitioned custom models in the Snowflake Model Registry, and run parallel training and inference.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
