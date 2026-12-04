@@ -270,11 +270,13 @@ The skill calls the Cortex Sense context a *Cortex Sense workspace*; it isn't yo
 | Whether to link `PROCUREMENT` to the Procurement domain. The link is permanent: builds of this context propose drafts in that domain. | `yes` |
 | Who else should get notifications, such as a failed build | `just me` |
 | To approve the scope (the 17 tables, `PROCUREMENT_SV` and `glossary.md`) and the description it wrote for the context | `done` |
-| Whether to start the build on `SENSE_ONTOLOGY_WH`, which uses warehouse credits | `run build` |
+| Whether to start the build on `SENSE_ONTOLOGY_WH` | `run build` |
 
 Before you reply `done`, read the scope and the description. The description is what agents read to decide whether to use this context for a question.
 
 > **Note:** The skill asks before each change and approves nothing without your confirmation. A build proposes drafts; it never approves them.
+
+> **Note:** A Cortex Sense build uses AI credits, billed at the same rates as `AI_COMPLETE`, as well as warehouse credits on `SENSE_ONTOLOGY_WH`. This lab's build is small. To see what a build used, query `SNOWFLAKE.ACCOUNT_USAGE.CORTEX_SENSE_USAGE_HISTORY`; [Clean Up](#clean-up) has the query.
 
 ### CHECK 3
 
@@ -544,6 +546,19 @@ To chat with the agents, go to **AI & ML** » **Agents** and open `GOVERNED_AGEN
 ## Clean Up
 
 Ontology domains are account-level objects, so dropping the database doesn't remove them. `teardown.sql` removes everything in the right order.
+
+Optional: before you clean up, see what your Cortex Sense builds used. Run this as `ACCOUNTADMIN`. Like other Account Usage views, it can take a while to show a new build:
+
+```sql
+USE ROLE ACCOUNTADMIN;
+SELECT build_id, MIN(start_time) AS started, SUM(token_credits) AS ai_credits, SUM(tokens) AS tokens
+FROM SNOWFLAKE.ACCOUNT_USAGE.CORTEX_SENSE_USAGE_HISTORY
+WHERE cortex_sense_name = 'PROCUREMENT'
+GROUP BY build_id
+ORDER BY started;
+```
+
+In testing, the first build used about 0.4 to 0.5 AI credits and a rebuild about 0.05 to 0.15. The warehouse credits for `SENSE_ONTOLOGY_WH` are billed separately.
 
 1. Open **`teardown.sql`** and select **Run all**. The script:
    - deletes every Cortex Sense context in `SENSE_ONTOLOGY_QS`
