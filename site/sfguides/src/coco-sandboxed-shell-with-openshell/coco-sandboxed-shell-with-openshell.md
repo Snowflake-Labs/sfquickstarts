@@ -22,7 +22,7 @@ files. This guide shows a third option, for teams that use
 shell command CoCo issues to an OpenShell sandbox holding a copy of your local project; if
 no sandbox can be reached, the command does not run. Then you go one step further and run
 CoCo itself inside an OpenShell sandbox whose network policy allows only your Snowflake
-account.
+account. OpenShell is not owned by Snowflake and is installed and run separately.
 
 ### Prerequisites
 - CoCo CLI installed and connected to your Snowflake account
@@ -36,7 +36,8 @@ account.
 - How to run CoCo inside OpenShell without placing your token in the sandbox
 
 ### What You'll Need
-- A Snowflake user with CoCo, and a programmatic access token for the last section
+- A Snowflake user with CoCo, and a [programmatic access token](https://docs.snowflake.com/en/user-guide/programmatic-access-tokens)
+  for the last section, restricted to one role that has only the access CoCo needs
 - [OpenShell](https://docs.nvidia.com/openshell/latest/) installed
 
 ### What You'll Build
@@ -67,6 +68,12 @@ cortex plugin validate sandboxed-shell
 
 The second command prints `Plugin 'sandboxed-shell' is valid.`
 
+Clone the repository too. The team setup and the scripts in later sections use files from it:
+
+```bash
+git clone https://github.com/Snowflake-Labs/coco-skills
+```
+
 <!-- ------------------------ -->
 ## Run a Sandboxed Command
 
@@ -77,7 +84,7 @@ cd my-project
 cortex
 ```
 
-```
+```text
 Run uname -s, pwd and ls -a
 ```
 
@@ -97,31 +104,34 @@ and time limits stop the command inside the sandbox.
 A user can switch a plugin off. To leave the agent no shell except the sandbox, an
 administrator denies the built-in shell tool in CoCo's managed settings and deploys the
 plugin's MCP server, whose `sandbox_exec` tool runs commands through the same runner. The
-plugin ships both files as examples in `plugins/sandboxed-shell/managed/`. Check the managed-settings
-file before rolling it out:
+plugin ships both files as examples in `plugins/sandboxed-shell/managed/`:
+`managed-settings.example.json` denies the shell tool and `mcp.example.json` registers the
+MCP server. Check the managed-settings file before rolling it out:
 
 ```bash
-cortex managed-settings encode managed-settings.example.json
+cortex managed-settings encode coco-skills/plugins/sandboxed-shell/managed/managed-settings.example.json
 ```
 
 Start CoCo in the project directory: CoCo starts MCP servers in the directory it was
-launched from.
+launched from. The full team setup is in
+[SETUP.md](https://github.com/Snowflake-Labs/coco-skills/blob/main/plugins/sandboxed-shell/SETUP.md#enforce-it-for-a-team).
 
 <!-- ------------------------ -->
 ## Run CoCo Inside OpenShell
 
 The plugin moves shell commands. To move everything CoCo does into the sandbox, run CoCo
-itself there. The plugin has two scripts for this:
+itself there. The plugin has two scripts for this, in the repository you cloned:
 
 ```bash
-git clone https://github.com/Snowflake-Labs/coco-skills
 cd coco-skills/plugins/sandboxed-shell
 ```
 
-Once, store your token in the OpenShell gateway rather than in any sandbox:
+Once, store your token in the OpenShell gateway rather than in any sandbox. Reading it
+with `read -rs` keeps it out of your shell history:
 
 ```bash
-SNOWFLAKE_ACCOUNT=myorg-myaccount SNOWFLAKE_TOKEN=<token> openshell/snowflake-provider.sh
+read -rs SNOWFLAKE_TOKEN && export SNOWFLAKE_TOKEN
+SNOWFLAKE_ACCOUNT=myorg-myaccount openshell/snowflake-provider.sh
 ```
 
 Then run a prompt:
@@ -144,8 +154,9 @@ into the body of the sign-in request, and nowhere else, as declared in
 
 - Use either this plugin or CoCo's `/sandbox` in a session. Running both together is not
   tested.
-- If the plugin's hook does not answer within its time limit (60 seconds), CoCo runs the
-  original command on your machine. The hook normally answers in about 50 milliseconds.
+- The hook normally answers in about 50 milliseconds and blocks the call itself after 10
+  seconds. Only if `python3` cannot start within CoCo's 60 second hook limit does CoCo run
+  the original command on your machine. The team setup has no hook and no such case.
 - CoCo checks permission rules written for specific commands, such as `bash(git *)`,
   against the rewritten command, so they stop matching. Rules for the whole `bash` tool
   still work.
@@ -154,6 +165,22 @@ into the body of the sign-in request, and nowhere else, as declared in
 - When CoCo runs inside OpenShell, the session token Snowflake returns after sign-in is
   real, and the placeholder is replaced anywhere in the sign-in request. Use a short-lived
   token restricted to one role.
+
+<!-- ------------------------ -->
+## Clean Up
+
+Delete the sandbox CoCo ran in and the sandbox the plugin created for each project, then
+remove the provider and the plugin:
+
+```bash
+openshell sandbox delete coco-inside
+python3 coco-skills/plugins/sandboxed-shell/bin/sbx.py down --delete   # run in each project directory
+openshell provider delete snowflake
+cortex plugin uninstall sandboxed-shell
+```
+
+Then revoke the programmatic access token in Snowsight or with
+`ALTER USER ... REMOVE PROGRAMMATIC ACCESS TOKEN`.
 
 <!-- ------------------------ -->
 ## Conclusion And Resources
