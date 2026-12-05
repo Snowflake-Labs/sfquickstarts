@@ -7,7 +7,7 @@ environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 
-# Run PySpark on Apache Iceberg Tables with Snowpark Connect for Spark
+# Run PySpark on Apache Iceberg Tables with Snowpark Connect for Apache Spark™
 <!-- ------------------------ -->
 ## Overview
 
@@ -86,7 +86,7 @@ USE ROLE SCOS_CHURN_ROLE;
 
 > **Note:** If you don't have ACCOUNTADMIN access, send the SQL block above to your Snowflake admin to run on your behalf. Once the role is granted, run `USE ROLE SCOS_CHURN_ROLE;` and continue with the Quickstart.
 
-Now let's create the database, the bronze, silver and gold schemas, and an internal stage where raw files will land.
+Now let's create the database, the bronze, silver and gold schemas, and an external stage. The stage points at a public S3 bucket that holds StreamCo's raw files, so Spark reads them straight from S3 with nothing copied into Snowflake first. The bucket is public, so the stage needs no storage integration or credentials.
 
 ```sql
 USE ROLE SCOS_CHURN_ROLE;
@@ -96,12 +96,31 @@ CREATE DATABASE IF NOT EXISTS CHURN_DEMO;
 CREATE SCHEMA IF NOT EXISTS CHURN_DEMO.BRONZE;
 CREATE SCHEMA IF NOT EXISTS CHURN_DEMO.SILVER;
 CREATE SCHEMA IF NOT EXISTS CHURN_DEMO.GOLD;
-CREATE STAGE IF NOT EXISTS CHURN_DEMO.BRONZE.RAW_LANDING DIRECTORY = (ENABLE = TRUE);
+
+CREATE STAGE IF NOT EXISTS CHURN_DEMO.BRONZE.RAW_LANDING
+  URL = 's3://sfquickstarts/pyspark-iceberg-churn-snowpark-connect/'
+  COMMENT = 'Public StreamCo sample files';
+
+LIST @CHURN_DEMO.BRONZE.RAW_LANDING;
 ```
 
-The output should confirm the creation of each object.
+The `LIST` output should show eleven files.
 
 > **Note:** If a `CHURN_DEMO` database already exists in your account and is owned by another role, the stage creation fails with an insufficient privileges error. Pick a different database name here and set the same name in the notebook's `DB` variable.
+
+> **Note:** With your own data, point the stage at your own bucket instead. A private bucket needs a storage integration, which only ACCOUNTADMIN can create. See [Create an S3 stage](https://docs.snowflake.com/en/user-guide/data-load-s3-create-stage).
+
+### The sample data
+
+The files are synthetic but have real signal: each customer has a hidden risk value, and risky customers watch less over time, file more tickets and are more likely to cancel.
+
+| Folder | Format | Content |
+|---|---|---|
+| initial/subscriptions/ | CSV | 50,000 customers: plan, monthly revenue, start and cancel dates |
+| initial/usage_events/ | JSON lines | Viewing sessions over 60 days |
+| initial/support_tickets/ | CSV | Tickets with a sentiment score |
+| increment/usage_events/ | JSON lines | One new day of viewing, used for incremental processing |
+| wap_bad/, wap_good/ | CSV | Two incoming subscription batches, used for Write-Audit-Publish |
 
 <!-- ------------------------ -->
 ## Open the Notebook
@@ -124,37 +143,36 @@ The first cell installs Snowpark Connect with Iceberg support.
 Next, set the configuration. Change `WAREHOUSE` if you used a different warehouse in the setup step.
 
 ```python
+from datetime import date, datetime, timedelta
+
 DB = "CHURN_DEMO"
 WAREHOUSE = "SCOS_CHURN_WH"
-N_CUSTOMERS = 50_000   # synthetic customers
-DAYS = 60              # days of viewing history
+STAGE = f"@{DB}.BRONZE.RAW_LANDING"
+START = date(2026, 8, 1)   # first day of the sample data
+DAYS = 60                  # days of viewing history in the sample data
 ```
 
 <!-- ------------------------ -->
 ## Start a Spark Session
 
-One Snowpark session drives everything: Spark through Snowpark Connect, plus the few Snowflake SQL statements Spark can't express. Snowpark Connect needs a current database and schema, so we set those first.
+One call starts Snowpark Connect and returns a regular `SparkSession`. In a Snowflake notebook, `init_spark_session()` picks up the notebook's own connection, so there's nothing to configure.
 
-```python
-from snowflake.snowpark.context import get_active_session
-
-session = get_active_session()
-session.sql(f"USE WAREHOUSE {WAREHOUSE}").collect()
-session.sql(f"USE SCHEMA {DB}.BRONZE").collect()
-print(session.sql("SELECT CURRENT_ROLE(), CURRENT_WAREHOUSE(), CURRENT_DATABASE(), CURRENT_SCHEMA()").collect()[0])
-```
-
-Now let's start Snowpark Connect on that session and get a regular `SparkSession` back.
+For the few Snowflake SQL statements Spark can't express, we wrap the Spark session in a `SnowflakeSession`. Snowpark Connect also needs a current database and schema, so we set those first.
 
 ```python
 import logging
 import time
-from snowflake import snowpark_connect
+
+import snowflake.snowpark_connect
+from snowflake.snowpark_connect.snowflake_session import SnowflakeSession
 
 logging.getLogger("snowflake_connect_server").setLevel(logging.WARNING)
 
-snowpark_connect.start_session(snowpark_session=session)
-spark = snowpark_connect.get_session()
+spark = snowflake.snowpark_connect.init_spark_session()
+sf = SnowflakeSession(spark)   # runs Snowflake-native SQL
+
+sf.sql(f"USE WAREHOUSE {WAREHOUSE}").collect()
+sf.sql(f"USE SCHEMA {DB}.BRONZE").collect()
 spark.conf.set("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
 
 from pyspark.sql.connect import functions as F
@@ -175,130 +193,23 @@ def with_retry(fn, attempts=5, wait_s=15):
             time.sleep(wait_s)
 
 
-spark.sql("SELECT 1 AS ok").show()
+sf.sql("SELECT CURRENT_ROLE(), CURRENT_WAREHOUSE(), CURRENT_DATABASE(), CURRENT_SCHEMA()").show()
 ```
 
 Here's what the code does:
 
-- Starts a Spark Connect server backed by your Snowflake session, so Spark code executes on your warehouse
+- Starts a Spark Connect server backed by your Snowflake connection, so Spark code executes on your warehouse
+- Creates a `SnowflakeSession` for Snowflake-specific SQL such as `USE SCHEMA` and `ALTER ICEBERG TABLE`
 - Enables the Iceberg SQL extensions, which add branches, tags and `VERSION AS OF`
 - Imports functions from `pyspark.sql.connect`, because the classic `pyspark.sql.functions` would look for a local JVM
 - Defines two helpers: one to fetch a table's latest snapshot ID, and one to retry a write that collides with Snowflake's background Iceberg maintenance
 
-You should see a one-row table with `ok = 1`.
-
-<!-- ------------------------ -->
-## Generate Synthetic Data
-
-Let's land raw files on the stage the way an upstream system would. The data is synthetic but has real signal: each customer gets a hidden risk value, and risky customers watch less over time, file more tickets and are more likely to cancel.
-
-| Folder | Format | Content |
-|---|---|---|
-| initial/subscriptions/ | CSV | One row per customer: plan, monthly revenue, start and cancel dates |
-| initial/usage_events/ | JSON lines | Viewing sessions over 60 days |
-| initial/support_tickets/ | CSV | Tickets with a sentiment score |
-| increment/usage_events/ | JSON lines | One new day of viewing, used for incremental processing |
-| wap_bad/, wap_good/ | CSV | Two incoming subscription batches, used for Write-Audit-Publish |
-
-```python
-import csv
-import io
-import json
-import random
-from datetime import date, datetime, timedelta
-
-random.seed(42)
-START = date(2026, 8, 1)
-STAGE = f"@{DB}.BRONZE.RAW_LANDING"
-PLANS = [("basic", 7.99), ("standard", 15.49), ("premium", 22.99)]
-DEVICES = ["tv", "mobile", "web", "tablet"]
-SUB_HEADER = ["customer_id", "plan_tier", "mrr", "start_date", "cancel_date", "country"]
-
-
-def risk(cid):
-    return random.Random(cid).random()  # stable per customer
-
-
-def put(path, text):
-    session.file.put_stream(io.BytesIO(text.encode()), f"{STAGE}/{path}", auto_compress=False, overwrite=True)
-
-
-def to_csv(header, rows):
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(header)
-    w.writerows(rows)
-    return buf.getvalue()
-
-
-def usage_day(d):
-    day = START + timedelta(days=d)
-    rows = []
-    for cid in random.sample(range(1, N_CUSTOMERS + 1), int(N_CUSTOMERS * 0.16)):
-        r = risk(cid)
-        base = 120 * (1 - r) * (1 - 0.6 * r * d / DAYS)  # risky users fade out
-        ts = datetime.combine(day, datetime.min.time()) + timedelta(seconds=random.randint(0, 86_399))
-        rows.append(json.dumps({"customer_id": f"C{cid:06d}", "event_ts": ts.isoformat(sep=" "),
-                                "minutes_watched": max(1, int(random.gauss(base, 25))),
-                                "device": random.choice(DEVICES)}))
-    return rows
-
-
-# Subscriptions
-subs = []
-for cid in range(1, N_CUSTOMERS + 1):
-    plan, mrr = random.choice(PLANS)
-    start = START - timedelta(days=random.randint(30, 900))
-    cancel = (START + timedelta(days=random.randint(10, DAYS - 1))).isoformat() if risk(cid) > 0.82 else ""
-    subs.append([f"C{cid:06d}", plan, mrr, start.isoformat(), cancel, random.choice(["US", "CA", "UK", "DE", "IN"])])
-put("initial/subscriptions/subscriptions.csv", to_csv(SUB_HEADER, subs))
-
-# Usage events, 10 days per file, plus one incremental day
-for f in range(0, DAYS, 10):
-    lines = [l for d in range(f, min(f + 10, DAYS)) for l in usage_day(d)]
-    put(f"initial/usage_events/usage_{f // 10:03d}.json", "\n".join(lines))
-put("increment/usage_events/usage_000.json", "\n".join(usage_day(DAYS)))
-
-# Support tickets
-tickets = []
-for _ in range(int(N_CUSTOMERS * 0.6)):
-    cid = random.randint(1, N_CUSTOMERS)
-    r = risk(cid)
-    if random.random() > 0.3 + r * 0.7:
-        continue
-    ts = datetime.combine(START + timedelta(days=random.randint(0, DAYS - 1)), datetime.min.time())
-    tickets.append([f"C{cid:06d}", ts.isoformat(sep=" "), random.choice(["billing", "playback", "account", "content"]),
-                    round(max(-1, min(1, random.gauss(0.4 - r, 0.3))), 2)])
-put("initial/support_tickets/support_tickets.csv", to_csv(["customer_id", "ticket_ts", "category", "sentiment"], tickets))
-
-
-# Two incoming batches for WAP: one broken billing export, one clean
-def wap_batch(bad):
-    rows = []
-    for i in range(500):
-        plan, mrr = random.choice(PLANS)
-        cid = f"C{N_CUSTOMERS + i + 1:06d}"
-        if bad and i % 7 == 0:
-            cid = ""      # missing customer_id
-        if bad and i % 11 == 0:
-            mrr = -mrr    # negative revenue
-        rows.append([cid, plan, mrr, (START + timedelta(days=DAYS)).isoformat(), "", "US"])
-    return rows
-
-
-put("wap_bad/subscriptions.csv", to_csv(SUB_HEADER, wap_batch(True)))
-put("wap_good/subscriptions.csv", to_csv(SUB_HEADER, wap_batch(False)))
-
-for r in session.sql(f"LIST {STAGE}").collect():
-    print(f"{r['size']:>10,}  {r['name']}")
-```
-
-You should see a list of eleven files on the stage with their sizes.
+You should see your role, warehouse, `CHURN_DEMO` and `BRONZE`.
 
 <!-- ------------------------ -->
 ## Bronze: Raw Files to Iceberg
 
-Standard Spark readers read straight from the Snowflake stage. Then `writeTo(...).using("iceberg")`, the **DataFrameWriterV2** API, lands each dataset as a Snowflake-managed Iceberg table.
+Standard Spark readers read the files straight from S3 through the external stage. Then `writeTo(...).using("iceberg")`, the **DataFrameWriterV2** API, lands each dataset as a Snowflake-managed Iceberg table.
 
 ```python
 subs_raw = spark.read.option("header", "true").option("inferSchema", "true").csv(f"{STAGE}/initial/subscriptions/")
@@ -345,7 +256,7 @@ usage = (spark.table(f"{DB}.BRONZE.USAGE_EVENTS_RAW")
      .writeTo(f"{DB}.SILVER.SUPPORT_TICKETS").using("iceberg").createOrReplace())
 
 for t in ["SUBSCRIPTIONS", "USAGE_DAILY"]:
-    session.sql(f"ALTER ICEBERG TABLE {DB}.SILVER.{t} SET CHANGE_TRACKING = TRUE").collect()
+    sf.sql(f"ALTER ICEBERG TABLE {DB}.SILVER.{t} SET CHANGE_TRACKING = TRUE").collect()
 ```
 
 Now imagine a late-arriving correction for the last three days of viewing. Instead of rewriting the whole table, `overwritePartitions()` replaces only the day partitions present in the DataFrame.
