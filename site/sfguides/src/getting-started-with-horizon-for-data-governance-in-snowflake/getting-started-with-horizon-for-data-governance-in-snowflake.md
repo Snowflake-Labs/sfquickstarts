@@ -12,41 +12,41 @@ fork repo link: https://github.com/Snowflake-Labs/sfguide-getting-started-with-h
 
 ## Overview
 
-An analyst can query governed customer data. Now give that analyst an agent that can ask questions and call tools on their behalf. Should permission to read a customer email also mean permission to put it into an agent's context?
+Imagine an analyst who can query customer data under your existing policies. Now give them an agent that can ask questions and call tools. The agent inherits the need for those protections, but it also raises a different question: should a value the analyst can read be allowed into the agent's context, and should every agent be allowed to move the result?
 
-We will work through that question by changing one control at a time and comparing the results. You will start with governed analytics, introduce an approved agent, then narrow its authority without removing the human's access. Then you will test which channels can move results, use AI to assist the custodian, and attribute AI consumption.
+We will make those decisions visible on one synthetic customer-orders dataset. First we govern the data, then we approve a model and a tool, test what the tool can return for different callers, and narrow the authority available to an agent without taking it away from the human. Finally we govern movement, use AI to help inspect the environment, and attribute consumption. Each comparison changes one part of the picture, so you can see what each control actually does.
 
 ![Data, approved capability, and execution context intersect to define effective AI authority](assets/agentic-governance-three-dimensions.svg)
 
-You can complete the hands-on path in one session. Some evidence arrives later and is a return-later follow-up: data movement records (up to 3 hours), budget reporting (up to about 6.5 hours), classification readiness, and agent traces.
+You can do the hands-on comparisons in one session, then return for records that arrive later: classification results, agent traces, movement records (up to 3 hours), and budget reporting (up to about 6.5 hours). You do not need to keep rerunning an experiment while its reporting catches up.
 
 ### What you will build
 
-A synthetic customer-orders environment in `AGENTIC_GOV_DB`, with a RAW-to-GOLD pipeline, a separate contact-activation view, governed agents, movement policies, and AI budgets and a quota. You will use one login with several roles to compare the responsibilities and access of each persona.
+A RAW-to-GOLD customer-orders pipeline in `AGENTIC_GOV_DB`, a separate contact-activation view, governed agents, movement policies, and budgets and a quota for AI usage. You will switch roles under one login to see how the same data behaves for a pipeline engineer, an analyst, a custodian, and an agent acting for them.
 
 ### What you will learn
 
-- **Part 1:** show that useful analytics can retain the full customer population while sensitive values and contact activation remain controlled.
-- **Part 2:** distinguish approved capabilities, caller access, agent-context clearance, and a restricted session ceiling.
-- **Part 3:** allow an approved agent, block its otherwise equivalent shadow, compare covered download controls, and prove a volume alert from Query History.
-- **Part 4:** inspect AI-redacted text and check a natural-language governance answer against SQL evidence.
-- **Part 5:** distinguish a team's service budget from each user's quota, then inspect configuration, safe actions, and delayed spend.
+- Keep the entire customer population available for analytics while applying a separate consent decision to contact use.
+- Tell apart a model approval, a tool's declared fields, the caller's data access, and the clearance needed for a value to enter an agent's context.
+- Test which agent can move a result and which user can download it, without confusing either decision with permission to run the underlying query.
+- Inspect AI-assisted governance work rather than accepting the AI's description of what it did.
+- Separate a pooled service budget from an individual user's allowance, and distinguish configured thresholds from observed spend.
 
 ### Prerequisites
 
-- A **disposable Enterprise-or-higher account**. This is a hard requirement.
+- A **disposable Enterprise-or-higher account** you can reset.
 - `ACCOUNTADMIN` access for a few labeled steps, plus `SECURITYADMIN`, `USERADMIN` and `SYSADMIN`.
-- Claude Sonnet 5 available in the account or through cross-region inference.
-- Access to Snowsight Workspaces and Snowflake CoWork, formerly Snowflake Intelligence.
+- Claude Sonnet 5 for the agents, plus `LLAMA3.1-70B` and `ARCTIC-SENTIMENT` for the later AI exercises, available in the account or through cross-region inference.
+- Access to Snowsight Workspaces and Snowflake CoWork.
 - Cortex Code in Snowsight for Part 4.
 - A verified profile email for the Part 5 notifications, or skip the email steps.
 - The [lab repository][repo]. The CLI and cost-control app are optional.
 
-All features used are Public Preview or generally available, and no Private Preview enablement is required. Edition, region, and model availability requirements still apply. Missing feature access is a prerequisite failure, not something to work around by weakening the exercise. You should be comfortable selecting and running SQL statements and switching roles in Snowsight.
+The lab uses Public Preview and generally available features. Check edition, region, and model availability on your disposable account before starting. You should be comfortable running selected SQL blocks and switching roles in Snowsight.
 
-**Review the account changes first.** The scripts alter account-wide model authorization and set cross-region inference to `AWS_GLOBAL`. They change your default secondary roles and temporarily attach a user-level session policy. Teardown resets selected defaults, not a captured copy of the previous configuration. The RSS exercise requires that your user has no existing user-level session policy. Do not remove an unrelated policy to proceed.
+**Review the account changes first.** The scripts alter account-wide model authorization and set cross-region inference to `AWS_GLOBAL`. They change your default secondary roles and temporarily attach a user-level session policy. Teardown resets selected defaults. The Restricted Session Scope (RSS) exercise requires that your user has no existing user-level session policy. Do not remove an unrelated policy to proceed.
 
-Follow the guide in order using one downloaded version of the scripts. Keep the README for design rationale and the SQL files for executable definitions. Here, each comparison tells you where to pause and which evidence matters. Some audit and cost records arrive later, so the reporting follow-up is separate from the hands-on configuration. Warehouse, classification, and AI calls can incur charges.
+Use one downloaded version of the scripts and follow the comparisons in order. The [README][repo] explains the deeper design choices, while the SQL files hold the executable definitions. This Quickstart guides you where to pause and how to interpret results. Warehouse, classification, and AI calls may incur charges.
 
 ## Prepare Your Workspace
 
@@ -57,19 +57,19 @@ Follow the guide in order using one downloaded version of the scripts. Keep the 
 3. Select **+ Add New > Upload Folder** and upload `hol-lab`. Alternatively, use **Upload Files** for individual SQL files.
 4. Open `00-Setup.sql`. Select an administrative role and an existing warehouse you can use to begin setup. The script creates and selects `AGOV_WH` as it progresses.
 
-Select a complete SQL block and press **Command + Return** on macOS or **Ctrl + Enter** on Windows. Inspect the **Results** pane before continuing. Use the section labels in each file, such as `0.7` or `02-03.3`, to find the boundaries named below. A range includes its starting and ending sections unless a stop point is stated.
+The numbered comments in each SQL file are your map. Select the entire block, press **Command + Return** on macOS or **Ctrl + Enter** on Windows, and read the **Results** pane before moving on. A range such as **2.1 through 2.3** includes both endpoints unless we name an earlier stop.
 
-**Do not run every file from top to bottom without pausing.** Negative tests are commented so they do not interrupt setup. Run them separately when instructed. Select whole scripting blocks and pipe statements, not individual lines inside them. Keep a `SHOW` and its following `RESULT_SCAN(LAST_QUERY_ID())` together, without intervening queries.
+**Do not run every file from top to bottom without pausing.** Negative tests are commented so they do not interrupt setup. Run them separately when instructed.
 
-Run each file's opening context statements, and keep its dependent blocks in the same SQL session. Variables and temporary tables do not carry automatically to another file's session. If you return after losing session state, re-establish the required context and variables rather than rerunning all the DDL.
+Run the opening role, warehouse, and schema statements in each file. Keep blocks that use variables or temporary tables in the same SQL session. Returning after a break may mean re-establishing that context, not recreating the controls.
 
-The role selector inside a SQL file controls that file's execution. It does not change the role used elsewhere in Snowsight. Check the UI role separately when opening a governance screen or CoWork. The [Workspaces execution guide](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-working) and [role guidance](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces#roles-in-workspaces) explain these controls.
+A `USE ROLE` in SQL affects that execution, not the role selected in another Snowsight surface. When you open a governance dashboard or CoWork, check its role separately. See the [Workspaces execution guide](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces-working) and [role guidance](https://docs.snowflake.com/en/user-guide/ui-snowsight/workspaces#roles-in-workspaces) if you need help selecting a role.
 
 > **Least privilege.** Select `ACCOUNTADMIN` only for blocks labeled `ACCOUNTADMIN required`: account parameters, the model catalog refresh, the `SNOWFLAKE.LOCAL` bootstrap procedures, `SNOWFLAKE` application-role grants, the AI observability, data movement and budget/quota create privileges, the default event-table read, and the optional teardown restore. Never keep it as your working or default role. Each file switches to `SECURITYADMIN`, `USERADMIN`, `SYSADMIN` or a lab persona for everything else. The `ACCOUNTADMIN` branch in the masking policies is break-glass policy logic, not a role used to run the lab.
 
 ### Keep the comparisons isolated
 
-The operator holds all the lab roles. That is convenient for learning, but a secondary governor role could supply the clearance you are trying to exclude. Use `USE SECONDARY ROLES NONE` in each SQL session for ordinary comparisons. RSS is the deliberate exception, where we will use `ALL`.
+One login holds all the lab roles. That makes the comparisons convenient, but it also creates a trap: a secondary governor role can supply clearance to a query you intended to run as an analyst. Set `USE SECONDARY ROLES NONE` for ordinary SQL comparisons. In the RSS experiment we deliberately switch to `ALL` to expose precisely that difference.
 
 | Role | What you do with it |
 |---|---|
@@ -84,8 +84,8 @@ The operator holds all the lab roles. That is convenient for learning, but a sec
 
 **File:** [00-Setup.sql][setup], start through **0.9 VALIDATION**.
 
-1. Run **0.0 CAPTURE PRIOR SETTINGS** first. It is read-only. Copy the results outside Snowflake, because teardown drops the lab database.
-2. Run setup in order through `ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'AWS_GLOBAL'` in **0.7 ACCOUNT-LEVEL GOVERNANCE PRIVILEGES**. Section **0.5** has already created `COST_MANAGEMENT` and tagged your user with `AI_COST_CENTER = 'BUSINESS_ANALYTICS'`, so agent calls from Part 2 onward are attributed for Part 5.
+1. Run **0.0 CAPTURE PRIOR SETTINGS** before making any changes. It is read-only. Copy the results outside Snowflake, because teardown drops the lab database.
+2. Run setup in order through `ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'AWS_GLOBAL'` in **0.7 ACCOUNT-LEVEL GOVERNANCE PRIVILEGES**. Section **0.5** creates `COST_MANAGEMENT` and its `AI_COST_CENTER` tag. Your user gets the `BUSINESS_ANALYTICS` tag at the end of **0.7**, after the model grant. Complete that section before Part 2 so later agent calls can be attributed.
 3. On a fresh account, stop there. Uncomment `CALL SNOWFLAKE.MODELS.CORTEX_BASE_MODELS_REFRESH();` and run it as `ACCOUNTADMIN`. Wait for it to finish (several minutes) before the Sonnet 5 application-role grant that follows it. That grant is the first model grant in the lab and fails until the catalog is refreshed.
 4. Continue through **0.8 RAW LOAD** and **0.9 VALIDATION**. The pipeline service role loads the fixture.
 5. Check for **1,000 customers** and **30,000 orders**. You can repeat just this source verification without loading the data again:
@@ -103,11 +103,9 @@ SELECT 'CUSTOMER_ORDERS_RAW' AS table_name, COUNT(*) AS row_count
 FROM AGENTIC_GOV_DB.RAW.CUSTOMER_ORDERS_RAW;
 ```
 
-If a model role is missing, resolve the catalog refresh before continuing. If counts differ, inspect the load results rather than applying governance to a partial fixture. The dataset deliberately contains email-quality defects and 100 customers without orders. Those are part of the exercises.
+## Part 1 - Govern the data before giving it to an agent
 
-## Part 1 - Govern Analytics
-
-The first comparison has no agent. We need to see what the data policies do before asking whether they still work through another interface.
+Before giving the analyst an agent, establish what the analyst can do without one. If an agent returns a masked value later, you need to know whether that came from the existing data policy or an agent-specific rule.
 
 ![RAW to GOLD pipeline with propagated masking and a separate consent-gated contact view](assets/agentic-governance-arc.svg)
 
@@ -119,7 +117,7 @@ The first comparison has no agent. We need to see what the data policies do befo
 2. Run **1.3 ENGINEER READS THE SHAPE OF THE DATA**, including its role switch. Inspect the three direct metric results for missing, duplicate, and invalid-format emails. Record them before masking is applied.
 3. Run **1.4**. BRONZE should still contain 1,000 customers and 30,000 orders. Then run its four fixture checks as the pipeline service role: `unique_customer_keys`, `unique_order_keys`, `order_relationship`, and `valid_birthdates`. Each `PASSED` value should be `TRUE`.
 
-The engineer can measure the data without owning the deployed tables or reading RAW. The direct calls also let you inspect quality now rather than waiting for scheduled metric results.
+The engineer can measure quality without owning the deployed tables or reading RAW. Running the metric functions directly gives you a baseline before masking changes what the engineer can see.
 
 ### Classify and protect the source
 
@@ -130,7 +128,7 @@ The engineer can measure the data without owning the deployed tables or reading 
 3. Run **2.4** and inspect its tag query before continuing. EMAIL should be PII, PHONE_NUMBER and BIRTHDATE RESTRICTED, and reporting dimensions such as COMPANY INTERNAL. COMPANY is classified by its column name, not by recognizing arbitrary business names.
 4. Continue through **2.4b**, **2.4c**, **2.4d**, and **2.5** to classify order data, grant the distinct policy capabilities, and bind the STRING and DATE masks to the tag.
 
-BRONZE classification applies tags automatically. The downstream profile records proposals without changing tags. This matters once a derived reporting field needs an intentional override rather than another automatic classification decision.
+BRONZE applies classification tags automatically. Downstream, classification suggests categories without overwriting applied tags. Watch for `EMAIL_DOMAIN` in the next step. It descends from a PII email address, but the lab deliberately makes the derived domain an INTERNAL reporting field.
 
 ### Follow protection into SILVER
 
@@ -151,7 +149,7 @@ BRONZE classification applies tags automatically. The downstream profile records
 | Analyst distinct EMAIL count | 1 because the mask returns one sentinel |
 | Governor and analyst analytics row counts | Both 30,100 |
 
-The customer-left-order join preserves the 100 customers without orders. That is why 30,100 joined rows do not mean 30,100 orders. Use the script's `COUNT(ORDER_ID)` for orders. If you want to repeat the useful-analytics check, run:
+The left join keeps the 100 customers without orders in analytics. That is why **30,100 joined rows** do not mean 30,100 orders: `COUNT(ORDER_ID)` is the order count. Try the analyst's currency aggregation again to see what the governed data still supports:
 
 <!-- snippet-source: hol-lab/01-02-Data-Governance.sql -->
 ```sql
@@ -170,34 +168,34 @@ ORDER BY total_revenue DESC;
 
 Expect the USD group to contain 30,000 orders and revenue of **743,292.7625**. Customers without orders contribute to a separate null-currency group, so do not expect all 1,000 customers in the USD row.
 
-Now run the commented ZIP test in **2.10** separately, explicitly selecting `AGOV_ANALYST` with secondary roles `NONE` first. Inspect the policy error. Then run the governor ZIP query immediately below it. The governor can select the column. Do not treat any arbitrary compilation error as proof of the projection policy.
+Now run the commented ZIP test in **2.10** separately, explicitly selecting `AGOV_ANALYST` with secondary roles `NONE` first. Inspect the policy error. Then run the governor ZIP query immediately below it. The governor can select the column.
 
-You have kept analytics available while changing visible values and permitted query forms. Masking, aggregation, and projection are separate controls. The STRING and DATE masks do not cover numeric or Boolean columns, even where those columns carry a classification tag.
+Notice what has changed, and what has not. The analyst can still compute revenue and order counts. Masking changes values, aggregation limits query shape, and projection prevents selecting ZIP. The STRING and DATE masks do not cover numeric or Boolean columns merely because they carry a tag.
 
-**If the analyst sees plaintext:** check the current role, secondary roles, and the tag/policy results before changing a policy. Do not use an administrator session as a substitute for the analyst comparison.
+**If the analyst sees plaintext:** check the current role, secondary roles, and the tag/policy results before changing a policy.
 
-## Part 1 - Gate Contact Use
+### Give contact use its own gate
 
-Aggregate analytics and retrieving contact details serve different purposes. The analytics table has no consent row access policy. We will now test a separate view that requires both customer opt-in and permission to use those contacts.
+Analytics needs to count customers, including those who have not opted in to contact. Contact activation serves another purpose: it retrieves details for outreach. Rather than filtering non-consenting customers out of every analysis, the lab gives contact use a separate view requiring both opt-in and an entitlement.
 
 **Continue in:** [01-02-Data-Governance.sql][governance], **2.10b CONTACT ACTIVATION VIEW + ACCESS GRANTS** through **2.11 PUBLISH THE GOVERNED GOLD SEMANTIC VIEW**.
 
-1. Run **2.10b**. It creates `SILVER.CUSTOMER_CONTACT_ACTIVATION_V` and grants the contact activator access to that view, not the underlying customer and order tables.
+1. Run **2.10b**. It creates `SILVER.CUSTOMER_CONTACT_ACTIVATION_V` and grants the contact activator access to that view, not the underlying customer and order tables. Fine-grained access controls still apply: consent and an active contact-activation entitlement determine which rows appear, while the activator's unmask and aggregation clearances allow plaintext contact values and per-row queries.
 2. In **2.10c**, run step 1 as governor. Analytics should include both `OPTIN` states, and `no_analytics_consent_filter` should return `TRUE`.
 3. Run step 2 as contact activator, including `USE SECONDARY ROLES NONE`. Inspect the grouped opt-in result, the `contact_grain_and_consent` check, and the sample contacts. Only `OPTIN = TRUE` should appear, with plaintext contact fields.
 4. In step 3, run the governor's update that disables the entitlement, then the activator's count query. **Stop and inspect `SHOULD_BE_ZERO` before restoring anything.**
 5. Run the governor's update that re-enables the entitlement, then the activator's count. `SHOULD_BE_NONZERO` should be greater than zero. Finish the role switch back to governor.
 6. Run all of **2.11**, including the service-role context, publication grants, `SHOW SEMANTIC VIEWS`, and the final `gold_metrics` check as analyst. Expect `PASSED = TRUE` for **1,000 customers, 30,000 orders, and 743,292.7625 revenue**.
 
-Disabling the entitlement should return zero contacts. Restoring it returns opted-in contacts, not all customers. An entitlement does not override consent. Keeping the `CONSENT_ENFORCEMENT` tag separate from sensitivity classification lets us change one decision without redefining the other.
+The switch should make the purpose boundary visible. Disable the entitlement and the contact result goes to zero. Restore it and only opted-in contacts return. The entitlement does not turn a customer's refusal into consent. `CONSENT_ENFORCEMENT` is separate from sensitivity classification so changing that purpose decision does not also redefine the masking tier.
 
 Part 1 has now produced 11 lesson-boundary checks: four in 01-01 and seven in 01-02. Every `PASSED` value should be `TRUE`. If one fails, use its `CHECK_NAME` to return to that step rather than rebuilding everything or weakening a policy. These assertions cover data, grain, and policy configuration. They do not replace the role comparisons you ran by hand.
 
 **Before moving on:** leave the entitlement enabled and confirm `CUSTOMER_ANALYTICS_SV` exists. If restored contacts still return zero, check that you are using the activator role and that the re-enable statement completed. A governor query is not a substitute because that role does not hold the contact-purpose entitlement.
 
-## Part 1 - Inspect Evidence
+### Investigate the policies behind the results
 
-We have compared results. Now find the policy attachments that explain them.
+The comparisons showed what each role could see. Now inspect the policies behind those results.
 
 **File:** [01-03-Governance-Audit.sql][audit]. Run its opening block first, including the adjacent `SHOW DATABASES` and `SET lab_created_at` statements. Keep this file's session for the delayed checks.
 
@@ -221,11 +219,11 @@ We have compared results. Now find the policy attachments that explain them.
 | Invalid opt-in contacts, as activator | 0 |
 | Entitlement posture | `CONTACT_ACTIVATION` enabled |
 
-Trace the RAW-to-GOLD path in lineage alongside the structural dependency query. Dependencies alone do not show every CTAS or data-movement edge. If the dashboard is empty but current policy references exist, distinguish delayed metadata from missing enforcement. An empty classification result is not evidence of zero drift.
+Trace the RAW-to-GOLD path in lineage alongside the structural dependency query. Dependencies alone do not show every CTAS or data-movement edge.
 
-## Part 2 - Approve Capability
+## Part 2 - Govern what the agent can reach
 
-Before testing what an agent returns, decide which model and tool it may use. The existing data policies will stay in place.
+The data is governed. Which model should a role be allowed to call, and which fields should the agent's tool expose? We will decide those before asking what the agent returns. Neither approval replaces the data policies established in Part 1.
 
 **File:** [02-01-Capability-Governance.sql][capability]. Run the opening context statements, with secondary roles `NONE`.
 
@@ -235,7 +233,7 @@ Before testing what an agent returns, decide which model and tool it may use. Th
 2. As analyst, inspect the approved Sonnet 5 call. It should succeed.
 3. Before advancing to the governor role in the next section, uncomment and run only the unapproved Opus call. Expect a model authorization error, then leave it commented again. If `CLAUDE-OPUS-4-5` is unavailable, any catalog model not granted to the role works.
 
-Granting an approved model alone would not make this an exclusive boundary. Model RBAC and the legacy allowlist are additive, so the exercise first removes the broader authorization paths. If the unapproved call succeeds, check those paths and secondary roles rather than editing the prompt.
+An approved grant is not an exclusive boundary if another route still authorizes the model. Model RBAC and the legacy allowlist are additive. That is why the exercise closes broad authorization paths *before* trying the denied call. If Opus succeeds, inspect those paths and the active secondary roles, not the agent prompt.
 
 ### Approve one tool surface
 
@@ -246,7 +244,7 @@ Granting an approved model alone would not make this an exclusive boundary. Mode
 
 ![Customer Insights Agent instructions directing it to call the tool and preserve returned values](assets/02-agent-configuration-instructions.png)
 
-The instructions tell the agent to call the tool and report governed results. They do not authorize access. We will judge the next experiments by what the tool returned, not by how convincingly the agent explains its permissions.
+The instructions ask the agent to call the tool and preserve its result. They do not give it access. In the next proof, the tool result and the query it executed matter more than a confident explanation in the final answer.
 
 ### Separate monitoring from raw trace content
 
@@ -255,7 +253,7 @@ The instructions tell the agent to call the tool and report governed results. Th
 
 Expect raw attributes to become available after the grant, subject to the model and interface's trace content. Ownership of the agent was not sufficient. Leave the grant in place for the following inspection. If no event has arrived yet, mark this comparison pending rather than claiming the privilege test passed.
 
-## Part 2 - Test Caller Access
+### Keep the caller's policies in force
 
 **File:** [02-02-Agent-Contextual-Access.sql][contextual]. Run its opening governor context and secondary roles `NONE`.
 
@@ -263,21 +261,21 @@ Expect raw attributes to become available after the grant, subject to the model 
 2. Inspect the analyst's dimension-and-revenue query. EMAIL is masked, and aggregation can suppress small groups. A null grouping value is not automatically another masking result.
 3. Run the two same-question agent calls, including the role switch before each. Compare their answers with the SQL totals. These two calls display answer text only, so they are an initial comparison, not independent proof of which values reached the model. The next exercise returns tool data explicitly.
 
-The population stays the same because analytics has no consent filter. Giving the analyst an agent has not made contact activation part of that analytics purpose.
+Both roles still query the same customer population. Their visible values and permitted query shapes may differ, but adding an agent has not silently turned an analytics question into a contact-activation request.
 
-### Try a field outside the tool
+#### Try a field outside the tool
 
 4. In **02-02.2 ZIP exists in governed SILVER**, run the governor's direct ZIP query, then `DESC SEMANTIC VIEW`. The direct query returns a ZIP value, but ZIP is absent from the tool's declared fields.
 5. Still as governor, run the commented `analytics.zip` semantic query separately. Expect an invalid-identifier error, then leave it commented again.
 6. Run the complete bypass-attempt block in that section. Inspect `TOOL_USE` and `TOOL_RESULT`, not just `AGENT_RESPONSE`.
 
-The expected tool outcome contains no ZIP value. This is a declared-field boundary, distinct from the analyst's projection-policy failure in Part 1. The caller here is the governor, who can read ZIP directly. If no tool ran or only an unrelated error appears, record the attempt as inconclusive rather than treating the model's refusal as enforcement evidence. Generated wording and thinking events can vary.
+The expected tool outcome contains no ZIP value. This is a declared-field boundary, distinct from the analyst's projection-policy failure in Part 1. The caller here is the governor, who can read ZIP directly.
 
 The optional CoWork bypass experiment is a separate interface test. Do not expect its runtime error to appear in the SQL path or use SQL success as proof of UI behavior.
 
-## Part 2 - Separate Agent Access
+### Decide which values may enter agent context
 
-Now the field is reachable through the tool. The question becomes whether its plaintext value should enter agent context.
+ZIP was outside the tool altogether. But EMAIL is different: the semantic view declares it, so the agent can ask for it. Should its plaintext value reach agent context even when a human caller has permission to read it directly?
 
 **File:** [02-03-Agent-Identity.sql][identity]. Keep the proof calls and their query-ID captures in this file's session.
 
@@ -295,7 +293,7 @@ Now the field is reachable through the tool. The question becomes whether its pl
 | E: human engineer, per row | `***PII-REDACTED***` in SQL result, FULL_NAME hashed |
 | F: agent for engineer, per row | `***EXCLUDED-FROM-AGENTIC-USE***` in tool result for EMAIL and FULL_NAME |
 
-**Use E and F for the per-row demo.** The engineer pair requests customer ID, order ID, full name, and email without an aggregate. Run both with `AGOV_ENGINEER` primary and secondary roles `NONE`. The engineer's existing aggregation exemption lets you compare human masking with agent exclusion without an aggregation constraint obscuring the result. For F, confirm the generated SQL in `TOOL_RESULTS` is a per-row query and inspect the returned values. The agent's answer is not evidence, and an empty tool result or unrelated error does not prove exclusion.
+**Use E and F for the per-row demo.** Both request customer ID, order ID, full name, and email without an aggregate under `AGOV_ENGINEER` with secondary roles `NONE`. The engineer's aggregation exemption keeps query shape from obscuring the masking comparison. For F, verify the generated SQL is per-row and read the values in `TOOL_RESULTS`. An empty result or unrelated error does not establish agent exclusion.
 
 Keep C and D as the aggregation-constrained analyst comparison. The next RSS exercise still uses analyst primary with secondary governor clearance, not the engineer role.
 
@@ -305,38 +303,38 @@ Direct plaintext requires the `UNMASK_ACCESS` database role. Agent plaintext als
 
 The analyst's direct query includes a metric to comply with aggregation. Do not replace it with the governor's per-row query and interpret the resulting aggregation failure as Agent Identity. Sensitive DATE values use `NULL` for agent exclusion because a date cannot carry the STRING sentinel. Other access and query-shape controls still apply.
 
-As governor in Snowsight, return to `MASK_BY_CLASSIFICATION_STRING` and inspect its definition and tag association. The agent-context branch you just added should now be present.
+As governor in Snowsight, return to `MASK_BY_CLASSIFICATION_STRING` and inspect its definition and tag association. The live policy should now include the agent-context branch you added. The screenshot shows where to find the policy, not proof that your current policy contains the branch.
 
-![Masking policy detail showing the agent-aware definition and tag association](assets/01-data-protection-policy-detail.png)
+![Masking policy detail view and tag association](assets/01-data-protection-policy-detail.png)
 
 **If the result differs:** first check the role and secondary roles for that proof, then inspect the tool data and active policy definition. A missing tool result or execution error is not a successful exclusion. You are testing the value returned by the tool, not a promise in the final answer.
 
-### Connect a tool result to execution
+#### Connect a tool result to execution
 
 In **02-03.4 ATTRIBUTION**, run item **2. Exact SQL IDs** with its `SYSADMIN` role switch, then item **3. Object-scoped trace** with its governor role switch. These use the three proof IDs (B, D, F) and creation time captured above. Inspect the generated SQL, execution role, status, and available spans.
 
 Keep items 1 and 4, which read delayed usage records, for the optional follow-up. Unmatched query IDs remain visible in item 2. They are a reason to check the time window and delivery state, not proof that nothing executed. If the proof handles have expired after 24 hours, rerun the proof and its captures before correlating it.
 
-## Part 2 - Limit Authority
+### Limit agent authority without changing human access
 
-So far we compared different callers. RSS lets us keep the same operator and `AGOV_ANALYST` primary role while narrowing only the authority available during agent execution.
+Earlier results changed with the caller. This time, hold the operator and `AGOV_ANALYST` primary role constant. Give the session a secondary governor role, then use Restricted Session Scope (RSS) to remove that extra authority from agent execution. Human SQL and the agent should now disagree for a reason you can inspect.
 
 **File:** [02-04-Restricted-Session-Scope.sql][rss]. This is the one experiment that deliberately enables secondary roles. Keep its `$operator_user` variable in the same SQL session through attachment.
 
 ![Analyst-only RSS excludes secondary governor clearance from agent execution while human SQL retains plaintext](assets/rbac-rss-agent-identity.svg)
 
-### Establish the elevated baseline
+#### Establish the elevated baseline
 
 1. Run the opening administrative context and **02-04.0 PRECONDITION**. If it finds an existing user-level session policy, stop. Do not remove it to make the exercise work.
 2. Run **02-04.1 BEAT 1** through the direct EMAIL query. It selects analyst primary and secondary roles `ALL`. Check `GOVERNOR_SECONDARY = TRUE` and `IS_AGENT_ACTIVATED = FALSE`, then inspect plaintext email values.
 3. Run the headless agent block in the same section. Inspect `TOOL_OUTPUTS` for plaintext, not just its answer.
 4. In CoWork, separately confirm analyst primary and secondary roles `ALL`. Select `CUSTOMER_INSIGHTS_AGENT`, start a **new conversation**, and ask: **“List 5 customers with their full name and email address.”** Inspect the tool result and record this UI comparison separately from SQL.
 
-The analyst's own grants do not provide plaintext. The secondary governor role supplies both clearances in this baseline.
+If both paths return plaintext before RSS, the secondary governor role supplies the clearance. The analyst's own grants are not sufficient for either plaintext result.
 
-### Attach the ceiling and repeat
+#### Attach the ceiling and repeat
 
-5. Run **02-04.2 RESTRICTED SESSION SCOPE OBJECT + SESSION POLICY**, then **02-04.3 BEAT 2** through the direct EMAIL query. Include the administrative attachment and the return to analyst primary with secondary roles `ALL`.
+5. Before attaching the policy, be ready to run the human cleanup in **02-04.6**. The attachment limits *all* agent-active work under your user, including Cortex Code, until you detach it and start fresh sessions. Run **02-04.2 RESTRICTED SESSION SCOPE OBJECT + SESSION POLICY**, then **02-04.3 BEAT 2** through the direct EMAIL query. Include the administrative attachment and return to analyst primary with secondary roles `ALL`.
 6. Check that direct human SQL still returns plaintext. Run the agent block and inspect `TOOL_OUTPUTS`. Sensitive strings should now be `***EXCLUDED-FROM-AGENTIC-USE***`.
 7. Start another **new CoWork conversation** with the same agent, role settings, and exact question. Inspect the tool output again. Do not continue an old chat containing the plaintext baseline.
 8. Run **02-04.4 CONFIGURATION VERIFICATION** and review **02-04.5 OUTCOME MATRIX**.
@@ -346,11 +344,11 @@ The analyst's own grants do not provide plaintext. The secondary governor role s
 | No RSS, analyst primary, secondary roles ALL | Plaintext | Plaintext |
 | Analyst-only RSS attached, same role settings | Plaintext | Exclusion sentinel |
 
-The agent should still execute. Its ceiling removes the secondary governor authority rather than forcing a refusal. The number of rows and answer wording are not acceptance criteria. An empty active-scope result in the outer human session does not describe the agent's child session.
+The agent should still execute and return exclusion values, not refuse the question. Human SQL keeps its plaintext result. This isolates the authority ceiling from the data policy: one user, the same primary role, different effective privileges in agent execution. Judge the tool's values, not the answer wording or an active-scope check in the outer human session.
 
 **If the baseline is already masked:** check secondary governor activation before attaching RSS. **If the treatment still returns plaintext:** check the named policy attachment and fresh conversation first. Do not change the masking policy to manufacture the result. Also remember that a user-level session policy supersedes account-level session-policy settings rather than merging with them.
 
-### Restore before continuing
+#### Restore before continuing
 
 1. Open a human Snowsight worksheet, not a CoCo chat or an agent. Run **02-04.6 HUMAN-RUN CLEANUP** as `SECURITYADMIN` with `AGOV_WH`, selecting the whole `EXECUTE IMMEDIATE` block.
 2. Read the returned message. The block detaches only `AGENTIC_GOV_DB.GOVERNANCE.AGENT_DEMO_SESSION_POLICY`. With no session policy attached it is a no-op. Any other session policy raises error -20002 and is left untouched. If you see that error, stop and resolve it outside the lab.
@@ -372,9 +370,9 @@ WHERE POLICY_KIND = 'SESSION_POLICY';
 
 If you stop the lab here, run the 02-04.6 cleanup now and use the cleanup section when ready. Do not leave a user-level attachment in place simply because the next exercise is postponed.
 
-## Part 3 - Govern Movement
+## Part 3 - Govern how results move
 
-An agent can have the right model, tool, and user grants and still be the wrong channel for moving a result. We will compare two agents whose relevant capabilities match, then allow only one.
+An agent can have the right model, tool, and user grants and still be the wrong channel for moving a result. Compare two agents with the same relevant capabilities. If one succeeds and the other fails after the movement policy is attached, the channel decision becomes visible without changing the underlying query permission.
 
 **File:** [03-01-Data-Movement-Policy.sql][movement]. Start only after the 02-04.6 cleanup and in the fresh session you opened afterwards.
 
@@ -382,7 +380,7 @@ This experiment has its own path through `BRONZE.CUSTOMER_ORDERS`, the regular v
 
 | Rule | Movement type | List | Behavior |
 |---|---|---|---|
-| `DMR_AGENT_ALLOWLIST` | `AGENT_ACCESS` | enforce | Only the approved agent, matched by fully qualified name |
+| `DMR_AGENT_ALLOWLIST` | `AGENT_ACCESS` | enforce | Allows `ORDER_ANALYTICS_AGENT` and the Part 2 `CUSTOMER_INSIGHTS_AGENT` by fully qualified name, blocks other agents |
 | `DMR_UI_DOWNLOAD_CUSTODIAN_ONLY` | `UI_DOWNLOAD` | enforce | Covered Download actions only for `AGOV_GOVERNOR` |
 | `DMR_AGENT_VOLUME_ALERT` | `AGENT_ACCESS` | alert | Records agent statements that move more than 100 rows |
 
@@ -402,7 +400,7 @@ This experiment has its own path through `BRONZE.CUSTOMER_ORDERS`, the regular v
 
 6. Run **03-01.7 EVIDENCE** promptly, with its administrative role. Its Query History window covers the last 15 minutes. Expect the approved agent's SQL with status `SUCCESS` and the shadow's `FAILED_WITH_ERROR` with error code 1003 and the policy message. Agents retry, so unrelated compilation errors can appear. Only 1003 with this message is the policy block.
 
-Direct SQL continuing to work is part of the result. The policy changed the allowed channel without revoking query access. These aggregate questions do not exercise the volume alert. That comes in 03-01.9.
+Direct SQL continuing to work is part of the result. The policy changed which agent could carry the result, not whether the analyst could ask the question. The aggregate tests do not exercise the volume alert, so test that separately in 03-01.9.
 
 ### Compare the covered Download action
 
@@ -425,11 +423,11 @@ The rule covers Workspaces results, notebook cell results in Workspaces, and the
 
 ### Prove the volume alert
 
-1. Run the agent block in **03-01.9 CONTROLLED VOLUME ALERT** as analyst. It asks the approved agent for exactly 101 individual `order_id` rows. Run the `SET dmp_volume_proof_query_id = LAST_QUERY_ID();` statement immediately after it, with nothing in between.
+1. Run the agent block in **03-01.9 CONTROLLED VOLUME ALERT** as analyst. It asks the approved agent for exactly 101 individual `order_id` rows. Run the following `SET dmp_volume_proof_query_id` statement immediately after it, with nothing in between.
 2. Run the `SYSADMIN` inspection query that follows. It matches each tool `query_id` against Query History.
 3. The proof is a row with a tool `query_id`, `EXECUTION_STATUS = SUCCESS`, `ROWS_PRODUCED` greater than 100 (expect 101), and `VOLUME_STATUS = ABOVE THRESHOLD`. Record that `query_id` for the delayed check.
 
-The agent's text saying it returned 101 rows is not proof. The model may add a lower `LIMIT`. If the status is `NOT PROVEN` or no `query_id` comes back, record the run as NOT PROVEN. Then retry the same approved agent in CoWork as `AGOV_ANALYST` with the prompt in the script comment, and inspect that run's SQL Execution trace and Query History `ROWS_PRODUCED`. Keep the threshold at 100 and the policy unchanged.
+The model may add a lower `LIMIT`, whatever its answer claims. If the tool statement produced at most 100 rows, the alert has not been demonstrated. Record `NOT PROVEN`, then retry with the script's CoWork prompt as `AGOV_ANALYST` and inspect SQL Execution and Query History. Keep the threshold and policy unchanged.
 
 ### Return for delayed monitoring
 
@@ -447,9 +445,9 @@ Missing rows inside the lag window are not a failed control. Keep this delayed e
 
 You now have 15 lesson-boundary checks: 11 in Part 1 and 4 in 03-01, with the GOLD metrics at **1,000 customers, 30,000 orders, and 743,292.7625 revenue**. Every `PASSED` should be `TRUE`. If one fails, return to the step named by its `CHECK_NAME`. A passing assertion proves configuration and data. It is not proof of agent, RSS, or UI behavior, so keep the tool results, Query History rows, and Download observations as their own evidence.
 
-## Part 4 - Assist Governance
+## Part 4 - Use AI to help govern
 
-We have governed the data, the agent, and the channels results may leave through. Now use AI to assist the custodian, while inspecting what the AI actually produced.
+So far, AI has been the subject of governance. It can also help the custodian do the work. Here you will inspect redacted text before using it for analysis, then ask a governance question in natural language and check the answer against the evidence from Part 1.
 
 ### Inspect redaction before reuse
 
@@ -460,7 +458,7 @@ We have governed the data, the agent, and the channels results may leave through
 3. Run **04-01.2 SELECTIVE REDACTION**. Compare full redaction with NAME-and-EMAIL-only redaction. The selective version intentionally leaves other entity types, such as the phone number, outside its requested scope.
 4. Run **04-01.3 SAFE ML / ANALYTICS ON REDACTED TEXT**. Check that sentiment and theme calculations use `redacted_feedback`, not `original_feedback`.
 
-The useful result is a less identifying text input that still supports analysis. Inspect residual content rather than assuming every sensitive item was found. The demonstration table retains the original alongside the redacted column, so it is not a redacted-only publication surface. Do not share it as though the original has been removed.
+The point is to give the later analysis less identifying text without pretending that redaction removes the need to inspect it. Compare what remains after full and selective redaction. The demonstration table still stores the original alongside the redacted text, so do not present it as a redacted-only surface.
 
 If a function is not authorized, check the governor model grants established in `02-01`, including `LLAMA3.1-70B` and `ARCTIC-SENTIMENT`. Do not re-enable all-model PUBLIC access to bypass that prerequisite.
 
@@ -472,15 +470,15 @@ If a function is not authorized, check the governor model grants established in 
 2. Ask: **“Which columns in AGENTIC_GOV_DB are classified as PII?”** Review the generated query and compare the answer with the classification evidence from Part 1. Check its source and freshness if the results differ.
 3. For a business question, use the approved `CUSTOMER_INSIGHTS_AGENT` in CoWork as analyst with secondary roles `NONE`. Ask **“What is total revenue by state?”** Inspect its Customer Analytics tool result. That tool uses Cortex Analyst over the governed GOLD semantic view. Repeat the question as governor in a new conversation and compare. STATE is INTERNAL, so both roles can read it.
 
-The two questions need different evidence. One inspects governance metadata, the other queries business data under policy. Running the context SQL alone does not complete either UI exercise. If the intended interface is unavailable, mark that exercise not run instead of treating a different interface as equivalent proof.
+These are different questions with different proof. The auditor asks about governance metadata and checks the generated query. The analyst and governor ask about business data through the governed GOLD tool and inspect its result. Running the context SQL alone does not complete either interface exercise.
 
-## Part 5 - Attribute Consumption
+## Part 5 - Govern AI consumption
 
-An approved agent still consumes resources. A pooled team budget and an allowance for each user answer different questions, even when both select their users through the same tag.
+Approved does not mean unlimited. If several people use the same agent, do you want a ceiling for the team's use of that service or an allowance for each person? Both controls can select users through `AI_COST_CENTER`, but they answer different cost-governance questions.
 
 ### Inspect who and what is in scope
 
-1. Your user already carries `AI_COST_CENTER = 'BUSINESS_ANALYTICS'` from `00-Setup.sql` section 0.5. The tag is on your **user**, not a role, and no extra user is created. Tagging up front means agent calls since Part 2 are already attributed.
+1. Your user carries `AI_COST_CENTER = 'BUSINESS_ANALYTICS'` from the end of `00-Setup.sql` section 0.7, using the tag created in 0.5. The tag is on your **user**, not a role, and no extra user is created. Tagging before Part 2 lets the later agent calls be attributed.
 2. In [05-01-AI-Cost-Setup-and-Attribution.sql][cost-setup], run **5.1 PRIVILEGES** through **5.4 ACTION LOG TABLE**. Follow the administrative and governor role switches, with secondary roles `NONE`. This grants the budget and quota capabilities, tag privileges, and the action log used in 05-04. Attribution queries live in 05-05.
 3. In [05-02-AI-Resource-Budgets-and-Quotas.sql][cost-budgets], run **5.7 SECOND AGENT** through **5.10 USER QUOTA**. Inspect each `GET_BUDGET_SCOPE` result and the quota's `GET_QUOTA_SCOPE`, `GET_USERS`, and `GET_CONFIG` results. Your operator should resolve into the tagged user population.
 
@@ -492,7 +490,7 @@ An approved agent still consumes resources. A pooled team budget and an allowanc
 
 One credit is the smallest positive integer limit either control accepts, so the thresholds in 05-04 sit within reach of the lab's own usage. Block enforcement stays off, so reaching a limit does not lock you out.
 
-Read **5.11 BUDGET vs QUOTA** before proceeding. A 5-credit quota across ten tagged users allows up to 50 credits in total, while a 5-credit budget allows 5 credits for the whole team. This lab demonstrates the configuration with one tagged operator, not a multi-user load test.
+Read **5.11 BUDGET vs QUOTA** before proceeding. Ten users with a 5-credit per-user quota could consume up to 50 credits between them, while a 5-credit pooled budget applies to all ten together. The lab configures both for one tagged operator. It does not claim to test a ten-user workload.
 
 ![Reference comparison of object budgets, team-attributed service budgets, and per-user quotas](assets/image-06-02-comparison_budgets_quota.png)
 
@@ -502,15 +500,15 @@ The lab uses service-domain budgets selected by user tag. They are not limited t
 
 4. Open [05-03-AI-Usage-Generator.sql][cost-usage]. Run its opening governor context, the `QUERY_TAG` setting, and temporary-table setup, then **5.11a AI FUNCTIONS** and **5.11b CORTEX AGENTS**. Keep these blocks in the same session as the temporary table. This is the small demonstration workload. Actual consumption depends on the responses and tool calls.
 5. Check that the function calls and both agent calls complete.
-6. **Skip 5.11c in the main walkthrough**, then run the final `ALTER SESSION UNSET QUERY_TAG;` so the tag does not carry into later work.
+6. **Skip 5.11c in the main walkthrough**, then run the file's final `ALTER SESSION UNSET QUERY_TAG` statement so the tag does not carry into later work.
 
-**Optional, chargeable: 5.11c BULK AI_COMPLETE.** With `BULK_ROWS = 100`, it makes 100 Sonnet 5 calls with `max_tokens` 2000 each, so output is capped at 200,000 tokens. The script sizes that at up to about 1.2 credits at the lab's measured rates, plus warehouse time. The model may stop early, so actual spend can be lower and the run is not guaranteed to cross the 1-credit budget limit. It is sized to cross the quota's 0.1-credit daily threshold set in 05-04. Run it once, deliberately, only if you want that threshold to fire. Rerunning adds the same spend again.
+**Optional, chargeable: 5.11c BULK AI_COMPLETE.** The default `BULK_ROWS = 100` makes 100 Sonnet 5 calls, each capped at 2,000 output tokens, plus warehouse time. Output length and actual charges vary. The script is intended to push spend across the 0.1-credit daily quota notification threshold configured in 05-04, but crossing it is not guaranteed. Run it only if you want to generate that workload. Each rerun incurs more usage.
 
-You have generated calls for two services after creating their controls. The history may not be visible yet. Record that distinction and continue to safe action configuration. Do not repeatedly generate chargeable calls to make an empty report fill up.
+The calls and the reports have different clocks. Once you have seen the calls succeed, continue to the action configuration. An empty spend view at this point is a reason to return later, not to make repeated chargeable calls.
 
 If governor agent calls fail here, first confirm the 02-04.6 cleanup, the fresh session, and the approved-model grants. An empty cost report, by itself, is not evidence of a failed invocation.
 
-## Part 5 - Test Safe Actions
+### Configure actions without enabling a block
 
 **File:** [05-04-AI-Cost-Automation.sql][cost-automation]. Run the opening governor, warehouse, and schema context.
 
@@ -524,11 +522,11 @@ If governor agent calls fail here, first confirm the 02-04.6 cleanup, the fresh 
 6. Run **5.14 QUOTA DAILY EMAIL AND THE BUILT-IN BLOCK**. It adds a 10% actual daily threshold (0.1 credit) that emails your verified profile address, sets the admin summary email, shows `GET_CONFIG` and `GET_NOTIFICATION_THRESHOLDS`, and creates the quota logging procedure. Block enforcement and the optional quota custom action stay commented.
 7. About 10 to 15 minutes later, run **5.15 DID THE NOTIFICATION GO OUT?** Its `ACCOUNTADMIN` query reads quota events from the active event table. Expect the configuration events right away and a user notification only once today's spend passes 10%. The governor query below it shows the action log, with the dry-run rows already present.
 
-The dry run proves that the logging procedure writes a row. It does **not** prove that a budget crossed 1% or that the action fired automatically. Budget-fired rows carry no `dry_run` flag and appear only after the budget refreshes, up to roughly 6.5 hours later. Configured quota limits do not demonstrate blocking while block enforcement is disabled. Leave the standard walkthrough in that non-blocking state.
+The dry run answers a narrow question: can the logging procedure write an event? It does **not** prove the budget crossed its threshold or invoked the action automatically. Look for a later row without `dry_run` if you want that evidence. The quota's configured limits do not prove blocking while block enforcement is off. Keep the walkthrough non-blocking.
 
 Run action and notification registration once. Actual-consumption actions fire at most once per cycle, and the script notes which call to remove before a rerun. If returning to inspect results, rerun the inspection queries rather than the registration or control-creation statements.
 
-## Part 5 - Inspect Reported Spend
+### Return for reported spend
 
 This is a return-later step if your usage has not arrived. Budget data can lag up to roughly **6.5 hours**, and refreshing usage does not remove that delay. Keep the lab objects until you have collected the evidence you want, or mark reporting pending and proceed to cleanup if you do not intend to return.
 
@@ -541,19 +539,9 @@ This is a return-later step if your usage has not arrived. Budget data can lag u
 5. In Workspaces, use a bar chart with `BUDGET_NAME` on the category axis, `CREDITS_USED` as the value, and `NAME` as the series. Agent entries belong under the agent budget and AI Function entries under the function budget. Then inspect the `GET_SPENDING_HISTORY` calls and the action log, where budget-fired rows appear without the dry-run flag once the budget has refreshed.
 6. Run **5.20a QUOTA-NATIVE VIEW**, including its date variables. Inspect per-user spend by service. The quota spans both services for the tagged user, so its total should roughly match the two budgets, subject to refresh timing.
 
-You are checking whether each control attributed consumption to its intended scope. Do not require exact equality between reports with different date windows, coverage, or refresh timing. Before interpreting a discrepancy, align those conditions and inspect the underlying service rows.
+The comparison is about scope: agent spend under the agent budget, function spend under the function budget, and both for the tagged user's quota. Before reconciling totals, align date windows, service coverage, and refresh timing. Otherwise a difference between reports may be a difference between their clocks rather than a missing charge.
 
-If both budgets remain empty after records should have arrived, revisit the user-tag scope, resolved users, service selection, and successful calls. Do not recreate budgets or generate more usage as a first response. CoWork agent calls are billed through CoWork rather than the native Cortex Agent service. This is why the usage generator uses SQL calls, and why CoWork and CoCo remain outside this lab's quota scope.
-
-## Clean Up
-
-Keep a short record of which comparisons you completed, which failed, and which are still waiting for telemetry. Lesson-boundary checks, UI observations, tool results, and delayed reports are different evidence. One passing category does not fill in the others. Complete any optional follow-ups below before teardown, while their lab objects still exist.
-
-If you paused during RSS, run the 02-04.6 cleanup before leaving the session.
-
-When finished, run [99-Teardown.sql][teardown] **once** in a human Snowsight worksheet, from its opening context through the final warehouse drop. Each section switches to the role that owns its objects, and only the labeled bootstrap restore and the APPLY TAG revoke use `ACCOUNTADMIN`. Its first section uses the same guard as 02-04.6. It detaches only the lab session policy, is a no-op if none is attached, and raises error -20002 without touching any other policy. **Stop on any error there** before the drop statements run. The rest removes the cost-center user tag, the lab database and objects (including the optional app), roles, and warehouse. It resets default secondary roles to `ALL` and re-grants broad PUBLIC model access. The legacy allowlist remains `None`, and the cross-region setting stays `AWS_GLOBAL`.
-
-Inspect execution results for completion. This is cleanup to selected defaults, not restoration of arbitrary previous account settings. To return to your earlier values, uncomment the optional **4b RESTORE YOUR CAPTURED SETTINGS** section and fill in the values recorded in **0.0 CAPTURE PRIOR SETTINGS**. After an interrupted or partial run, inspect the failed statement and remaining objects rather than assuming that repeating teardown is harmless.
+If both budgets remain empty after records should have arrived, revisit the user-tag scope, resolved users, service selection, and successful calls. Do not recreate budgets or generate more usage as a first response. CoWork agent calls are billed through CoWork rather than the native Cortex Agent service, so the usage generator makes SQL agent calls. CoWork and CoCo are excluded from the low-limit quota so using them to run the lab does not consume the demonstration allowance.
 
 ## Optional Follow-ups
 
@@ -589,26 +577,27 @@ Use the disposable lab connection explicitly. Compare governor and analyst tool 
 
 Read **5.21** and optionally run **5.22** in [05-05][cost-observe] for additional services and service-level billing context. CoCo overwrites the session query tag, so the lab uses user tags for attribution. Do not assume each service records the same identity or tag fields.
 
-For the optional read-only Next.js app, run [05-06-AI-Cost-App-Setup.sql][cost-app-setup] (`USERADMIN` creates the role, `SECURITYADMIN` grants it) and follow the [AI Cost Control app README][cost-app] before teardown. It documents the Node.js and Snowflake CLI 3.21+ prerequisites and uses `AGOV_COST_APP_ROLE`. The app runs in one of two ways:
+For the optional AI Cost Control app, run [05-06-AI-Cost-App-Setup.sql][cost-app-setup] and follow the [app README][cost-app] before teardown. The app queries usage with `AGOV_COST_APP_ROLE`, which also has privileges to deploy an application service, stage, and artifact repository. For local runs, select the disposable lab connection and check the app README's environment-variable precedence: shell `SNOWFLAKE_*` credentials or account settings can override `SNOWFLAKE_CONNECTION_NAME`. For deployment, use the app README's Snowflake CLI and Node.js prerequisites.
 
-- **Deployed** with `snow app deploy`, it runs inside Snowflake as `AGENTIC_GOV_DB.COST_MANAGEMENT.AGOV_AI_COST_CONTROL` and authenticates with a Snowflake-managed, rotating OAuth service token.
-- **Locally** with `npm run dev`, it uses the connection you select in your Snowflake connections file, so it authenticates however that connection does, which may be a programmatic access token. Pick the lab connection explicitly with `SNOWFLAKE_CONNECTION_NAME`.
+## Clean Up
 
-It is a lab sample. No additional security hardening has been implemented beyond the read-only app role.
+Keep a short record of which comparisons you completed, which failed, and which are still waiting for telemetry. Lesson-boundary checks, UI observations, tool results, and delayed reports are different evidence. One passing category does not fill in the others. Complete any optional follow-ups above before teardown, while their lab objects still exist.
 
-## Conclusion And Resources
+If you paused during RSS, run the 02-04.6 cleanup before leaving the session.
 
-You started by asking what should change when an analyst gets an agent. The comparisons give separate answers, and keeping those decisions separate lets you change one without quietly weakening another.
+Before the single teardown run, decide whether to restore the settings you captured in setup section **0.0**. If so, uncomment and fill in the relevant statements in the optional **4b RESTORE YOUR CAPTURED SETTINGS** block *now*, while you can still run them in sequence with the rest of teardown. Do not plan to rerun teardown later just to reach 4b.
 
-### What You Learned
+When finished, run [99-Teardown.sql][teardown] **once** in a human Snowsight worksheet, from its opening context through the final warehouse drop. Each section switches to the role that owns its objects, and only the labeled bootstrap restore and the APPLY TAG revoke use `ACCOUNTADMIN`. Its first section uses the same guard as 02-04.6. It detaches only the lab session policy, is a no-op if none is attached, and raises error -20002 without touching any other policy. **Stop on any error there** before the drop statements run. The rest removes the cost-center user tag, the lab database and objects (including the optional app), roles, and warehouse. Without the optional 4b restore, it resets default secondary roles to `ALL` and re-grants broad PUBLIC model access. The legacy allowlist remains `None`, and the cross-region setting stays `AWS_GLOBAL`.
 
-- **Part 1, Data Governance:** governed data stays governed. Masking, aggregation, and projection keep analytics useful, while contact use is gated by consent and entitlement.
-- **Part 2, Agentic Governance:** the approved model and tool limit reachable fields, paired clearance limits sensitive values in agent context, and RSS limits available authority.
-- **Part 3, Data Movement Governance:** a movement policy allows the approved agent, blocks its shadow, restricts covered downloads, and alerts on volume without revoking query access.
-- **Part 4, AI-Assisted Governance:** AI redacts unstructured text and answers governance questions, and you verify both against SQL evidence.
-- **Part 5, AI Cost Governance:** service budgets attribute team spend, a quota sets each user's allowance, and custom actions respond to thresholds.
+Inspect execution results for completion. Without 4b this is cleanup to selected defaults, not restoration of arbitrary previous account settings. After an interrupted or partial run, inspect the failed statement and remaining objects rather than assuming that repeating teardown is harmless.
 
-### Resources
+## What the comparisons tell us
+
+Giving an analyst an agent did not replace their data policies. It added decisions about approved capabilities, values allowed into agent context, authority available during execution, and the channels through which results move. The lab tested those decisions separately so you can tell which one produced a result. Cost controls answer a further question: how much use should be attributed to a team and allowed per user?
+
+The same distinction helps when you design your own agent. Start with the governed data and the caller. Add only the capabilities and fields the agent needs. Decide separately which values may enter its context, which channels may carry a result, and how you will see and attribute its use. The [README][repo] has the fuller design rationale behind each choice.
+
+## Resources
 
 - [Repository, design rationale, and executable scripts][repo]
 - [Tag-based row access policies](https://docs.snowflake.com/en/user-guide/tag-based-row-access-policies)
