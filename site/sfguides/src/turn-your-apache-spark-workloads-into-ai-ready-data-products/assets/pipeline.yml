@@ -1,0 +1,33 @@
+definitions:
+  - resource: task_graph_object
+    name: DEMO_DB.FINANCE.T_INGEST_GRAPH
+    roots:
+      - DEMO_DB.FINANCE.T_INGEST
+    comment: Tasty Bytes Consulting pipeline - runs the migrated ingest, transform, and analyze jobs in order
+    task_defaults:
+      warehouse: LAB_WH
+
+  - resource: task
+    name: DEMO_DB.FINANCE.T_INGEST
+    definition:
+      type: code_bundle
+      name: DEMO_DB.FINANCE.FINANCE_PIPELINE
+      entrypoint: jobs/ingest.py
+
+  - resource: task
+    name: DEMO_DB.FINANCE.T_TRANSFORM
+    predecessors:
+      - DEMO_DB.FINANCE.T_INGEST
+    definition:
+      type: code_bundle
+      name: DEMO_DB.FINANCE.FINANCE_PIPELINE
+      entrypoint: jobs/transform.py
+
+  - resource: task
+    name: DEMO_DB.FINANCE.T_ANALYZE
+    predecessors:
+      - DEMO_DB.FINANCE.T_TRANSFORM
+    definition:
+      type: code_bundle
+      name: DEMO_DB.FINANCE.FINANCE_PIPELINE
+      entrypoint: jobs/analyze.py
