@@ -2,7 +2,7 @@ author: Kris Tomes
 id: getting-started-with-redpoint-identity-studio
 language: en
 summary: Install Redpoint Identity Studio as a Snowflake Native App, map your source data, configure match rules, run a match, and review and deliver resolved profiles.
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/partner-solution, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/transformation, snowflake-site:taxonomy/snowflake-feature/native-apps, snowflake-site:taxonomy/snowflake-feature/marketplace-and-integrations, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/solution-center/includes/architecture, snowflake-site:taxonomy/industry/advertising-media-and-entertainment, snowflake-site:taxonomy/industry/financial-services, snowflake-site:taxonomy/industry/healthcare-and-life-sciences, snowflake-site:taxonomy/industry/public-sector, snowflake-site:taxonomy/industry/retail-and-cpg, snowflake-site:taxonomy/industry/sports, snowflake-site:taxonomy/industry/telecom, snowflake-site:taxonomy/industry/travel-and-hospitality
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/partner-solution, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/native-apps, snowflake-site:taxonomy/snowflake-feature/marketplace-and-integrations, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
@@ -44,6 +44,9 @@ A working Redpoint Identity Studio deployment: source data mapped into the input
 Install Redpoint Identity Studio from the Snowflake Marketplace, grant it the access it needs, and launch it.
 
 1. In Snowsight, open **Marketplace** and search for **Redpoint Identity Studio**.
+
+   ![Redpoint Identity Studio in the Snowflake Marketplace](assets/redpoint-identity-studio-marketplace-listing.png)
+
 2. Open the listing and select **Get**. Accept the confirmations at the bottom of the page and complete the request. Snowflake returns you to the listing when it finishes.
 3. Select **Open**.
 
@@ -57,8 +60,6 @@ Install Redpoint Identity Studio from the Snowflake Marketplace, grant it the ac
 5. Select **Proceed to app**. The page can take about a minute to load. Wait until the gray placeholder bars are replaced with content before you continue.
 6. Select **Launch app**. If prompted, sign in to Snowflake again.
 7. The onboarding wizard opens. Select **Get Started**.
-
-![Redpoint Identity Studio in the Snowflake Marketplace](assets/redpoint-identity-studio-marketplace-listing.png)
 
 <!-- ------------------------ -->
 ## Map Your Source Data
@@ -108,8 +109,6 @@ To let the app draft the mapping SQL for you:
 Set **Mapping Modes** to **Skip this step and load your data independent of this wizard**, then write SQL that reads from your source table and inserts into the app's input table. Replace the source table and column names below with your own.
 
 ```sql
-TRUNCATE TABLE IF EXISTS <app_db>.SHARED.INPUT;
-
 INSERT INTO <app_db>.SHARED.INPUT (
     ID, CUST_GID,
     NAME1, FNAME1, MNAME1, LNAME1, GENERATION1, GENDER1, DATE_OF_BIRTH1,
@@ -161,8 +160,10 @@ The ruleset controls how the app decides whether two records represent the same 
 With the input mapped and the ruleset initialized, run the match from the **Production Matching** page.
 
 1. Select **Run Full Match**.
+2. Watch the **Current Production Job** panel. While the match runs, it shows **System state: Full Match** and a **Completion** percentage with a progress bar, and the run buttons are disabled.
+3. The match is done when **Completion** reaches 100% and the system state changes to **Ready**. The run buttons become available again.
 
-The app runs the matching process producing resolved profiles for review.
+Wait for the **Ready** state before you query the results. `SHARED.MATCH_RESULT` is not complete until the match finishes.
 
 <!-- ------------------------ -->
 ## Review the Results
@@ -204,6 +205,15 @@ WHERE mr.LEVEL = 'individual';
 To deliver household-level groups, change the filter to `WHERE mr.LEVEL = 'household'`.
 
 <!-- ------------------------ -->
+## Clean Up
+
+When you no longer need the app, uninstall it. This removes the application and the data it holds, including `SHARED.INPUT` and `SHARED.MATCH_RESULT`, so copy any resolved profiles you want to keep before you run it. Your source tables are not affected.
+
+```sql
+DROP APPLICATION <app_db>;
+```
+
+<!-- ------------------------ -->
 ## Conclusion And Resources
 
 Congratulations! You've successfully installed Redpoint Identity Studio, mapped your source data into the input table, configured a ruleset, ran a match, reviewed the resolved profiles, and queried them for downstream use, all inside your own Snowflake account.
@@ -219,10 +229,7 @@ Congratulations! You've successfully installed Redpoint Identity Studio, mapped 
 ### Related Resources
 
 - [Redpoint Identity Studio documentation](https://docs.redpointglobal.com/ris)
-- [Redpoint Identity Studio getting started guide] (https://docs.redpointglobal.com/ris/getting-started-guide)
-- [Read the blog] (https://medium.com/snowflake/identity-resolution-that-shows-its-work-e64db4dd2004)
+- [Redpoint Identity Studio getting started guide](https://docs.redpointglobal.com/ris/getting-started-guide)
+- [Read the blog](https://medium.com/snowflake/identity-resolution-that-shows-its-work-e64db4dd2004)
 - [Reference Architecture](https://cdn.redpointglobal.com/redpoint-identity-studio/redpoint-identity-studio-snowflake-reference-architecture.pdf)
-
-<!-- ------------------------ -->
-
 - [Redpoint Global](https://www.redpointglobal.com/redpoint-identity-studio/)
