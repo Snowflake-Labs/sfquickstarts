@@ -1,7 +1,7 @@
 author: Brandon Carver
 id: turn-your-apache-spark-workloads-into-ai-ready-data-products
 language: en
-summary: Migrate a PySpark pipeline to Snowflake with the Cortex Code spark-migration skill, run it as a Code Bundle orchestrated with Pipeline Builder, and turn its output into governed, AI-ready data products with a semantic view, Cortex Analyst, and Cortex AI Functions.
+summary: Migrate a PySpark pipeline to Snowflake with the Snowflake CoCo spark-migration skill, run it as a Code Bundle orchestrated with Pipeline Builder, and turn its output into governed, AI-ready data products with a semantic view, Cortex Analyst, and Cortex AI Functions.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/migrations, snowflake-site:taxonomy/snowflake-feature/snowpark, snowflake-site:taxonomy/industry/financial-services
 environments: web
 status: Published
@@ -16,7 +16,7 @@ Your Spark code works, but it runs on a cluster you provision, tune, and pay for
 
 In this quickstart you take a PySpark analytics pipeline for a fictional wealth management firm, Tasty Bytes Consulting, from a laptop to AI-ready data products on Snowflake. The pipeline is an orchestrator notebook and three Python jobs: `ingest` (schema enforcement, casting, and reject rows), `transform` (slowly changing dimensions and a functional pipeline), and `analyze` (aggregations, window functions, and date and SQL interoperability). You work through it in three stages:
 
-1. **Migrate with Cortex Code.** The `spark-migration` skill in [Cortex Code](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code) assesses the workload and produces a readiness report. It then rewrites the code for [Snowpark Connect for Apache Spark™](https://docs.snowflake.com/en/developer-guide/snowpark-connect/snowpark-connect-overview), which runs your existing PySpark DataFrame code on the Snowflake engine, and optionally validates the result. You make the one decision it leaves to you: where the data lives.
+1. **Migrate with Snowflake CoCo.** The `spark-migration` skill in [Snowflake CoCo](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code) assesses the workload and produces a readiness report. It then rewrites the code for [Snowpark Connect for Apache Spark™](https://docs.snowflake.com/en/developer-guide/snowpark-connect/snowpark-connect-overview), which runs your existing PySpark DataFrame code on the Snowflake engine, and optionally validates the result. You make the one decision it leaves to you: where the data lives.
 2. **Run it as a pipeline.** The skill deploys the three jobs as a [Code Bundle](https://docs.snowflake.com/en/developer-guide/code-bundles/code-bundles) on a warehouse. You chain them into a task graph on the [Pipeline Builder](https://docs.snowflake.com/en/user-guide/pipeline-builder/pipeline-builder-overview) canvas, and the orchestrator becomes a Snowflake Notebook that starts the graph and reports every stage from its run history. The result has no cluster, and it retries from the failed stage and can run on a schedule.
 3. **Make the data AI-ready.** You publish the cleaned data as Snowflake tables, protect them with masking and row access policies, and describe them in a semantic view. Then you ask questions in plain language with Cortex Analyst, and classify and summarize transactions with Cortex AI Functions in SQL. The same policies apply to every query.
 
@@ -41,13 +41,13 @@ By the end, the same PySpark logic that ran on a laptop feeds governed tables th
 > This guide uses the default **Snowpark Connect** path of the skill, which keeps the PySpark API (`withColumn`, `groupBy`, `spark.sql`). The skill also has an opt-in Snowpark API path that rewrites code to `snowflake.snowpark` snake_case calls. That path is not covered here. The prompts, issue codes, and output in this guide come from a run of the skill in November 2026 and may differ slightly in newer versions.
 
 > TIP:
-> You can follow this quickstart with Cortex Code itself. Point it at this guide and it can run most of the steps for you, pausing where the skill asks for your input.
+> You can follow this quickstart with Snowflake CoCo itself. Point it at this guide and it can run most of the steps for you, pausing where the skill asks for your input.
 
 ### Prerequisites
 
 - Basic familiarity with PySpark DataFrames and Jupyter notebooks
 - A Snowflake account where you can create a database, schema, warehouse, stage, Code Bundle, and tasks
-- [Cortex Code](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code) installed and connected to that account
+- [Snowflake CoCo](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code) installed and connected to that account
 
 ### What You'll Learn
 
@@ -100,7 +100,7 @@ The folder contains everything the lab needs:
 | `migrated_code/` | Migrated code to compare with your own run or to skip ahead, with `DATA_DIR` on the stage, plus the `code_bundle.yml` and `requirements-bundle.txt` the skill generates for it |
 | `pipeline/` | The Pipeline Builder project you build in this guide, as a DCM project folder: `manifest.yml` and `sources/definitions/pipeline.yml` |
 | `00_orchestrator_snowflake.ipynb` | The Snowflake version of the orchestrator |
-| `turn-your-apache-spark-workloads-into-ai-ready-data-products.ipynb` | One notebook that runs every Snowflake step of this guide, including the bundle deploy and the Pipeline Builder project (deployed with SQL), without Cortex Code or the canvas |
+| `turn-your-apache-spark-workloads-into-ai-ready-data-products.ipynb` | One notebook that runs every Snowflake step of this guide, including the bundle deploy and the Pipeline Builder project (deployed with SQL), without Snowflake CoCo or the canvas |
 
 Do not edit the files in `source_code/`. They are the "before" state and must stay pure PySpark so the skill has something to migrate.
 
@@ -159,7 +159,7 @@ An assessment tells you how much work a migration will be before you commit to i
 
 ### Start the Skill
 
-Open Cortex Code in a terminal or the desktop app and enter a plain request:
+Open Snowflake CoCo in a terminal or the desktop app and enter a plain request:
 
 ```
 Migrate my PySpark workload to Snowflake
@@ -214,7 +214,7 @@ Use the **Migration Plan** tab to see how the skill proposes to stage the work.
 <!-- ------------------------ -->
 ## Run the Migration
 
-Back in Cortex Code, the skill asks whether to continue with the full migration from this assessment. Answer **yes**. It reuses the workspace it already built and resumes at the code rewrite phase, so nothing is re-scanned.
+Back in Snowflake CoCo, the skill asks whether to continue with the full migration from this assessment. Answer **yes**. It reuses the workspace it already built and resumes at the code rewrite phase, so nothing is re-scanned.
 
 ### What Changed
 
@@ -300,7 +300,7 @@ Migration complete! Would you like to validate the migrated workload
 by running it end-to-end with synthetic data?
 ```
 
-answer **yes** to validate, or **no** to skip ahead. The skill already knows the conversion folder and the original source, so it starts without more input. If you skip it now, you can start it later from Cortex Code:
+answer **yes** to validate, or **no** to skip ahead. The skill already knows the conversion folder and the original source, so it starts without more input. If you skip it now, you can start it later from Snowflake CoCo:
 
 ```
 Validate my Snowpark Connect migration in Conversion-SCOS-<timestamp> against the original source in lab-files/source_code
@@ -329,7 +329,7 @@ DATA_DIR = "@DEMO_DB.FINANCE.LAB_STAGE"
 
 The reads can stay as they are. `os.path.join(DATA_DIR, "accounts.csv")` produces `@DEMO_DB.FINANCE.LAB_STAGE/accounts.csv`, and the Spark reader accepts stage paths. The `header` and `inferSchema` options keep working.
 
-You can ask Cortex Code to do this for you:
+You can ask Snowflake CoCo to do this for you:
 
 ```
 In the migrated jobs ingest.py, transform.py, and analyze.py and in notebooks/00_orchestrator.ipynb, change DATA_DIR to "@DEMO_DB.FINANCE.LAB_STAGE" and remove the SPRKCNTPY3200-IO comments above the CSV reads.
@@ -349,7 +349,7 @@ The pipeline has two layers: three jobs that do the work, and an orchestrator no
 
 ### Start the Deploy
 
-In Cortex Code, ask:
+In Snowflake CoCo, ask:
 
 ```
 Deploy the migrated project to Snowflake as a code bundle
@@ -493,7 +493,7 @@ definitions:
       entrypoint: jobs/transform.py
 ```
 
-`T_ANALYZE` follows the same pattern. To skip the canvas steps, paste the contents of the lab file into your project's `pipeline.yml`; the canvas redraws from the file. You can also ask Cortex Code to build or change the pipeline with its `/pipeline-builder` skill.
+`T_ANALYZE` follows the same pattern. To skip the canvas steps, paste the contents of the lab file into your project's `pipeline.yml`; the canvas redraws from the file. You can also ask Snowflake CoCo to build or change the pipeline with its `/pipeline-builder` skill.
 
 ### Deploy the Pipeline
 
@@ -526,7 +526,7 @@ The migrated `00_orchestrator.ipynb` still launches each job as a local Python p
 
 ### Deploy with the Skill
 
-Copy `00_orchestrator_snowflake.ipynb` into the `notebooks/` folder of your migrated `Output/`, then deploy it with the skill's notebook flow. In Cortex Code, ask:
+Copy `00_orchestrator_snowflake.ipynb` into the `notebooks/` folder of your migrated `Output/`, then deploy it with the skill's notebook flow. In Snowflake CoCo, ask:
 
 ```
 Deploy notebooks/00_orchestrator_snowflake.ipynb from my migrated output to Snowflake as a notebook named NB_00_ORCHESTRATOR
@@ -585,7 +585,7 @@ The jobs print their results, which is how they behaved on the laptop. On Snowfl
 
 ### Add a Write Step
 
-The Spark writer API works on Snowpark Connect, and `saveAsTable` creates a Snowflake table. Ask Cortex Code to add a final step to the `run_data_ingestion` function in the migrated `jobs/ingest.py`:
+The Spark writer API works on Snowpark Connect, and `saveAsTable` creates a Snowflake table. Ask Snowflake CoCo to add a final step to the `run_data_ingestion` function in the migrated `jobs/ingest.py`:
 
 ```
 Add a final step to run_data_ingestion in the migrated jobs/ingest.py that writes accounts_df and transactions_df to DEMO_DB.FINANCE.ACCOUNTS and DEMO_DB.FINANCE.TRANSACTIONS with saveAsTable in overwrite mode
@@ -600,7 +600,7 @@ The step looks like this:
 
 ### Redeploy and Run
 
-The bundle holds a copy of the project, so ask Cortex Code to redeploy it. Tasks reference the bundle by name, so the graph picks up the new version on its next run:
+The bundle holds a copy of the project, so ask Snowflake CoCo to redeploy it. Tasks reference the bundle by name, so the graph picks up the new version on its next run:
 
 ```
 Redeploy the migrated project to the FINANCE_PIPELINE code bundle
@@ -806,7 +806,7 @@ DROP ROLE IF EXISTS LAB_ANALYST;
 <!-- ------------------------ -->
 ## Conclusion And Resources
 
-Congratulations! You assessed a PySpark workload for Snowflake, migrated it to Snowpark Connect with Cortex Code, resolved the data access change the skill could not decide for you, and deployed it as two layers: a Code Bundle run by a task graph, and an orchestrator notebook that runs and reports on it. Then you used what Snowflake adds after the migration: governed tables and natural-language questions over the same data.
+Congratulations! You assessed a PySpark workload for Snowflake, migrated it to Snowpark Connect with Snowflake CoCo, resolved the data access change the skill could not decide for you, and deployed it as two layers: a Code Bundle run by a task graph, and an orchestrator notebook that runs and reports on it. Then you used what Snowflake adds after the migration: governed tables and natural-language questions over the same data.
 
 ### What You Built
 
@@ -860,5 +860,5 @@ This quickstart runs the pipeline on demand. To put a migrated workload into pro
 - [Semantic views](https://docs.snowflake.com/en/user-guide/views-semantic)
 - [Cortex Analyst](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst)
 - [Cortex AI Functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql)
-- [Cortex Code documentation](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)
+- [Snowflake CoCo documentation](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code)
 - [Lab files for this guide](https://github.com/Snowflake-Labs/sfquickstarts/tree/master/site/sfguides/src/turn-your-apache-spark-workloads-into-ai-ready-data-products/assets)

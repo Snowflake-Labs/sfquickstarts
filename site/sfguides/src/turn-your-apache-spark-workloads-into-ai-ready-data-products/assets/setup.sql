@@ -1,4 +1,4 @@
--- Setup for the "Migrate a PySpark Pipeline to Snowflake with Cortex Code" quickstart.
+-- Setup for the "Turn your Apache Spark Workloads into AI-Ready Data Products" quickstart.
 -- Run in a Snowsight SQL worksheet with a role that can create databases and warehouses
 -- (for example SYSADMIN).
 
