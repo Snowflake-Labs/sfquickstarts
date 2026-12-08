@@ -22,6 +22,23 @@ CREATE STAGE IF NOT EXISTS LAB_STAGE
 -- After uploading the two CSV files (Snowsight or `snow stage copy`), confirm they landed:
 LIST @DEMO_DB.FINANCE.LAB_STAGE;
 
+-- Optional: compute for the notebooks.
+-- Notebooks in Workspaces run on a compute pool, through a notebook service you create the first time you
+-- connect a notebook. Accounts include a default pool, SYSTEM_COMPUTE_POOL_CPU. Check that your role can see it:
+SHOW COMPUTE POOLS;
+-- If SYSTEM_COMPUTE_POOL_CPU is listed and your role has USAGE on it, you need nothing else. Otherwise, either
+-- grant your role access to it (run as ACCOUNTADMIN):
+--   GRANT USAGE ON COMPUTE POOL SYSTEM_COMPUTE_POOL_CPU TO ROLE <your_role>;
+-- or create a small pool for this lab (needs CREATE COMPUTE POOL on the account, which ACCOUNTADMIN has):
+--   CREATE COMPUTE POOL IF NOT EXISTS LAB_NOTEBOOK_POOL
+--       MIN_NODES = 1
+--       MAX_NODES = 1
+--       INSTANCE_FAMILY = CPU_X64_XS
+--       AUTO_SUSPEND_SECS = 600
+--       COMMENT = 'Notebook compute for the Spark migration quickstart';
+--   GRANT USAGE ON COMPUTE POOL LAB_NOTEBOOK_POOL TO ROLE <your_role>;
+
 -- Cleanup (run when you finish the quickstart):
 -- DROP DATABASE IF EXISTS DEMO_DB;
 -- DROP WAREHOUSE IF EXISTS LAB_WH;
+-- DROP COMPUTE POOL IF EXISTS LAB_NOTEBOOK_POOL;  -- only if you created it
