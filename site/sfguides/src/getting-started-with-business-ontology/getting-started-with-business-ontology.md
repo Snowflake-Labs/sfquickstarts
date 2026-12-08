@@ -21,7 +21,7 @@ With the ontology in place, the agent searches for "supplier count" first, finds
 
 In this guide, you build exactly that on a synthetic SAP supply-chain dataset: three domain semantic views plus an ontology covering Procurement, Finance & Controlling, and Sales & Distribution. You build it in 10 steps. Each step identifies what to run or review, shows a `$context-builder` Cortex Code (CoCo) alternative, and ends with a check so you know the step worked. At the end, you compare two agents using the same semantic views, one with ontology search and ontology-oriented instructions and one without, to see how their answers differ.
 
-A quick word on those prompts. Cortex Code (CoCo) is Snowflake's AI coding assistant. You can use it in a side panel in Snowsight, as a desktop app, or as a command-line tool. It can load *skills*, which are packaged instructions that teach it how to do a specific job well. `context-builder` is the skill for building and managing Business Ontology, and it comes bundled with Cortex Code, so there's nothing to install. It replaces the earlier `business-ontology` and `cortex-sense` skills. Starting a message with `$context-builder` tells Cortex Code to use that skill for the request. You then describe what you want in plain language, for example "Create three domains...", and the skill turns it into the right Business Ontology SQL calls. It shows you each draft for review before anything is written. Where a step includes a **The SQL Behind It** subsection, it shows the SQL that the skill runs for you.
+A quick word on those prompts. Cortex Code (CoCo) is Snowflake's AI coding assistant. You can use it in a side panel in Snowsight, as a desktop app, or as a command-line tool. It can load *skills*, which are packaged instructions that teach it how to do a specific job well. `context-builder` is the skill for building and managing Business Ontology, and it comes bundled with Cortex Code, so there's nothing to install. It supersedes the earlier `business-ontology` and `cortex-sense` skills. Starting a message with `$context-builder` tells Cortex Code to use that skill for the request. You then describe what you want in plain language, for example "Create three domains...", and the skill turns it into the right Business Ontology SQL calls. It shows you each draft for review before anything is written. Where a step includes a **The SQL Behind It** subsection, it shows the SQL that the skill runs for you.
 
 ### What You'll Learn
 
@@ -70,9 +70,9 @@ Here's what you need before you start. Everything below is required except Pytho
 
 - **Account:** Business Ontology enabled (public preview, rolling out in phases, so it might not be available in your account or region yet); search indexing enabled in your region
 - **Snowsight:** **Catalog > Business Ontology**, and a SQL worksheet to run the scripts
-- **Role:** One role for the whole guide, used as your primary role. It needs `CREATE ONTOLOGY DOMAIN` on the account to create the three domains (`ACCOUNTADMIN` has it by default), plus the usual privileges to create a database, warehouse, semantic views and agents. The role that creates a domain owns it, so it can then draft, approve and link nodes, and search them. The demo used `ACCOUNTADMIN`. To share a domain with other roles later, grant `READ` to roles that only consume definitions, `SUGGEST` to roles that propose drafts for review, and `MODIFY` to stewards who approve changes, for example `GRANT READ ON ONTOLOGY DOMAIN "Procurement" TO ROLE <role>;`.
+- **Role:** One role for the whole guide, used as your primary role. It needs `CREATE ONTOLOGY DOMAIN` on the account to create the three domains (`ACCOUNTADMIN` has it by default), plus the usual privileges to create a database, warehouse, semantic views and agents. The role that creates a domain owns it, so it can then draft, approve and link nodes, and search them. The demo used `ACCOUNTADMIN`. To share a domain with other roles later, grant `READ` to roles that only consume definitions, `SUGGEST` to roles that propose drafts for review, and `MODIFY` to stewards who approve changes, for example `GRANT READ ON ONTOLOGY DOMAIN "Procurement" TO ROLE <role>;`. A new grant shows up in search results only after the next index refresh.
 - **Local setup:** A terminal with Bash and standard `mkdir` and `cat` commands. The Setup section writes all nine SQL scripts, including the synthetic SAP data, and the Python benchmark locally; no Git or repository download is required.
-- **CoCo:** Cortex Code in Snowsight (opened by **Generate Ontology**, below) or Cortex Code Desktop, for the prompts, plus the Cortex Code CLI for the search check in Step 8. The `context-builder` skill is bundled, so no install is needed.
+- **CoCo:** Cortex Code in Snowsight (opened by **Generate Ontology**, below) or Cortex Code Desktop, for the prompts, plus the Cortex Code CLI for the search check in Step 8. The `context-builder` skill is bundled with Cortex Code 1.2.58 and later, so update Cortex Code to the latest version; no separate install is needed.
 - **Python (optional):** Python 3.10+ and `snowflake-connector-python`, only for the full benchmark in Step 10
 - **Time:** About an hour of hands-on work, plus a variable search-indexing wait. The documentation says propagation to the search index can take up to 6 hours; in our trials, terms were first observed as searchable approximately 5 to 14 hours after the final ontology write. Treat both as guidance, not guarantees, and confirm readiness with the checks in Step 8.
 
@@ -86,7 +86,7 @@ If this is your first time with Business Ontology, start by finding it in Snowsi
 | Switch List / Graph | The selected view shows the visible ontology nodes |
 | Filter by domain, state or node type | Results reflect the selected filter; clear it before later checks |
 
-To build an ontology from this page, click **Generate Ontology** at the top right. A CoCo session opens in the right panel and explains the ways you can generate an ontology: define it directly, import a glossary or documents, or extract it from existing metadata such as semantic views. Nothing is created until you confirm. This panel is the easiest place to paste the **Use CoCo** prompts in this guide. The prompts in this guide start with `$context-builder`, the form for the Cortex Code CLI. In Cortex Code Desktop, type `/` and select **context-builder**; in the Snowsight panel, use `/context-builder`. Use the form for your surface rather than assuming the prefixes are interchangeable.
+To build an ontology from this page, click **Generate Ontology** at the top right. A CoCo session opens in the right panel and explains the ways you can generate an ontology: define it directly, import a glossary or documents, or extract it from existing metadata such as semantic views. Nothing is created until you confirm. This panel is the easiest place to paste the **Use CoCo** prompts in this guide. The prompts in this guide start with `$context-builder`, the form for the Cortex Code CLI; in Cortex Code Desktop, type `/` and select **context-builder**. Prompts that create or link a Cortex Sense context (the optional agent path in Step 9 and the bootstrap and import examples in **Going Further**) need the CLI or Desktop, because building Cortex Sense contexts isn't available in the Snowsight panel yet.
 
 **Expected:** the panel is ready for a request. The content below is illustrative, not an exact CoCo transcript.
 
@@ -326,13 +326,15 @@ A domain is a container for one business area, such as Procurement. It groups th
 
 To create the domains, open `sql/07_ontology.sql` and run the `Domains` section (the three `CREATE ONTOLOGY DOMAIN` statements).
 
-**Expected:** each statement completes without an error and reports that the domain was created. The section creates these three domains, each with a comment that records its scope and steward:
+The section runs these three statements, each with a comment that records the domain's scope and steward:
 
 ```sql
 CREATE ONTOLOGY DOMAIN "Procurement" COMMENT = 'Governed procurement concepts: ...';
 CREATE ONTOLOGY DOMAIN "Finance & Controlling" COMMENT = 'Governed finance concepts: ...';
 CREATE ONTOLOGY DOMAIN "Sales & Distribution" COMMENT = 'Governed sales concepts: ...';
 ```
+
+**Expected:** each statement completes without an error.
 
 If you'd rather describe what you want in plain language than run SQL, you can build the same domains with Cortex Code.
 
@@ -357,7 +359,7 @@ Whichever way you choose, a domain is created with the same command, and knowing
 
 ### The SQL Behind It
 
-The script runs this command, and you don't need to run it separately. One statement looks like `CREATE ONTOLOGY DOMAIN "Procurement" COMMENT = '<scope and steward>'`. Double-quote names that contain spaces or special characters, such as `"Finance & Controlling"`; the demo quotes all three so they keep their exact names. The primary role needs `CREATE ONTOLOGY DOMAIN` on the account, and the role that creates a domain owns it. Domains are created immediately and don't need approval. Owners and stewards can't be assigned as metadata yet, so record stewardship in the domain comment. Domains can't be renamed yet, so choose names carefully.
+The script runs this command, and you don't need to run it separately. One statement looks like `CREATE ONTOLOGY DOMAIN "Procurement" COMMENT = '<scope and steward>'`. Double-quote names that contain spaces or special characters, such as `"Finance & Controlling"`; the demo quotes all three for consistency. The primary role needs `CREATE ONTOLOGY DOMAIN` on the account, and the role that creates a domain owns it. Domains are created immediately and don't need approval. Owners and stewards can't be assigned as metadata yet, so record stewardship in the domain comment. Domains can't be renamed yet, so choose names carefully.
 
 With the domains created, confirm that all three are there before you add anything to them.
 
@@ -642,7 +644,7 @@ If you're using CoCo instead, the prompt below defines the relationships for you
 
 ### Use CoCo
 
-To define the relationships through the skill, paste the prompt below into CoCo. It names a few relationships explicitly, using domain-qualified names and the relationship types from the table above, then asks the skill to propose the rest for you to review.
+To define the relationships through the skill, paste the prompt below into CoCo. It names a few relationships explicitly, using domain-qualified names and the relationship types from the table above, and the skill drafts each one for you to review.
 
 ```
 $context-builder Define these relationships (use domain-qualified names):
@@ -652,17 +654,17 @@ $context-builder Define these relationships (use domain-qualified names):
 - Procurement.Tier A Supplier IS_A Procurement.Supplier
 - Sales & Distribution.Revenue DERIVES Finance & Controlling.Product Gross Margin
 - Procurement.BOM Cost Rollup DERIVES Finance & Controlling.Product Gross Margin
-Then find more relationships I missed in each domain.
 ```
 
-**Expected from CoCo (illustrative review content):** a list of proposed edges, distinguishing the ones you requested from additional suggestions. Review and approve the referenced nodes first. A shortened prompt does not guarantee the script's 51 edges.
+The prompt lists every edge it wants on purpose. Asking the skill to *find* relationships you missed is a different workflow: it sets up a Cortex Sense context, links it permanently to the domain and asks you to approve a paid build, so don't use that wording on the demo domains.
+
+**Expected from CoCo (illustrative review content):** one draft per requested edge, each shown for confirmation. Review and approve the referenced nodes first. This shortened prompt creates 6 of the script's 51 edges.
 
 | Source | Type | Target | Review |
 |---|---|---|---|
 | Procurement.Supplier Count | MEASURES | Procurement.Supplier | Requested |
 | Procurement.Tier A Supplier | IS_A | Procurement.Supplier | Requested |
 | Sales & Distribution.Revenue | DERIVES | Finance & Controlling.Product Gross Margin | Requested cross-domain link |
-| Additional candidates | Most specific applicable type | Proposed target | Review before writing |
 
 Whichever way you created them, it helps to see what the relationships look like as a picture.
 
@@ -819,16 +821,19 @@ As with the earlier steps, CoCo can add the representations from a prompt instea
 
 ### Use CoCo
 
-To add the representations through the skill, paste the prompt below into CoCo. It links one metric to its semantic view metric explicitly, then asks the skill to propose a representation for every other node and show them to you for review before it writes them.
+To add the representations through the skill, paste the prompt below into CoCo. It links two nodes to the objects that implement them explicitly, and the skill shows each draft for review before it writes it.
 
 ```
 $context-builder In Procurement, associate the metric Supplier Count with metric
 ACTIVE_SUPPLIER_COUNT (logical table VENDORS) in semantic view
 BUSINESS_ONTOLOGY.SAP.FINANCE_ENRICHED_SV as IMPLEMENTS.
-Then propose representations for every other node in all three domains and show them for review.
+In Sales & Distribution, associate the entity Customer with view
+BUSINESS_ONTOLOGY.SAP.CUSTOMERS_VIEW as REPRESENTS.
 ```
 
-**Expected from CoCo (illustrative review content):** the explicit Supplier Count mapping plus proposals for the remaining nodes. Review the object, logical table and field, not just the view name. The proposed total can differ from 43.
+Name each representation you want. Asking the skill to work out which tables should be linked to terms starts a Cortex Sense build that permanently links the domain to a context, so keep that for your own ontology rather than the demo.
+
+**Expected from CoCo (illustrative review content):** one draft per requested representation. Review the object, logical table and field, not just the view name. This shortened prompt creates 2 of the script's 43 representations.
 
 | Ontology node | Association role | Target to review |
 |---|---|---|
@@ -850,11 +855,11 @@ SELECT SYSTEM$CREATE_GLOSSARY_ASSOCIATION('Procurement.On-Time Delivery Rate',
 
 One caution applies to representations after you create them:
 
-> In preview, representations are **not revalidated** when a semantic view is rebuilt, renamed or dropped, and there is no automatic drift detection between a definition and its implementation. After any SV change, re-check with `$context-builder Find drift between ontology and semantic views`.
+> In preview, representations are **not revalidated** when a semantic view is rebuilt, renamed or dropped: the binding persists and continues to read as valid. Automatic drift detection between a definition and its implementation isn't available yet. After any SV change, re-check by hand: rerun the read-back query in the **Check** below and compare each target with `DESCRIBE SEMANTIC VIEW` on the current view. A stored `VALID` flag alone is not proof that the implementation still matches.
 
-**Expected from the drift prompt (illustrative review content):** a comparison of meaning, binding and current SQL, followed by proposed fixes for review. A stored `VALID` flag alone is not proof that the implementation still matches.
+**Expected from a manual re-check:** each representation target still names an existing view, logical table and field, and the semantic view metric still applies the rule the node's definition states.
 
-| Ontology node | Comparison to review | Next action if different |
+| Ontology node | What to compare | Next action if different |
 |---|---|---|
 | `Procurement.Supplier Count` | Exclusion rule vs. `ACTIVE_SUPPLIER_COUNT` in `FINANCE_ENRICHED_SV` | Review definition and implementation |
 | `Sales & Distribution.Customer` | Representation target vs. `CUSTOMERS_VIEW` | Repair binding if target changed |
@@ -974,9 +979,9 @@ The script builds its agents with a `snowscope_search` tool so the A/B test in S
 
 In public preview, Snowflake recommends adding Business Ontology to new agents through a **Cortex Sense context**. A context that's linked to a domain serves that domain's approved nodes, relationships and representations, and the agent retrieves from it with a `cortex_sense` tool. The `context-builder` skill creates this kind of agent; it doesn't create new `snowscope_search` agents like the script's `BON_AGENT`. Existing `snowscope_search` agents keep working, so the rest of this guide is unchanged.
 
-This path is optional, and it produces an agent that differs from the one Step 10 evaluates, so don't substitute it for `BON_AGENT` in the A/B test. It needs Cortex Sense enabled in your account, and each context must be linked to a domain:
+This path is optional, and it produces an agent that differs from the one Step 10 evaluates, so don't substitute it for `BON_AGENT` in the A/B test. It needs Cortex Sense enabled in your account (Cortex Sense is itself in preview), a builder role granted the `SNOWFLAKE.CORTEX_SENSE_BUILDER` database role by `ACCOUNTADMIN`, and time for each context build, which runs in the background for a few hours. To serve governed definitions, each context must be linked to a domain:
 
-- A context links to exactly one domain or subdomain, and the link is permanent: it can't be changed or removed afterward.
+- A context links to at most one domain or subdomain, and the link is permanent: it can't be changed or removed afterward.
 - Domains created with SQL, as in this guide, aren't linked to a context. Link each one to a context you own, or create a context for it first.
 - To use several domains in one agent, attach one context per domain.
 
@@ -1261,8 +1266,8 @@ Once the ontology is live, the prompts below start common maintenance workflows.
   - Prompt: `$context-builder Add a metric Net Price Realization to Sales & Distribution. Formula: <approved-formula>. Description: <approved-description>.`
   - Expected review content: Candidate name, domain, formula and business definition; ask for missing meaning rather than inventing the formula.
 - **Find missing edges:**
-  - Prompt: `$context-builder Find more relationships in the Finance & Controlling domain`
-  - Expected review content: Candidate source/type/target and rationale; proposals can be empty if no further edges are justified.
+  - Prompt: `$context-builder Find missing relationships in <your-domain>`
+  - Expected review content: This starts a Cortex Sense workflow, not a quick edit: CoCo proposes a source scope, links a context to the domain permanently and asks before starting a paid build. Proposed edges arrive as drafts after the build. Use it on your own ontology, not the demo domains.
 - **Rename a node:**
   - Prompt: `$context-builder Rename Procurement.Inspection Lot to Quality Inspection`
   - Expected review content: Before: Inspection Lot. Proposed name: Quality Inspection. Approval pending; affected references shown for review. Search can still show the old name until refresh.
@@ -1271,7 +1276,7 @@ Once the ontology is live, the prompts below start common maintenance workflows.
   - Prompt: `$context-builder Delete the <domain> domain`
   - Expected review content: Exact target and dependent contents, followed by a destructive-action confirmation; no deletion before confirmation.
 
-Edits to **ACTIVE** nodes go through an **edit card** (`SYSTEM$DRAFT_GLOSSARY_TERM_UPDATE`). The live definition stays in force until the edit is approved, and agents see the change only after the index refreshes. The skill's quality gate shows the old and new values side by side.
+Edits to **ACTIVE** nodes go through an **edit card** (`SYSTEM$DRAFT_GLOSSARY_TERM_UPDATE`). The live definition stays in force until the edit is approved, and agents see the change only after the index refreshes. Review the old and new values before you approve the edit.
 
 **Expected after an approved maintenance change (illustrative state):** the node read-back reflects the approved name or definition; the search result catches up after indexing. For a deletion, the selected domain is absent after its contents are removed. A computational rule change also needs a matching semantic-view implementation and a drift review; approving text alone does not alter SQL.
 
@@ -1279,10 +1284,10 @@ Updating assumes the ontology already exists, as yours does now. If you're start
 
 ### Bootstrap from Semantic Views
 
-To start that way, paste the prompt below into CoCo, with your own database and schema in place of `BUSINESS_ONTOLOGY.SAP` and your own domain name. It asks the skill to read the semantic views in that schema and propose a draft ontology from them for you to review.
+To start that way, paste the prompt below into CoCo, with your own database, schema and a new domain name in place of the placeholders. Don't target the demo domains: the run links a context to the domain permanently. It asks the skill to read the semantic views in that schema and propose a draft ontology from them for you to review.
 
 ```
-$context-builder Create an ontology using the semantic views in BUSINESS_ONTOLOGY.SAP in the Procurement domain
+$context-builder Create an ontology using the semantic views in <db>.<schema> in the <your-domain> domain
 ```
 
 Before anything runs, CoCo shows one summary of what it will do: create the domain if it's new, set up a Cortex Sense context and link it to the domain, and start a generation run that proposes drafts. The link between a context and a domain is permanent, and a generation run has a cost, so review the summary before you confirm. When the run finishes, ask CoCo to review the domain's drafts; nothing is approved for you.
@@ -1323,13 +1328,13 @@ Semantic views aren't the only starting point. Depending on where your definitio
 **Expected for alternate sources:** substitute your actual file path, stage path, schema or context. Candidates and counts depend on the source contents and the run's outcome:
 
 - **Glossary, metrics spec or data dictionary file:**
-  - Prompt: `$context-builder Import ~/Downloads/glossary.md into the Procurement domain` (a local Markdown or text file, or one on a stage such as `@MY_DB.MY_SCHEMA.MY_STAGE/glossary.md`; CoCo uploads a local file to a stage for you)
+  - Prompt: `$context-builder Import ~/Downloads/glossary.md into the <your-domain> domain` (a local Markdown or text file, or one on a stage such as `@MY_DB.MY_SCHEMA.MY_STAGE/glossary.md`; CoCo uploads a local file to a stage for you)
   - Expected review content: One summary of the domain, context, upload and run before anything happens; after the run, proposed terms, relationships and asset associations as drafts.
 - **Tables, dbt projects and BI tools:**
   - These are Cortex Sense sources. When CoCo proposes the context's scope, refine it in plain language, for example "include the sales dbt project" or "include the MARKETING.LEADS schema". Connect external tools such as dbt, Tableau or Power BI in **Catalog > Connections** first.
   - Expected review content: The proposed scope grouped by kind of source, which you confirm before indexing starts.
 - **An existing Cortex Sense context:**
-  - Prompt: `$context-builder Link the Procurement domain to the <context> context`
+  - Prompt: `$context-builder Link the <your-domain> domain to the <context> context`
   - Expected review content: The domain, picked by exact ID, and the context, with a statement that the link is permanent and that later builds can propose drafts in the domain. You need `MODIFY` or `OWNERSHIP` on the context and `READ` or higher on the domain. Linking doesn't start a build or approve anything.
 - **Knowledge in people's heads:**
   - Prompt: `$context-builder I need an ontology for procurement. We count suppliers excluding probationary vendors.`
@@ -1387,8 +1392,8 @@ Each entry starts from what you see, then gives a possible cause, a fix and the 
   - **Expected:** Step 6's literal Supplier Count read returns the documented formula.
 - **Representation points at a rebuilt view**
   - **Possible cause:** No revalidation in preview.
-  - **Fix:** Use the drift prompt in Step 7.
-  - **Expected:** Review shows stored target versus current object and SQL; discrepancies remain flagged until repaired.
+  - **Fix:** Re-check by hand as described in Step 7: read back the representations and compare them with `DESCRIBE SEMANTIC VIEW` on the current view.
+  - **Expected:** Each stored target matches a current object and field; repair any binding that doesn't.
 - **`Invalid identifier` or parsing error near JSON**
   - **Possible cause:** Quoting may be wrong.
   - **Fix:** Inspect the SQL string and double embedded single quotes where required.
@@ -1422,7 +1427,7 @@ When you're finished exploring, clean up the demo objects. Agents search every d
 
 Only remove resources created for your run of this guide. If the default names belonged to existing or shared resources, do not delete them. Ontology domains are account-level objects and survive `DROP DATABASE`.
 
-Empty the three demo domains first, so representations and cross-domain relationships are removed deliberately rather than as a side effect of dropping a domain. Review the skill's plan to remove representations, relationships (including cross-domain links) and terms before confirming. The prompt below removes the contents but leaves the empty domains for the SQL step.
+Empty the three demo domains first, so you can review every representation and cross-domain relationship before anything is removed. Review the skill's plan to remove representations, relationships (including cross-domain links) and terms before confirming. The prompt below removes the contents but leaves the empty domains for the SQL step.
 
 ```
 $context-builder Review and remove the contents of only the Procurement, Finance & Controlling,
@@ -1465,6 +1470,8 @@ DROP WAREHOUSE IF EXISTS BUSINESS_ONTOLOGY_WH;
 | `DROP WAREHOUSE IF EXISTS BUSINESS_ONTOLOGY_WH` | Demo warehouse no longer exists |
 
 If either operation fails, resolve the reported dependency or privilege issue before claiming cleanup is complete. Dropping the database does not substitute for dropping the account-level ontology domains.
+
+If you followed the optional Cortex Sense path in Step 9, also remove the contexts and any agent you created for it, if they live outside the `BUSINESS_ONTOLOGY` database. Ask `$context-builder` to list the contexts you own before you delete any.
 
 Whether you retain the demo for further exploration or complete cleanup, here's a recap of what you built and where to go next.
 

@@ -1166,7 +1166,7 @@ cat > 'sql/07_ontology.sql' <<'BON_FILE_07_ONTOLOGY_SQL'
 -- =====================================================================
 
 -- ---------------------------------------------------------------- Domains
--- Quote each name: the nodes below refer to domains by their exact names.
+-- Names with spaces or special characters must be double-quoted; all three are quoted for consistency.
 CREATE ONTOLOGY DOMAIN "Procurement" COMMENT = 'Governed procurement concepts: suppliers, materials, purchasing, logistics, bill of materials. Steward: Procurement data steward.';
 CREATE ONTOLOGY DOMAIN "Finance & Controlling" COMMENT = 'Governed finance concepts: revenue, COGS, margin, cost allocation, posting rules. Steward: Finance data steward.';
 CREATE ONTOLOGY DOMAIN "Sales & Distribution" COMMENT = 'Governed sales concepts: orders, bookings, pricing conditions, discounts, customers. Steward: Sales data steward.';
