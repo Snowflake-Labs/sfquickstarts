@@ -4,7 +4,7 @@ categories: snowflake-site:taxonomy/solution-center/certification/quickstart, sn
 language: en
 summary: Give AI agents a shared understanding of your business. Calculate metrics once in a semantic view, use the context-builder skill to have Cortex Sense discover context and propose Business Ontology terms, approve them and add what only people know, then ask CoCo questions in plain English.
 environments: web
-status: Hidden
+status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 fork repo link: https://github.com/sfc-gh-JCHAEARLEY/sfguide-getting-started-with-cortex-sense-semantic-views-and-business-ontology
 
@@ -274,7 +274,7 @@ The skill calls the Cortex Sense context a *Cortex Sense workspace*; it isn't yo
 | To approve the scope (the 17 tables, `PROCUREMENT_SV` and `glossary.md`) and the description it wrote for the context | `done` |
 | Whether to start the build on `SENSE_ONTOLOGY_WH` | `run build` |
 
-Before you reply `done`, read the scope and the description. The description is what agents read to decide whether to use this context for a question.
+The skill may show the description, which says to type `done`, while it's still asking about notifications. Answer the notifications question first with `just me`, then reply `done` when it asks you to approve the scope. Before you reply `done`, read the scope and the description. The description is what agents read to decide whether to use this context for a question.
 
 > **Note:** The skill asks before each change and approves nothing without your confirmation. A build proposes drafts; it never approves them.
 
@@ -332,7 +332,7 @@ Your list will differ. A steward would reject a draft that's wrong or belongs to
 approve all terms, relationships and representations
 ```
 
-The skill shows a preview of what it will approve. Reply `yes`. If the preview offers to leave out the metrics until their grain is stated, reply `yes, including the metrics` instead. The skill approves the terms first, then the relationships and representations.
+The skill shows a preview of what it will approve. In testing it usually held back metrics such as Supplier Count until their grain is stated, and offered `yes` or `yes, including the metrics`. Reply `yes, including the metrics`; a plain `yes` leaves those metrics unapproved and CHECK 4 fails. If the preview holds nothing back, reply `yes`. The skill approves the terms first, then the relationships and representations.
 
 The skill may also offer extras, such as syncing catalog comments or rewording a definition. You can decline them.
 
@@ -377,7 +377,7 @@ Cortex Sense proposes what it can read in your sources, and some knowledge isn't
    it to Supplier Count.
    ```
 
-For request 3, the skill will probably suggest a different relationship type, because the two metrics measure different things. Reply `I want HAS_VARIANT`.
+For request 3, the skill will probably suggest a different relationship type, because the two metrics measure different things. Reply `I want HAS_VARIANT`. Afterwards it may offer to add a sentence to each definition that names the other metric; you can decline.
 
 `HAS_VARIANT` is how the ontology leaves room for real differences between teams. Logistics keeps its carrier-reported rate as an approved definition for carrier scorecards, and the ontology records that it's a variant of the delivery rate, not a replacement for it.
 
