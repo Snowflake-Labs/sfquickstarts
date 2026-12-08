@@ -1166,9 +1166,10 @@ cat > 'sql/07_ontology.sql' <<'BON_FILE_07_ONTOLOGY_SQL'
 -- =====================================================================
 
 -- ---------------------------------------------------------------- Domains
-SELECT SYSTEM$CREATE_GLOSSARY_DOMAIN('Procurement', 'Governed procurement concepts: suppliers, materials, purchasing, logistics, bill of materials. Steward: Procurement data steward.');
-SELECT SYSTEM$CREATE_GLOSSARY_DOMAIN('Finance & Controlling', 'Governed finance concepts: revenue, COGS, margin, cost allocation, posting rules. Steward: Finance data steward.');
-SELECT SYSTEM$CREATE_GLOSSARY_DOMAIN('Sales & Distribution', 'Governed sales concepts: orders, bookings, pricing conditions, discounts, customers. Steward: Sales data steward.');
+-- Quote each name: the nodes below refer to domains by their exact names.
+CREATE ONTOLOGY DOMAIN "Procurement" COMMENT = 'Governed procurement concepts: suppliers, materials, purchasing, logistics, bill of materials. Steward: Procurement data steward.';
+CREATE ONTOLOGY DOMAIN "Finance & Controlling" COMMENT = 'Governed finance concepts: revenue, COGS, margin, cost allocation, posting rules. Steward: Finance data steward.';
+CREATE ONTOLOGY DOMAIN "Sales & Distribution" COMMENT = 'Governed sales concepts: orders, bookings, pricing conditions, discounts, customers. Steward: Sales data steward.';
 
 -- ---------------------------------------------------------------- Procurement nodes
 SELECT SYSTEM$DRAFT_GLOSSARY_TERM('{"name":"Supplier","domainName":"Procurement","itemKind":"ENTITY","synonyms":["Vendor","Supply partner"],"description":"A company we buy materials from, recorded in the vendor master (LFA1). Each supplier has an account group (KTOKK) that determines whether it counts as an active supplier."}');
@@ -1394,8 +1395,9 @@ cat > 'sql/09_agents.sql' <<'BON_FILE_09_AGENTS_SQL'
 -- After creating, DESCRIBE AGENT and confirm agent_spec contains
 --   "EnableSnowscopeBusinessOntologySearch":true, "type":"snowscope_search", "corpus":"businessOntology"
 -- (CREATE AGENT does not validate these values.)
--- Terms were first observed as searchable approximately 5 to 14 hours after the final ontology write.
--- These are observation times, not guaranteed indexing durations. Confirm readiness with search checks.
+-- The documentation says index propagation can take up to 6 hours; in our trials, terms were first
+-- observed as searchable approximately 5 to 14 hours after the final ontology write. Confirm
+-- readiness with search checks rather than elapsed time.
 -- =====================================================================
 
 CREATE OR REPLACE AGENT BUSINESS_ONTOLOGY.SAP.BARE_AGENT
