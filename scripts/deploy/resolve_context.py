@@ -57,6 +57,15 @@ class Resolved:
     languages: dict[str, str]
 
 
+@dataclasses.dataclass(frozen=True)
+class WorkflowHead:
+    """Trusted source identity of the commit from the workflow_run event."""
+
+    sha: str
+    branch: str
+    repository: str
+
+
 def _warn(message: str) -> None:
     print(f"::warning::{message}")
 
@@ -74,8 +83,8 @@ def load_event() -> dict[str, Any]:
     return data
 
 
-def read_head_sha(event: dict[str, Any]) -> str:
-    """Return the head SHA of the triggering run, asserting it came from a PR."""
+def read_workflow_head(event: dict[str, Any]) -> WorkflowHead:
+    """Return the triggering run's source identity, asserting it came from a PR."""
     run = event.get("workflow_run")
     if not isinstance(run, dict):
         msg = "event payload has no workflow_run object"
@@ -83,32 +92,64 @@ def read_head_sha(event: dict[str, Any]) -> str:
     if run.get("event") != "pull_request":
         msg = f"triggering run was not a pull_request: {run.get('event')!r}"
         raise ContextError(msg)
-    return validate.sha40(run.get("head_sha"))
-
-
-def find_pull_request(client: gh.GitHub, repo: str, head_sha: str) -> dict[str, Any] | None:
-    """Return the single open PR whose head is `head_sha`.
-
-    `workflow_run.pull_requests` is empty for forks, so the commit has to be looked
-    up instead. A commit that heads no open PR, or heads more than one, yields None
-    so the caller skips rather than guesses.
-    """
-    candidates = client.get(f"/repos/{repo}/commits/{head_sha}/pulls", {"per_page": 100})
-    if not isinstance(candidates, list):
-        msg = "commit pulls lookup did not return a list"
+    branch = run.get("head_branch")
+    if not isinstance(branch, str) or not branch:
+        msg = f"workflow head branch is invalid: {branch!r}"
         raise ContextError(msg)
+    repository = run.get("head_repository")
+    if not isinstance(repository, dict):
+        msg = "workflow run has no head_repository object"
+        raise ContextError(msg)
+    return WorkflowHead(
+        sha=validate.sha40(run.get("head_sha")),
+        branch=branch,
+        repository=validate.repo_full_name(repository.get("full_name")),
+    )
+
+
+def _matches_workflow_head(entry: dict[str, Any], repo: str, source: WorkflowHead) -> bool:
+    """Whether an API pull request exactly matches the trusted workflow source."""
+    head = entry.get("head")
+    head_repo = head.get("repo") if isinstance(head, dict) else None
+    base = entry.get("base")
+    base_repo = base.get("repo") if isinstance(base, dict) else None
+    return (
+        entry.get("state") == "open"
+        and isinstance(head, dict)
+        and head.get("sha") == source.sha
+        and head.get("ref") == source.branch
+        and isinstance(head_repo, dict)
+        and isinstance(head_repo.get("full_name"), str)
+        and head_repo["full_name"].casefold() == source.repository.casefold()
+        and isinstance(base_repo, dict)
+        and isinstance(base_repo.get("full_name"), str)
+        and base_repo["full_name"].casefold() == repo.casefold()
+    )
+
+
+def find_pull_request(client: gh.GitHub, repo: str, source: WorkflowHead) -> dict[str, Any] | None:
+    """Return the single open PR matching the workflow run's source.
+
+    `workflow_run.pull_requests` is empty for forks, and the base repository's
+    commit-to-pulls endpoint cannot see commits that exist only in a fork. Querying
+    open PRs by source owner and branch works for both fork and same-repository
+    branches. SHA, repository, branch, and base repository are then matched exactly
+    so a shared commit or branch name cannot select a different PR.
+    """
+    source_owner = source.repository.split("/", 1)[0]
+    candidates = client.paginate(
+        f"/repos/{repo}/pulls",
+        {"state": "open", "head": f"{source_owner}:{source.branch}", "per_page": 100},
+    )
 
     matches = [
         entry
         for entry in candidates
-        if isinstance(entry, dict)
-        and entry.get("state") == "open"
-        and isinstance(entry.get("head"), dict)
-        and entry["head"].get("sha") == head_sha
+        if isinstance(entry, dict) and _matches_workflow_head(entry, repo, source)
     ]
     numbers = {validate.pr_number(entry["number"]) for entry in matches}
     if len(numbers) != 1:
-        _warn(f"expected exactly one open PR for {head_sha}, found {len(numbers)}")
+        _warn(f"expected exactly one open PR for {source.sha}, found {len(numbers)}")
         return None
     return matches[0]
 
@@ -319,20 +360,20 @@ def main() -> int:
 
     repo = validate.repo_full_name(os.environ.get("GITHUB_REPOSITORY"))
     artifact_dir = Path(os.environ.get("ARTIFACT_DIR", "artifact"))
-    head_sha = read_head_sha(load_event())
+    source = read_workflow_head(load_event())
 
     client = gh.GitHub(os.environ.get("GITHUB_TOKEN", ""))
-    pull = find_pull_request(client, repo, head_sha)
+    pull = find_pull_request(client, repo, source)
     if pull is None:
-        emit(Resolved(None, head_sha, same_repo=False, passed=False, languages={}), empty)
+        emit(Resolved(None, source.sha, same_repo=False, passed=False, languages={}), empty)
         return 0
 
     number = validate.pr_number(pull["number"])
     work = classify(changed_paths(client, repo, number))
-    passed, languages = read_artifact(artifact_dir, head_sha)
+    passed, languages = read_artifact(artifact_dir, source.sha)
     resolved = Resolved(
         number,
-        head_sha,
+        source.sha,
         same_repo=from_same_repo(pull, repo),
         passed=passed,
         languages=languages,

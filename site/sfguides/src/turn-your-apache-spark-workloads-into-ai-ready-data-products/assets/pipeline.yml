@@ -1,0 +1,72 @@
+definitions:
+  - resource: task_graph_object
+    name: DEMO_DB.FINANCE.T_INGEST_GRAPH
+    roots:
+      - DEMO_DB.FINANCE.T_INGEST
+    comment: Tasty Bytes Consulting pipeline - runs the migrated ingest, transform, and analyze stages in order
+    task_defaults:
+      warehouse: LAB_WH
+
+  - resource: task
+    name: DEMO_DB.FINANCE.T_INGEST
+    definition:
+      type: code_bundle
+      name: DEMO_DB.FINANCE.FINANCE_PIPELINE
+      entrypoint: lab_entrypoint.py
+      arguments:
+        - ingest
+      specification:
+        bundle:
+          type: custom
+          compute_type: warehouse
+          language: python
+          compute_options:
+            runtime_version: '3.11'
+          artifact_repositories:
+            - snowflake.snowpark.pypi_shared_repository
+          properties:
+            requirements_file: requirements-bundle.txt
+
+  - resource: task
+    name: DEMO_DB.FINANCE.T_TRANSFORM
+    predecessors:
+      - DEMO_DB.FINANCE.T_INGEST
+    definition:
+      type: code_bundle
+      name: DEMO_DB.FINANCE.FINANCE_PIPELINE
+      entrypoint: lab_entrypoint.py
+      arguments:
+        - transform
+      specification:
+        bundle:
+          type: custom
+          compute_type: warehouse
+          language: python
+          compute_options:
+            runtime_version: '3.11'
+          artifact_repositories:
+            - snowflake.snowpark.pypi_shared_repository
+          properties:
+            requirements_file: requirements-bundle.txt
+
+  - resource: task
+    name: DEMO_DB.FINANCE.T_ANALYZE
+    predecessors:
+      - DEMO_DB.FINANCE.T_TRANSFORM
+    definition:
+      type: code_bundle
+      name: DEMO_DB.FINANCE.FINANCE_PIPELINE
+      entrypoint: lab_entrypoint.py
+      arguments:
+        - analyze
+      specification:
+        bundle:
+          type: custom
+          compute_type: warehouse
+          language: python
+          compute_options:
+            runtime_version: '3.11'
+          artifact_repositories:
+            - snowflake.snowpark.pypi_shared_repository
+          properties:
+            requirements_file: requirements-bundle.txt
