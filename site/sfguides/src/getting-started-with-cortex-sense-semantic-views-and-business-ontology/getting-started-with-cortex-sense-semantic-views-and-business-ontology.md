@@ -250,6 +250,8 @@ The skill reads only the sources you name, so this context doesn't use query his
 
 Select the **CoCo** icon in the lower-right corner of the workspace. Check that your role is `SENSE_ONTOLOGY_ROLE`, then start a new conversation.
 
+> **Note:** The Cortex Sense context belongs to the role that's active when the skill builds it. If you build it as `ACCOUNTADMIN`, the lab role can't see it, and the checks and Step 4 won't find it. If CoCo shows `ACCOUNTADMIN`, switch roles in the user menu and start a new conversation.
+
 ### Ask the skill to generate
 
 Send this prompt:
