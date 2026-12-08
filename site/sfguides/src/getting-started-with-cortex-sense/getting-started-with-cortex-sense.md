@@ -4,7 +4,7 @@ language: en
 summary: Build a Cortex Sense context over a synthetic health-system warehouse and measure how it changes agent answers on questions that depend on house definitions.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/industry/healthcare-and-life-sciences
 environments: web
-status: Hidden
+status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 tags: Cortex Sense, Cortex Code, CoCo, Cortex Agents, AI, Semantic Views, Healthcare
 fork repo link: https://github.com/sfc-gh-JCHAEARLEY/sfguide-getting-started-with-cortex-sense
