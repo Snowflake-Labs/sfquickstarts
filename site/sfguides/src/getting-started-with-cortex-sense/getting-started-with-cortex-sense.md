@@ -20,13 +20,13 @@ An agent with full access to your tables can usually find the right columns and 
 
 In this guide you work with **Juniper Valley Health**, a fictional health system. Its analytics warehouse has 8 tables and about 16,000 synthetic rows covering facilities, patients, encounters, claims, denials, readmissions, and patient surveys. As at a real organization, its business definitions are in internal docs, saved queries, and a dashboard. You ask an agent the same questions without and with a Cortex Sense context, as the same analyst role, and compare the answers.
 
-> **Public Preview:** Cortex Sense is in public preview, rolling out by region through the end of January 2027. If the build reports that Cortex Context Builder is not enabled for this account, your region may not have it yet. Your account team can enable your account, or you can wait for your region.
+> **Public Preview:** Cortex Sense is in public preview and is rolling out in phases. If the build reports that Cortex Context Builder is not enabled for this account, your account may not have it yet. Your account team can enable it.
 
 ### How it compares to semantic views and the Business Ontology
 
 A semantic view is a model you write yourself: you define each metric, dimension, and relationship, and it gives the most precise answers for the domains you've modeled. The Business Ontology, also in public preview, is a governed vocabulary of approved business terms, how they relate, and which Snowflake objects implement them. A Cortex Sense context is mined automatically for one use case from sources you already have, so it takes far less work to build, but it can be confidently wrong in places until you correct it.
 
-A context treats the semantic views in its scope as authoritative definitions and can include Business Ontology domains as a source. After a build, the **Overview** tab on the `/sense` page offers to review what the context learned against an ontology domain, so stewards can approve new terms. This guide uses a semantic view but doesn't use the ontology.
+A context treats the semantic views in its scope as authoritative definitions. It can also be linked to one Business Ontology domain. A linked context serves that domain's approved definitions to agents, and its builds can propose new terms as drafts for a steward to approve, when drafting is enabled for the context. The link is permanent, and a context links to at most one domain. When you generate an ontology with the `context-builder` skill, it creates a linked context for you, and agents use the ontology through that context. This guide uses a semantic view and leaves the context unlinked, so it doesn't use the ontology.
 
 ### Production, trial, and dev accounts
 
@@ -44,7 +44,7 @@ Cortex Sense works best with the query history, dashboards, and documentation of
 - How to grant a context to another role
 
 ### What You'll Need
-- [Cortex Code CLI](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli), the stable release from December 7, 2026 or later, which includes the `context-builder` skill. To check, type `$context-builder` in CoCo; if it doesn't appear in the suggestions, update CoCo. This guide also uses the CLI's `/sense` page to check the build.
+- [Cortex Code CLI](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-cli) with the `context-builder` skill. To check, start CoCo with any connection to the account you'll use and type `$context-builder`. If it doesn't appear in the suggestions, update CoCo. If it still doesn't appear, or you see `cortex-sense` but not `context-builder`, the new skill isn't enabled for your account yet; your account team can enable it. This guide's prompts are written for `context-builder`. This guide also uses the CLI's `/sense` page to check the build.
 - A Snowflake CLI connection to your account in `~/.snowflake/connections.toml`
 
 ### What You'll Build
@@ -67,7 +67,7 @@ If you don't have `ACCOUNTADMIN`, for example on a company account, send the scr
 |---|---|
 | Roles `JUNIPER_BUILDER` and `JUNIPER_ANALYST`, both granted to your user | The builder owns the demo and builds the context. The analyst asks the questions. |
 | Database role `SNOWFLAKE.CORTEX_SENSE_BUILDER` to `JUNIPER_BUILDER` | Required to build a context. Only `ACCOUNTADMIN` can grant it. |
-| `EXECUTE TASK` on the account to `JUNIPER_BUILDER` | Scoring an evaluation run on the **Accuracy** tab runs as a task owned by the builder role |
+| `EXECUTE TASK` on the account to `JUNIPER_BUILDER` | Scoring an evaluation run (from the skill) runs as a task owned by the builder role |
 | Warehouse `JUNIPER_WH` (XSMALL, auto-suspends after 60 seconds), with `USAGE` for both roles | Runs setup and the agents' queries |
 | API integration `JUNIPER_GITHUB`, with `USAGE` for `JUNIPER_BUILDER` | Read-only access to the companion repository |
 | Empty database `JUNIPER_HEALTH`, owned by `JUNIPER_BUILDER` | Everything else is created inside it |
@@ -210,19 +210,19 @@ The `context-builder` skill takes over. It runs pre-flight checks and asks permi
 | Streamlit apps | `JUNIPER_HEALTH.KNOWLEDGE.OPERATIONS_DASHBOARD`, read from its source file `streamlit_app.py` |
 | Files | `KNOWLEDGE_STAGE/markdown/` and `KNOWLEDGE_STAGE/query-history/` |
 
-Nothing else from `KNOWLEDGE` should be listed. The skill notes that the certified semantic view is built on the support view `CLAIMS_WITH_DENIAL_FLAG`, so that view's name appears in the view's definition. In our test the build also indexed `CLAIMS_WITH_DENIAL_FLAG` as a table for that reason. That doesn't give the analyst any access: `JUNIPER_ANALYST` still can't read `KNOWLEDGE`. Query history doesn't appear in the box. The skill confirms the 30-day window separately and notes that it covers queries across the whole account, not only queries on `ANALYTICS` tables; on a shared account, you can ask it to limit query history to `JUNIPER_HEALTH.ANALYTICS.*`. The skill may also say it can't confirm the `.sql` files will be indexed, since only text and markdown files are documented as supported. Every definition is also in the markdown docs, so the answers don't depend on them. Be strict about the semantic view source. `ANALYTICS.CLAIMS_SV` is what the analyst sees without context, and indexing it as a definition would teach Cortex Sense the wrong one.
+Below the sources, the box shows **Example queries: account-wide, last 30 days**: that's query history. It covers queries across the whole account, not only queries on `ANALYTICS` tables; on a shared account, you can ask the skill to limit query history to `JUNIPER_HEALTH.ANALYTICS.*`. Nothing else from `KNOWLEDGE` should be listed, and the box says the support view `CLAIMS_WITH_DENIAL_FLAG` is not in scope. After you save, the skill adds that the certified semantic view is built on that view: its own metadata stays out of scope, but the semantic view's definition names it as its base. That doesn't give the analyst any access: `JUNIPER_ANALYST` still can't read `KNOWLEDGE`. The skill may also say it can't confirm the `.sql` files are extracted until the build runs. Every definition is also in the markdown docs, so the answers don't depend on them. Be strict about the semantic view source. `ANALYTICS.CLAIMS_SV` is what the analyst sees without context, and indexing it as a definition would teach Cortex Sense the wrong one.
 
 The skill also stores the name in upper case, `JUNIPER_HEALTH`, unless you ask it to keep it lowercase. The rest of this guide uses `JUNIPER_HEALTH`.
 
 ### Confirm and let it run
 
-The skill asks who else should get processing-failure notifications. Reply `just me`. It also reports that the context isn't linked to a Business Ontology domain, which is what this guide expects. Then:
+The same preview shows the build role and warehouse, `Managing Domain: none`, and a description that agents read to decide when to use this context. The context stays unlinked to a Business Ontology domain, which is what this guide expects; the skill notes you could link one, which is permanent and needs its own confirmation. It then asks who else should get notifications, such as a failed build. Then:
 
-1. Type `done` to approve the scope and notification setup.
-2. The skill drafts a description that agents read to decide when to use this context. Type `yes` to accept it, or type your own. This saves the context as `JUNIPER_HEALTH.SENSE.JUNIPER_HEALTH`.
-3. The skill asks separately before it starts the paid build. Type `build`.
+1. Reply `just me`. The skill shows the notification setup with the scope and description.
+2. Type `done`. One `done` approves the scope, the notifications and the description, and saves the context as `JUNIPER_HEALTH.SENSE.JUNIPER_HEALTH`. To change the description first, reply `description: <your text>`.
+3. The skill asks separately before it starts the paid build. Reply `run build`.
 
-The skill then queues the build. It runs its queries as `JUNIPER_BUILDER`, the build role, which is fixed for the life of the context. The summary also names a warehouse (`JUNIPER_WH`), which you can change with `use warehouse <name>`; the indexing itself is billed as AI credits (see Cost below). The docs say builds take a few hours; this small scope finished in 6 to 10 minutes in our tests. Leave this session open; you'll check that the build has finished at the start of the next step.
+The skill then queues the build. It runs its queries as `JUNIPER_BUILDER`, the build role, which is fixed for the life of the context. The summary also names a warehouse (`JUNIPER_WH`), which you can change with `use warehouse <name>`; the indexing itself is billed as AI credits (see Cost below). The docs say builds take a few hours; this small scope finished in 5 to 10 minutes in our tests. Leave this session open; you'll check that the build has finished at the start of the next step.
 
 CoCo also accepts facts from you while it builds. Don't give it any here: if you tell it a definition, the comparison no longer measures what it learned from the sources.
 
@@ -282,8 +282,8 @@ Answers an agent tends to reach from the schema alone:
 
 | Question | The tempting answer |
 |---|---|
-| Clean claim rate | `submission_count = 1` alone gives **88.0%**, with UnitedHealthcare best at 92.5% |
-| Readmission rate | **About 20%**, above the 18% that Juniper Valley Health treats as CMS penalty territory. In our baseline run the agent counted unplanned readmissions within 30 days over completed inpatient stays: 20.3% (191 of 941). Counting every unplanned readmission over all 984 inpatient encounters gives 20.8% (205). |
+| Clean claim rate | `submission_count = 1` alone gives **88.0%**, with UnitedHealthcare best at 92.5%. In our latest baseline run the agent also counted denied claims as not clean and left pending claims out, for **76.9%** with UnitedHealthcare second-last. It still missed that a clean claim must be `Paid`. |
+| Readmission rate | **About 20%**, above the 18% that Juniper Valley Health treats as CMS penalty territory. In our baseline runs the agent counted unplanned readmissions within 30 days over completed inpatient stays: 20.3% (191 of 941), and 20.4% (191 of 937) in the latest run. Counting every unplanned readmission over all 984 inpatient encounters gives 20.8% (205). |
 | BEACON | No answer. The word appears nowhere the analyst can read. |
 | Tailwind rate | No answer, since the program name appears nowhere. An agent that guesses "claims within 24 hours" across all facilities gets **49.7%**. |
 | External release | Generic advice: privacy sign-off, a BAA, and the common HHS small-cell threshold of 11. Applied to readmission counts, that threshold suppresses the wrong facilities, and the Data Governance Council never comes up. |
@@ -299,13 +299,13 @@ Back in the builder session, type `/sense` and pick `JUNIPER_HEALTH` from the li
 
 | Tab | What to look for |
 |---|---|
-| **Overview** | Build state (**ready**), sources (**5 of 5**), accuracy, inbox, notification contacts, who has access, and suggested questions to try |
+| **Overview** | Build state (**ready**), sources (**5 of 5**), inbox, notification contacts, who has access, suggested questions and agents to try, and a **Proposed Business Ontology** row counting the concepts and connections the build inferred (12 concepts and 11 connections in our run) |
 | **Scope** | The sources from the build step, and nothing else from `KNOWLEDGE` |
 | **Inbox** | Corrections to what Cortex Sense believes about the data. `1` to `3` filter, `A` approves, `E` edits. |
-| **Accuracy** | Eval results, including lift over the pre-context baseline |
+| **Accuracy** | Eval results |
 | **Activate** | Ways to serve the context: a CoWork agent, an existing agent, or a CoCo skill |
 
-A **ready** state means the build finished, not that every source succeeded, so check the source count on **Overview**. Its suggested questions are a quick sign of what the build picked up: they should mention the readmission threshold, BEACON, and the Tailwind target. Don't create or change objects in `JUNIPER_HEALTH.SENSE` by hand, since that can corrupt the context.
+A **ready** state means the build finished, not that every source succeeded, so check the source count on **Overview**. Its suggested questions are a quick sign of what the build picked up; ours covered readmission, denial rate, the Experience Score, the Tailwind target, and clean claims. Even unlinked, the build summarizes the ontology concepts it inferred; this guide doesn't review or apply them. Don't create or change objects in `JUNIPER_HEALTH.SENSE` by hand, since that can corrupt the context.
 
 <!-- ------------------------ -->
 ## Ask Again with Cortex Sense
@@ -367,7 +367,7 @@ The release and BEACON answers both depend on the readmission definition, becaus
 
 The Tailwind question shows that scope can matter more than the formula. The same 24-hour calculation gives 49.7% across all facilities and 78.3% across the ACO facilities the program covers.
 
-In our latest test run, four of the five answers with context matched this table in full, each with citations to the context. The release answer had the four conditions and the right three facilities to suppress, but left out the Data Governance Council's email address and the 10 business days. An earlier run with the previous `cortex-sense` skill included both.
+In our latest test run, all five answers with context matched this table in full, each with citations to the context. The release answer included the Data Governance Council's email address, the 10 business days, and what the request must include. An earlier run left those details out, so check them in your own answer.
 
 The release question carries the most risk, because acting on a wrong answer can send data outside the organization. In our baseline run, the agent without context recommended suppressing Summit Orthopedic Hospital, which the policy doesn't require, and left Women's and Children's visible, which it does. It also never mentioned the Data Governance Council approval the policy requires.
 
@@ -388,11 +388,12 @@ To measure a context, you need more than the seven questions you asked by hand. 
 
 To run them:
 
-1. Download the questions into the builder directory:
+1. Download the questions and the answer key into the builder directory. The skill attaches the answer-key queries to 16 of the 18 questions, matched by the IDs in the file's comments; the two policy questions have no calculation. It reads the file without running it.
 
    ```bash
    cd ~/juniper-builder
    curl -sSLO https://raw.githubusercontent.com/sfc-gh-JCHAEARLEY/sfguide-getting-started-with-cortex-sense/main/evals/questions.yaml
+   curl -sSLO https://raw.githubusercontent.com/sfc-gh-JCHAEARLEY/sfguide-getting-started-with-cortex-sense/main/answer_key.sql
    ```
 
 2. In the builder session, send:
@@ -401,15 +402,18 @@ To run them:
    $context-builder run eval for JUNIPER_HEALTH.SENSE.JUNIPER_HEALTH using the 18 questions and expected answers in questions.yaml in this directory
    ```
 
-3. The skill shows the 18 questions with their expected answers. Type `confirm all` to save them as the context's eval set.
-4. Scoring needs a Cortex Agent. Choose `A` to create one, `JUNIPER_HEALTH.SENSE.JUNIPER_HEALTH`, over the context and usable only by the builder role. Type `go`, review the agent definition it shows, and type `create, and skip attachment`. Attaching the agent to CoWork needs `ACCOUNTADMIN`, and the eval doesn't depend on it.
-5. The skill smoke-tests the agent, then proposes an evaluation dataset, a table in `JUNIPER_HEALTH.SENSE`. Type `ok` to create it and start the run.
+3. The skill shows the 18 questions with their expected answers. Type `confirm all`. It then asks where the SQL behind the computed answers comes from: reply `Use answer_key.sql in this directory`. It saves the 18 questions as the context's eval set.
+4. Scoring needs a Cortex Agent. Choose `A` to create one, `JUNIPER_HEALTH.SENSE.JUNIPER_HEALTH`, over the context and usable only by the builder role. Review the agent definition it shows, and type `create, and skip Snowflake Intelligence`. Skipping only keeps the agent out of the account's Snowflake Intelligence object; the skill says it still shows in CoWork as **Juniper Health Analyst**. The eval doesn't depend on either. The skill smoke-tests the agent with a routine question.
+5. The skill asks whether to compare against a second agent. Choose `B`, which scores a copy of the agent without its Cortex Sense tool. In this setup that tool is the agent's only way to run SQL, so the copy can't query the data at all; the skill warns you before you choose. That's the path we tested. Option `C` scores the context's agent on its own, and we didn't run it.
+6. The skill proposes an evaluation dataset, a table in `JUNIPER_HEALTH.SENSE`. Type `yes` to create it. When it asks to create the copy, `JUNIPER_HEALTH.SENSE.JUNIPER_HEALTH_WITHOUT_SENSE`, type `yes` again, and it starts the run.
 
-It finished within 15 minutes in our test. The skill reports a mean answer-correctness score, links to the per-question results in Snowsight, and offers to `refine` any question that failed. It pins the judge to a fixed version, so later runs stay comparable.
+The scoring itself took about 10 minutes in our test. The skill reports a mean answer-correctness score, links to the per-question results in Snowsight, and offers to `refine` any question that didn't pass. It pins the judge to a fixed version, `answer_correctness` v3_0, so later runs stay comparable. It also offers an eval gate; this guide doesn't use one.
 
-In our run the agent scored a mean answer correctness of **0.82**: 9 questions passed, 8 were partial, and 1 failed. All four routine questions passed. Every partial scored 0.67, which usually means the answer was right but left out part of the expected answer. For example, the clean claim answer had every rate right but didn't mention that `submission_count = 1` alone gives 88.0%, and the small-cell answer gave the right threshold of 20 but didn't say suppressed values are shown as the word `suppressed`.
+In our latest run the agent scored a mean answer correctness of **0.89**: 12 questions passed, 6 were partial, and none failed. All four routine questions passed, and so did the BAA and approval-process questions. Every partial scored 0.67, which usually means the answer was right but left out part of the expected answer. For example, the readmission answer had 10.5% (62 of 590) and every exclusion but left out the naive figures (12.9%, 20.3%, 20.8%) the expected answer lists for comparison, and the small-cell answer gave the right threshold of 20 but didn't say it's deliberately stricter than the HHS convention of 11.
 
-The one failure was the question about how to get approval for an external release and how long it takes. The agent said the documents don't give a timeline and left out the Data Governance Council's email address. The skill traced it to what the build extracted: retrieval returned the council's definition with only "a designated contact email", without the address, the 10 business days, or what the request must include. Questions like this are the ones to `refine`. The eval runs as `JUNIPER_BUILDER`, which can also read `KNOWLEDGE`, so the score measures the context and agent together, with the builder's access.
+An earlier run scored 0.82, with one failure: the question about how to get approval for an external release and how long it takes. Retrieval then returned the Data Governance Council's definition without the email address or the 10 business days. In the latest run the agent answered it in full. If yours misses details like these, those are the questions to `refine`.
+
+The copy without Cortex Sense scored 0.02 on the same questions, because without the Cortex Sense tool it can't run SQL. That gap mostly measures data access, not what the context adds; the baseline questions you asked earlier are the fairer comparison. The eval runs as `JUNIPER_BUILDER`, which can also read `KNOWLEDGE`, so the score measures the context and agent together, with the builder's access.
 
 ### Check the answers yourself
 
@@ -424,7 +428,7 @@ If you used the **Activate** tab, first remove what it created: uninstall the Co
 $context-builder delete the JUNIPER_HEALTH Cortex Sense context in JUNIPER_HEALTH.SENSE
 ```
 
-The skill lists what will be deleted and what stays, then asks you to confirm. What stays in `JUNIPER_HEALTH.SENSE` is the notification contact `JUNIPER_HEALTH_CONTACT` and, if you ran the eval, the agent, the eval dataset, and `EVAL_CONFIG_STAGE`. All of them go when the database is dropped. It also leaves its local working files in `~/juniper-builder`, such as a `.sense/` folder and a `cortex_project/` folder, which go when you delete that directory. Deletion can take a moment; check that the context no longer appears on the `/sense` page before you continue.
+The skill lists what will be deleted and what stays, then asks you to reply `yes, delete it`. What stays in `JUNIPER_HEALTH.SENSE` is the notification contact `JUNIPER_HEALTH_CONTACT` and, if you ran the eval, the agent, the eval dataset and its source table, and `EVAL_CONFIG_STAGE` (plus the copy without Cortex Sense, if you chose option `B`). All of them go when the database is dropped, so you don't need to remove them one by one. Any local working files the skill left in `~/juniper-builder` go when you delete that directory. Deletion can take a moment; check that the context no longer appears on the `/sense` page before you continue.
 
 Then run [`teardown.sql`](https://github.com/sfc-gh-JCHAEARLEY/sfguide-getting-started-with-cortex-sense/blob/main/teardown.sql) in a Snowsight SQL worksheet. Part 1 drops the database as `JUNIPER_BUILDER`. Part 2 removes the warehouse, the API integration, and both demo roles as `ACCOUNTADMIN`; if an administrator ran the admin script for you, send them Part 2 after you've run Part 1.
 
