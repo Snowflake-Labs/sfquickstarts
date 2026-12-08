@@ -2,7 +2,7 @@
 # the repo. Unless a later match takes precedence,
 # these users will be requested for
 # review when someone opens a pull request.
-* @sfc-gh-kenguyen @sfc-gh-annafilippova @sfc-gh-ridasafdar @sfc-gh-stopchiy @sfc-gh-mnixon @sfc-gh-amadan
+* @Snowflake-Labs/guide-maintainers
 
 
 # Content used in Northstar Workshops -- extra checks for in flight content
@@ -10,3 +10,32 @@ site/sfguides/src/getting-started-with-snowpipe/ @snowflake-labs/northstar-works
 site/sfguides/src/getting-started-with-cortex-analyst/ @snowflake-labs/northstar-workshop-reviewers
 site/sfguides/src/customer-reviews-analytics-using-snowflake-cortex/ @snowflake-labs/northstar-workshop-reviewers
 site/sfguides/src/snowflake-northstar-data-engineering/ @snowflake-labs/northstar-workshop-reviewers
+
+
+# CI. These paths decide what runs with the AEM and AWS credentials, so a change
+# here is a change to what production can be made to do. scripts/ is listed
+# alongside the workflows because the logic moved there: a workflow step is now an
+# env: map and one script invocation, which puts the reviewable part in scripts/.
+/.github/workflows/ @sfc-gh-kenguyen @sfc-gh-annafilippova @sfc-gh-ridasafdar @sfc-gh-stopchiy @sfc-gh-mnixon @sfc-gh-amadan
+/scripts/ @sfc-gh-kenguyen @sfc-gh-annafilippova @sfc-gh-ridasafdar @sfc-gh-stopchiy @sfc-gh-mnixon @sfc-gh-amadan
+
+# Horizon data governance agentic HOL guide
+site/sfguides/src/getting-started-with-horizon-for-data-governance-in-snowflake/ @sfc-gh-sgassauerfleissner @sfc-gh-mtakada @sfc-gh-myanase
+
+# Hybrid Tables guides (Transactional / Unistore team)
+site/sfguides/src/getting-started-with-hybrid-tables/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/build-a-data-application-with-hybrid-tables/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-serving-layer/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-write-optimization/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-standard-to-hybrid-migration/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-secondary-index-design/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-performance-optimization-primer/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-jmeter-performance-testing/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-application-connectors/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/kafka-interactive-tables-streaming/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-overview/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-analytics-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-architectural-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-operations-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-streaming-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-monitoring-observability/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers

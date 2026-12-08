@@ -6,6 +6,7 @@ summary: Zero to Snowflake
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
+open in snowflake link: https://app.snowflake.com/templates?template=zero_to_snowflake&utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=zero-to-snowflake&utm_cta=developer-guides-deeplink
 
 # Zero to Snowflake
 
@@ -1466,7 +1467,7 @@ This agent analyzes customer feedback and business performance data for Tasty By
 
 #### **2. Tools Tab**
 
-> **Note**: This lab primarily uses a pre-built **semantic model** uploaded in Step 1. However, if you built your Cortex Analyst semantic view from scratch using the [Cortex Analyst Module](vignette-3-cortex-analyst.md), you will select your **semantic view** here instead of a semantic model. After setting the **Database** to `TB_101` and **Schema** to `semantic_layer`, your semantic view will be listed and selectable under that schema.
+> **Note**: This lab primarily uses a pre-built **semantic model** uploaded in Step 1. However, if you built your Cortex Analyst semantic view from scratch using the [Cortex Analyst Module](#optional-cortex-analyst), you will select your **semantic view** here instead of a semantic model. After setting the **Database** to `TB_101` and **Schema** to `semantic_layer`, your semantic view will be listed and selectable under that schema.
 
 Now, let's add the semantic model we uploaded in Step 1:
 

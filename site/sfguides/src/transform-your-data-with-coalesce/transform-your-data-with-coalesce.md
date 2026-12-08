@@ -197,7 +197,7 @@ Now that you're familiar with some of Coalesce's basic functionality and how it 
 
 * [Contact us](https://coalesce.io/request-demo/) to speak with our product experts about your use case and see a live, personalized demo
 * Check out our [resources](https://coalesce.io/resources/) to learn more about our platform
-* Learn more about version control and using git with Coalesce by visiting our [documentation](https://docs.coalesce.io/docs/git-settings) and following this hands-on [guide](https://guides.coalesce.io/dataops-and-git-best-practices/index.html#0)
+* Learn more about version control and using git with Coalesce by visiting our [documentation](https://docs.coalesce.io/docs/git-integration) and following this hands-on [guide](https://guides.coalesce.io/dataops-and-git-best-practices/index.html#0)
 
 ### What we've covered
 - Connecting Snowflake to Coalesce

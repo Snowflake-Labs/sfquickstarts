@@ -2,7 +2,7 @@ author: Paul Myres, Kevin Crawford
 id: simplify-and-accelerate-data-access-provisioning-with-immuta-and-snowflake
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: en
-summary: This is a sample Snowflake Guide 
+summary: Data governance with Immuta and Snowflake: publish a healthcare data product, enforce dynamic masking and access policies, and request access as a consumer.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

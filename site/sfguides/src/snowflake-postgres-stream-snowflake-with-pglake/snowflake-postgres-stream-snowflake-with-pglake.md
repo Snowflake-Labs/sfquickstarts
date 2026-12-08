@@ -1,11 +1,12 @@
 author: Brian Pace
 id: snowflake-postgres-stream-snowflake-with-pglake
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/product/data-engineering
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/postgres
 language: en
 summary: Stream row-level changes from a Snowflake table to Snowflake Postgres using Streams, Tasks, pg_lake, and pg_incremental
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
+tags: Postgres
 
 # Stream Snowflake Changes to Postgres with pg_lake
 <!-- ------------------------ -->
@@ -748,4 +749,4 @@ Congratulations! You have successfully:
 - [Snowflake Streams Documentation](https://docs.snowflake.com/en/user-guide/streams-intro)
 - [Snowflake Tasks Documentation](https://docs.snowflake.com/en/user-guide/tasks-intro)
 - [Snowflake Postgres Documentation](https://docs.snowflake.com/en/user-guide/snowflake-postgres/about)
-- [Bidirectional Data Pipelines with pg_lake - Internal Stage](en/developers/guides/snowflake-postgres-pg-lake-iot-internal-stage/)
+- [Bidirectional Data Pipelines with pg_lake - Internal Stage](https://www.snowflake.com/en/developers/guides/snowflake-postgres-pg-lake-iot-internal-stage/)

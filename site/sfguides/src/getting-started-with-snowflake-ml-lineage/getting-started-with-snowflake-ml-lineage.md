@@ -2,7 +2,7 @@ author: Charlie Hammond
 id: getting-started-with-snowflake-ml-lineage
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/model-development, snowflake-site:taxonomy/snowflake-feature/ml-functions
 language: en
-summary: This is a sample Snowflake Guide 
+summary: Build an ML pipeline in Snowflake and trace lineage end to end, from source tables to Feature Store, datasets, registered models and deployed services.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
