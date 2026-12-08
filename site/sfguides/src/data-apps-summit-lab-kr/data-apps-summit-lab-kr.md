@@ -2,7 +2,7 @@ author:
 id: data-apps-summit-lab-kr
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/build
 language: ko
-summary: This is a sample Snowflake Guide
+summary: Snowflake 마켓플레이스의 경제 데이터로 Snowpark Python 데이터 처리, ML 모델과 UDF 생성, Streamlit 데이터 앱 구축 방법을 배우는 실습 가이드입니다.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

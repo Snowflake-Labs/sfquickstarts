@@ -2,7 +2,7 @@ author: hope-wat
 id: leverage-dbt-cloud-to-generate-ml-ready-pipelines-using-snowpark-python
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/applications-and-collaboration
 language: en
-summary: This is a sample Snowflake Guide 
+summary: Use dbt Cloud with Snowpark Python to build dbt machine learning pipelines in SQL and Python, prep Formula 1 data, and train and run an ML model in Snowflake.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

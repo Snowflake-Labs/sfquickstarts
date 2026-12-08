@@ -2,7 +2,7 @@ author: Prash Medirattaa
 id: end-to-end-machine-learning-with-dataiku
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/partner-solution, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/applications-and-collaboration
 language: en
-summary: This is a sample Snowflake Guide
+summary: Build end-to-end ML with Dataiku and Snowflake: enrich loan data from Snowflake Marketplace, train a loan default model in Dataiku, and score it in Snowflake.
 environments: web
 status: Hidden 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
