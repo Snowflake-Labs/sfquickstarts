@@ -116,6 +116,8 @@ GRANT USAGE ON WAREHOUSE tasty_bytes_dbt_wh TO ROLE TB_DBT_ROLE;
 
 -- 4. Database & schema privileges
 GRANT USAGE ON DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
+-- Lets dbt create each developer's own DEV_<USERNAME> schema
+GRANT CREATE SCHEMA ON DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
 GRANT USAGE ON ALL SCHEMAS IN DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
 GRANT CREATE TABLE, CREATE VIEW, CREATE DBT PROJECT, CREATE TASK, CREATE SECRET,
   CREATE SEMANTIC VIEW, CREATE ICEBERG TABLE
@@ -300,11 +302,44 @@ Let's now run the project to pull data through our pipeline. From the dbt toolba
 
 dbt 2.0, formerly Fusion, is included with your Snowflake account at no additional license cost, and nothing forces you to upgrade. You pick the dbt version per run, so you can try it on the project you already have.
 
+dbt 2.0 validates YAML more strictly than dbt Core and rejects older syntax that dbt Core only warns about. Before switching, update **tasty_bytes_dbt_demo/models/staging/__sources.yml** in two places:
+
+- Move the arguments of each `relationships` test (four in this project) under an `arguments` key
+- Move `loaded_at_field` on the `ORDER_HEADER` source under a `config` key
+
+```yml
+# Before
+        - relationships:
+            to: source('tb_101', 'ORDER_HEADER')
+            field: ORDER_ID
+
+# After
+        - relationships:
+            arguments:
+              to: source('tb_101', 'ORDER_HEADER')
+              field: ORDER_ID
+```
+
+```yml
+# Before
+  - name: ORDER_HEADER
+    loaded_at_field: ORDER_TS
+
+# After
+  - name: ORDER_HEADER
+    config:
+      loaded_at_field: ORDER_TS
+```
+
+The new syntax also works on dbt Core 1.12.3, so you keep one project for both versions. Older dbt Core versions such as 1.9.4 reject the `arguments` key, so use dbt Core 1.12.3 for your dbt Core runs from here on.
+
+Now run the project on dbt 2.0:
+
 1. Select the down arrow next to the execute button, then select **Advanced**.
 2. Under **Version**, choose dbt 2.0.0.
 3. Select **run** and execute.
 
-Your project doesn't change. The same models run on dbt Core v1 and dbt 2.0. To switch back, select a dbt Core version such as `1.12.3` from the same menu.
+The same models now run on both dbt Core 1.12.3 and dbt 2.0. To switch back, select `1.12.3` from the same menu.
 
 > **Note:** Your account may also list earlier `2.0.0-preview` builds. Use the **Version** menu in your workspace, or `SELECT SYSTEM$SUPPORTED_DBT_VERSIONS();`, to see the exact builds available.
 
@@ -368,11 +403,11 @@ Snowflake exposes the token to `packages.yml` as the masked variable `DBT_ENV_SE
 
 > **Note:** This step requires dbt deps (above).
 
-Let's now open **tasty_bytes_dbt_demo/models/staging/__sources.yml** to view data tests we have created. There are several common tests included, including ones from dbt_utils. On line 219, we have defined a maximum allowed value for order_amount. This is to flag abnormally large orders. Uncomment this code to run the test. 
+Let's now open **tasty_bytes_dbt_demo/models/staging/__sources.yml** to view data tests we have created. There are several common tests included, including ones from dbt_utils. Under the `ORDER_AMOUNT` column, find the commented-out test labeled `# Realistic order amount range`. It defines a maximum allowed value for order_amount. This is to flag abnormally large orders. Uncomment this code to run the test. 
 
 Finally, let's run dbt tests to confirm the data meets our requirements. From the toolbar, select **test**, and click the play button. 
 
-Oh no! There's an error with one of our tests. It looks like there is a test that doesn't quite look right. Let's update line 219 of **tasty_bytes_dbt_demo/models/staging/__sources.yml** to be 10000 instead of 10. That should fix it. 
+Oh no! There's an error with one of our tests. It looks like there is a test that doesn't quite look right. Let's update `max_value` in that test in **tasty_bytes_dbt_demo/models/staging/__sources.yml** to be 10000 instead of 10. That should fix it. 
 
 ```yml
         - dbt_utils.accepted_range:  # Realistic order amount range
@@ -412,6 +447,12 @@ Add this config to the top of **sales_data_by_truck.sql**:
 {{ config(materialized='table', table_format='iceberg') }}
 ```
 
+Iceberg tables store timestamps with microsecond precision, but `date_trunc` returns nanosecond precision (`TIMESTAMP_NTZ(9)`). Cast the `sales_month` column in the same file:
+
+```sql
+    date_trunc('month', order_ts)::timestamp_ntz(6) as sales_month,
+```
+
 Run the model:
 
 1. From the toolbar, select **run**.
@@ -424,7 +465,9 @@ Verify that the table is an Iceberg table:
 SHOW ICEBERG TABLES LIKE 'SALES_DATA_BY_TRUCK' IN DATABASE tasty_bytes_dbt_db;
 ```
 
-You should see one row for the model in your dev schema.
+You should see one row for the model in your dev schema, with `SNOWFLAKE_MANAGED` as the external volume.
+
+> **Important:** dbt Core v1 can't create Snowflake-managed Iceberg tables. If you keep this config, run `sales_data_by_truck` on dbt 2.0, including in scheduled runs and Slim CI. Otherwise, remove the config line after this step so the model builds as a regular table on dbt Core.
 
 ### Read it from another engine
 
@@ -534,16 +577,17 @@ Now that we have updated and validated our dbt project, let's deploy it so we ca
 3. Under **Select location**, select database `tasty_bytes_dbt_db` and schema `public`
 4. Under **Select or create dbt project**, select **Create dbt project**
 5. Under **Enter Name**, enter `tasty_bytes`
-6. (Optional) Set a **Default Target**, a **Default Environment**, and choose a dbt **Version**. Set the default environment to `prod` so scheduled runs use the production settings in **env.yml**.
-7. (Optional) Under **External Access Integration**, select `DBT_ACCESS_INTEGRATION`, the integration you created earlier. This is only needed if your project runs `dbt deps`
+6. Under **Version**, choose dbt `1.12.3` (or dbt 2.0.0). New dbt project objects default to an older dbt Core version that doesn't accept the YAML syntax from the dbt 2.0 step.
+7. (Optional) Set a **Default Target** and a **Default Environment**. Set the default environment to `prod` so scheduled runs use the production settings in **env.yml**.
+8. (Optional) Under **External Access Integration**, select `DBT_ACCESS_INTEGRATION`, the integration you created earlier. This is only needed if your project runs `dbt deps`
 
 ![deploy-dbt](assets/deploy-dbt.png)
 
-8. Scroll down and leave **Auto Compile** and **Default Writeback** set to true (their defaults)
+9. Scroll down and leave **Auto Compile** and **Default Writeback** set to true (their defaults)
 
 ![deploy-dbt-2](assets/deploy-dbt-2.png)
 
-9. Select **Deploy**. After you deploy, the **Connect** menu shows the name of your dbt project object, with options to redeploy, disconnect, or view the project.
+10. Select **Deploy**. After you deploy, the **Connect** menu shows the name of your dbt project object, with options to redeploy, disconnect, or view the project.
 
 > **Important:** To use Slim CI later, the production object needs at least one successful `run`, `build`, or `compile` execution in the last 14 days. Run the project once with the `prod` target after you deploy. In the project details page, select **Execute**, choose **run**, and set the profile to `prod`.
 
@@ -590,7 +634,7 @@ GRANT MONITOR ON DBT PROJECT tasty_bytes_dbt_db.public.tasty_bytes TO ROLE TB_DB
 
 ### Try it from the CLI
 
-Let's run Slim CI from the Snowflake CLI. First deploy the project as a CI object, without auto compile. Replace `<connection>` with your Snowflake CLI connection name.
+Let's run Slim CI from the Snowflake CLI. First deploy the project as a CI object, without auto compile, on the same dbt version as production. Replace `<connection>` with your Snowflake CLI connection name.
 
 ```bash
 snow dbt deploy tasty_bytes_ci \
@@ -598,6 +642,7 @@ snow dbt deploy tasty_bytes_ci \
   --database tasty_bytes_dbt_db \
   --schema public \
   --no-auto-compile \
+  --dbt-version 1.12.3 \
   -c <connection>
 ```
 
@@ -613,13 +658,15 @@ snow dbt execute \
 
 Here's what the command does:
 
-- Imports the artifacts of the last successful run of the `tasty_bytes` production object and mounts them at `./imports/state`
+- Imports the artifacts of the most recent successful `run`, `build`, or `compile` of the `tasty_bytes` object and mounts them at `./imports/state`
 - Compares your branch against that state with `--state` and selects the changed models and everything downstream with `state:modified+`
 - Resolves unchanged upstream models to their production versions with `--defer`, so they aren't rebuilt
 
 You should see only `sales_data_by_truck` and its downstream models in the output.
 
 > **Important:** `IMPORTS` only mounts the files. dbt uses them only when `--state` points at the mounted path, and `--defer` needs `--state` too.
+
+> **Note:** State comes from the object's most recent successful run, whatever target or environment it used. Run only production builds on the production object so Slim CI always compares against production. If you kept the Iceberg config on `sales_data_by_truck`, add `--dbt-version 2.0.0` to the `snow dbt execute` command.
 
 ### Automate it with GitHub Actions
 
@@ -654,7 +701,8 @@ jobs:
             --source ./tasty_bytes_dbt_demo \
             --database tasty_bytes_dbt_db \
             --schema public \
-            --no-auto-compile
+            --no-auto-compile \
+            --dbt-version 1.12.3
 
       - name: Build only changed models
         run: |
