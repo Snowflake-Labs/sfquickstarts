@@ -301,12 +301,12 @@ Let's now run the project to pull data through our pipeline. From the dbt toolba
 dbt 2.0, formerly Fusion, is included with your Snowflake account at no additional license cost, and nothing forces you to upgrade. You pick the dbt version per run, so you can try it on the project you already have.
 
 1. Select the down arrow next to the execute button, then select **Advanced**.
-2. Under **Version**, choose dbt 2.0 (preview).
+2. Under **Version**, choose dbt 2.0.0.
 3. Select **run** and execute.
 
 Your project doesn't change. The same models run on dbt Core v1 and dbt 2.0. To switch back, select a dbt Core version such as `1.12.3` from the same menu.
 
-> **Note:** dbt 2.0 builds are published as previews. Use the **Version** menu in your workspace to see the exact builds available in your account.
+> **Note:** Your account may also list earlier `2.0.0-preview` builds. Use the **Version** menu in your workspace, or `SELECT SYSTEM$SUPPORTED_DBT_VERSIONS();`, to see the exact builds available.
 
 ### Optional - dbt deps
 
