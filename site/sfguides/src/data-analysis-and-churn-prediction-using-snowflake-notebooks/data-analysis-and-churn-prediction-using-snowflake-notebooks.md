@@ -119,18 +119,28 @@ The entire workflow—from cloud Parquet ingestion and exploratory Altair charts
 
 ### Connect Your Notebook Service and Query Warehouse
 1. Click **`telco_churn_prediction.ipynb`** in the Workspace **Files** pane to open the notebook.
-2. In the top-right corner of the notebook editor, click **Connect** (or the compute selector) to open **Connect your notebook**:
-   - **Service:** Choose **Create a service** (or select an existing CPU notebook service if you already have one running), name it `churn_service`, select **CPU**, choose compute pool **`SYSTEM_COMPUTE_POOL_CPU`**, and keep Container Runtime **`3.0`** (Python `3.12`).
-   - **Query warehouse:** Select **`CHURN_DS_WH`**.
-   - **Role:** Confirm **`CHURN_DATA_SCIENTIST`** is selected.
-3. Click **Create and connect** (initial service startup typically takes 1–2 minutes).
+2. In the top-left notebook toolbar, click the **Connect** dropdown arrow and select **+ Create new service** (or **Select service** if you already created `churn_service`):
+
+   ![Open Connect menu and choose Create new service](assets/workspaces_connect_service.png)
+
+3. In the **Connect your notebook** dialog:
+   - **Service name:** Enter `churn_service`.
+   - **Runtime:** Keep **`v3.0 · Python 3.12 (Auto upgrades)`**.
+   - **Service settings:** Expand **Service settings**, verify **Compute type** is **`CPU`**, and confirm **Compute pool** is **`SYSTEM_COMPUTE_POOL_CPU`**.
+   - Click **Create and connect** (initial service startup typically takes 1–2 minutes).
+
+   ![Configure churn_service with Container Runtime 3.0 and SYSTEM_COMPUTE_POOL_CPU](assets/workspaces_create_service_settings.png)
+
+4. Once the status badge turns green (**Connected**), confirm the context selector in the toolbar displays role **`CHURN_DATA_SCIENTIST`** and query warehouse **`CHURN_DS_WH (X-Small)`**:
+
+   ![Connected notebook toolbar with CHURN_DATA_SCIENTIST, CHURN_DS_WH, and Run button](assets/workspaces_connected_toolbar.png)
 
 > **Zero extra package installs required:** Container Runtime `3.0` pre-installs `snowflake-snowpark-python`, `snowflake-ml-python`, `scikit-learn`, `altair`, `pandas`, and `numpy`, so you can run every cell immediately without an `environment.yml` file or `pip install` step.
 
 <!-- ------------------------ -->
 ## Ingest and Explore Data
 
-With `telco_churn_prediction.ipynb` connected to `churn_service` and `CHURN_DS_WH`, click **Run all** in the top-right toolbar (or execute cells top-to-bottom) to run the end-to-end pipeline.
+With `telco_churn_prediction.ipynb` showing **Connected** on `churn_service` and `CHURN_DS_WH`, click **Run** in the top-left toolbar (or execute cells top-to-bottom) to run the end-to-end pipeline.
 
 ### Step 1: Set Session Context and Ingest Parquet from S3
 Unlike legacy schema-bound notebooks, `.ipynb` files in Workspaces live in a file tree rather than inside a single schema. The opening SQL cell explicitly sets the execution context and uses `INFER_SCHEMA` + `COPY INTO ... MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE` to load `3,333` subscriber records from `s3://sfquickstarts/notebook_demos/churn/telco_churn.parquet` into `CHURN_PROD.ANALYTICS.TELCO_CHURN_RAW`:
