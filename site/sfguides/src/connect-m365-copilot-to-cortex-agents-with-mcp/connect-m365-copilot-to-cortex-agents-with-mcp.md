@@ -45,7 +45,7 @@ This quickstart demonstrates the core workflow on sample data: creating a Cortex
 
 
 <!-- ------------------------ -->
-## Create the Cortex Agent and MCP Server
+## Create Agent and MCP Server
 
 ### Create the role and objects
 In this step, you create a role for Copilot users, a warehouse, and a database for the agent. `MCP_AGENT_ROLE` is the role every Copilot request will run as.
@@ -55,8 +55,11 @@ Snowflake starts each Copilot session in the signed-in user's default role. Gran
 The agent reads `SNOWFLAKE_SAMPLE_DATA`, which Snowflake shares with your account and which doesn't use your storage. If it isn't listed under your databases, create it once as `ACCOUNTADMIN` before continuing:
 
 ```sql
+USE ROLE ACCOUNTADMIN;
 CREATE DATABASE SNOWFLAKE_SAMPLE_DATA FROM SHARE SFC_SAMPLES.SAMPLE_DATA;
 ```
+
+Check your current default role first so you can restore it during clean up (`DESC USER <your_user>;`), then run the setup:
 
 ```sql
 USE ROLE ACCOUNTADMIN;
@@ -206,7 +209,7 @@ CREATE OR REPLACE SECURITY INTEGRATION M365_COPILOT_OAUTH
   OAUTH_REDIRECT_URI = 'https://teams.microsoft.com/api/platform/v1.0/oAuthRedirect'
   OAUTH_ISSUE_REFRESH_TOKENS = TRUE
   OAUTH_REFRESH_TOKEN_VALIDITY = 86400
-  OAUTH_USE_SECONDARY_ROLES = IMPLICIT;
+  OAUTH_USE_SECONDARY_ROLES = NONE;
 ```
 
 `OAUTH_REFRESH_TOKEN_VALIDITY = 86400` means users sign in again once a day. Increase it to reduce sign-in prompts, up to the maximum your security team allows.
@@ -233,14 +236,14 @@ The Snowflake sign-in page opens on this URL's host, so use this `orgname-accoun
 
 
 <!-- ------------------------ -->
-## Add the Snowflake Connector in Microsoft 365
+## Add the M365 Connector
 
 In this section, an admin adds the Snowflake connector to the tenant and points it at the MCP server. The connector is built by Microsoft and listed in the Copilot connectors gallery, so there is nothing to register or build on the Microsoft side.
 
 ### Find the connector
 In the [Microsoft 365 admin center](https://admin.cloud.microsoft), select **Copilot** » **Connectors**. On the **Gallery** tab, search for `Snowflake` and select **Add** on the Snowflake connector.
 
-![](assets/snowflake_gallery.png)
+![Snowflake connector in the Microsoft 365 Copilot connectors gallery](assets/snowflake_gallery.png)
 
 ### Configure the connector
 The help panel on the right summarizes the same three steps this quickstart walks through: configure the MCP server, get its URL, and configure authentication.
@@ -251,22 +254,22 @@ The help panel on the right summarizes the same three steps this quickstart walk
 - **Authentication type:** OAuth 2.0
 - **OAuth Client ID** and **OAuth Client secret:** the values from the previous section
 
-![](assets/snowflake_connector_form.png)
+![Snowflake connector configuration form with MCP URL and OAuth fields](assets/snowflake_connector_form.png)
 
 ### Authorize the connector
 Select **Authorize**. A pop-up opens the Snowflake sign-in page for the `M365_COPILOT_OAUTH` integration. Sign in with a Snowflake user that has `MCP_AGENT_ROLE` as its default role. If your account uses SSO, **Sign in with Entra ID** appears on this page.
 
-![](assets/snowflake_signin.png)
+![Snowflake OAuth sign-in dialog for M365_COPILOT_OAUTH](assets/snowflake_signin.png)
 
 When the sign-in succeeds, the form shows **Authorization successful** and lists the tools the MCP server exposes. Seeing the tools here confirms that the URL, the OAuth values, and the role's access to the MCP server work. The screenshot below comes from an MCP server that also exposes SQL execution, so your list will differ. Look for the agent tool.
 
-![](assets/snowflake_connector_authorized.png)
+![Authorized Snowflake connector showing exposed MCP tools](assets/snowflake_connector_authorized.png)
 
 By default the connector is visible to everyone in your organization. To limit it to specific users or groups, select the pencil icon next to **This MCP will be visible to everyone in your organization**.
 
 Select the **Notice** checkbox and select **Create**. The admin center confirms the connection is created and linked:
 
-![](assets/snowflake_connector_success.png)
+![Connector creation success confirmation in the Microsoft 365 admin center](assets/snowflake_connector_success.png)
 
 
 <!-- ------------------------ -->
@@ -277,15 +280,15 @@ Open [Microsoft 365 Copilot](https://copilot.cloud.microsoft) as a user with a C
 ### Connect to the source
 Each user connects to the source once with their own Snowflake sign-in. In Copilot, open Settings » Sources and search for `Snowflake`. Select **Connect** next to `Snowflake_TPCH_CORTEX_AGENT`.
 
-![](assets/copilot_sources_connect.png)
+![Snowflake connector listed in Microsoft 365 Copilot Settings Sources](assets/copilot_sources_connect.png)
 
 Select **Continue to Snowflake_TPCH_CORTEX_AGENT** and sign in to Snowflake in the pop-up. After that, the refresh token keeps the user signed in until it expires.
 
-![](assets/copilot_connect_dialog.png)
+![Consent dialog to connect Microsoft 365 Copilot to the Snowflake source](assets/copilot_connect_dialog.png)
 
 Once connected, the source page groups the connector's tools. In Copilot Chat, read tools are always allowed, and write and delete tools need the user's approval before each call by default. The user can change that setting here. The tool counts depend on what your MCP server exposes.
 
-![](assets/copilot_tool_settings.png)
+![Connected Snowflake source tool approval settings in Copilot](assets/copilot_tool_settings.png)
 
 ### Ask a question
 In a new chat, ask:
@@ -296,7 +299,7 @@ What are the top 10 customers by net revenue?
 
 Copilot sends the question to the MCP server, the Cortex Agent answers it with Cortex Analyst over the semantic view, and Copilot formats the result. Select **Sources** to confirm the answer cites `Snowflake_TPCH_CORTEX_AGENT`.
 
-![](assets/copilot_answer.png)
+![Microsoft 365 Copilot answer showing top 10 customers by net revenue with Snowflake citation](assets/copilot_answer.png)
 
 The numbers should match the semantic view query you ran earlier.
 
@@ -315,12 +318,12 @@ The same source is available in Copilot Cowork. Select **Agents & Plugins** to c
 
 In the Microsoft 365 admin center, open the connector on the **Your Connections** tab and select **Delete**.
 
-In Snowflake, reset the default role you set earlier, then drop the objects this quickstart created. Dropping the database removes the semantic view, agent, and MCP server:
+In Snowflake, restore your original default role (or use `ALTER USER <your_user> UNSET DEFAULT_ROLE;` if you didn't have one), then drop the objects this quickstart created. Dropping the database removes the semantic view, agent, and MCP server:
 
 ```sql
 USE ROLE ACCOUNTADMIN;
 
-ALTER USER <your_user> UNSET DEFAULT_ROLE;
+ALTER USER <your_user> SET DEFAULT_ROLE = <original_role>;
 
 DROP SECURITY INTEGRATION IF EXISTS M365_COPILOT_OAUTH;
 DROP DATABASE IF EXISTS COPILOT_MCP_DB;
