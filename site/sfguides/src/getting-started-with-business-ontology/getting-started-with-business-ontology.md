@@ -334,13 +334,13 @@ CREATE ONTOLOGY DOMAIN "Finance & Controlling" COMMENT = 'Governed finance conce
 CREATE ONTOLOGY DOMAIN "Sales & Distribution" COMMENT = 'Governed sales concepts: ...';
 ```
 
-**Expected:** each statement completes without an error.
+**Expected:** each statement returns `Statement executed successfully.`
 
 If you'd rather describe what you want in plain language than run SQL, you can build the same domains with Cortex Code.
 
 ### Use CoCo
 
-To create the domains through the skill, open **Catalog > Business Ontology** in Snowsight, click **Generate Ontology**, and paste the prompt below into the CoCo panel that opens on the right. Keep that panel open for the later steps' prompts. It asks the skill to create the three domains and write a description for each one that states its scope and its accountable business owner.
+To create the domains through the skill, open **Catalog > Business Ontology** in Snowsight, click **Generate Ontology**, and paste the prompt below into the CoCo panel that opens on the right. Keep that panel open for the later steps' prompts. It asks the skill to create the three domains, each with a description that states its scope and its accountable business owner. The skill previews and confirms one domain at a time, so expect three confirmations. A domain has no owner field: the owner is recorded only in the description text, and access comes from grants, which the skill shows as text rather than running.
 
 ```
 $context-builder Create three domains: Procurement, Finance & Controlling, Sales & Distribution.
@@ -355,11 +355,11 @@ Describe each one's scope and its accountable business owner.
 | Finance & Controlling | Postings, costs and financial metrics | Finance business owner |
 | Sales & Distribution | Orders, customers and pricing | Sales business owner |
 
-Whichever way you choose, a domain is created with the same command, and knowing it helps when you read the script or debug an error.
+Whichever way you choose, the result is the same kind of domain, and knowing how the script creates it helps when you read the script or debug an error.
 
 ### The SQL Behind It
 
-The script runs this command, and you don't need to run it separately. One statement looks like `CREATE ONTOLOGY DOMAIN "Procurement" COMMENT = '<scope and steward>'`. Double-quote names that contain spaces or special characters, such as `"Finance & Controlling"`; the demo quotes all three for consistency. The primary role needs `CREATE ONTOLOGY DOMAIN` on the account, and the role that creates a domain owns it. Domains are created immediately and don't need approval. Owners and stewards can't be assigned as metadata yet, so record stewardship in the domain comment. Domains can't be renamed yet, so choose names carefully.
+The script runs this command, and you don't need to run it separately. The skill creates domains through the equivalent function, `SYSTEM$CREATE_ONTOLOGY_DOMAIN`. One statement looks like `CREATE ONTOLOGY DOMAIN "Procurement" COMMENT = '<scope and steward>'`. Double-quote names that contain spaces or special characters, such as `"Finance & Controlling"`; the demo quotes all three for consistency. The primary role needs `CREATE ONTOLOGY DOMAIN` on the account, and the role that creates a domain owns it. Domains are created immediately and don't need approval. Owners and stewards can't be assigned as metadata yet, so record stewardship in the domain comment. Domains can't be renamed yet, so choose names carefully.
 
 With the domains created, confirm that all three are there before you add anything to them.
 
@@ -395,7 +395,7 @@ As in Step 1, you can draft the entities with a prompt instead of the script.
 
 ### Use CoCo
 
-To draft the entities through the skill, paste the prompt below into CoCo. It lists each entity by domain, with a business description and, for *Supplier*, the key that identifies it and the vendors it excludes. The skill turns each line into a draft node.
+To draft the entities through the skill, paste the prompt below into CoCo. It lists each entity by domain, with a business description and, for *Supplier*, the key that identifies it and the vendors it excludes. The skill drafts one node per entity and won't invent a definition, so for each entity listed by name only it asks you for a one-line business description before drafting.
 
 ```
 $context-builder Add these entities to Procurement:
@@ -678,7 +678,7 @@ Each arrow in that picture comes from one call to the function below.
 
 ### The SQL Behind It
 
-Both the script and the prompt call `SYSTEM$CREATE_GLOSSARY_RELATIONSHIP` underneath. That call creates the edge straight away, and you don't need to run the reference example below separately. For reference only, the alternative `SYSTEM$DRAFT_GLOSSARY_RELATIONSHIP` workflow drafts an edge for later approval; it is not an additional execution step here. Both calls accept domain-qualified names or term IDs:
+The script calls `SYSTEM$CREATE_GLOSSARY_RELATIONSHIP`, which creates the edge straight away; you don't need to run the reference example below separately. The skill takes the review route instead: it drafts each edge (`SYSTEM$DRAFT_ONTOLOGY_RELATIONSHIP`) and approves it only after you confirm. For reference only, the script-side equivalent of that route is `SYSTEM$DRAFT_GLOSSARY_RELATIONSHIP` followed by approval; it is not an additional execution step here. Both calls accept domain-qualified names or term IDs:
 
 ```sql
 SELECT SYSTEM$CREATE_GLOSSARY_RELATIONSHIP(
@@ -732,17 +732,17 @@ If you'd rather have CoCo find any leftover drafts for you, use the prompt below
 
 ### Use CoCo
 
-To find and approve any remaining drafts through the skill, paste the prompt below into CoCo. It lists the drafts this session created, so you can review them before the skill approves them.
+To find and approve any remaining drafts through the skill, paste the prompt below into CoCo once per domain. The skill reviews one domain at a time, lists every pending draft in it (not only the ones you created) and approves only the items you pick, by ID.
 
 ```
-$context-builder Show all drafts I created this session and approve them.
+$context-builder Review pending drafts in Procurement.
 ```
 
-**Expected from CoCo (illustrative review content):** a session-scoped draft list and approval proposal. On the completed script path there should be nothing left to approve; do not approve unrelated drafts to reach a target count.
+**Expected from CoCo (illustrative review content):** a draft list for the domain and an approval proposal. On the completed script path there should be nothing of yours left to approve; drafts from other contributors, or from a Cortex Sense build if you link a context in Step 9, can still appear. Don't approve unrelated drafts to reach a target count.
 
 ```text
-Scope: drafts created in this session
-Review: each remaining draft's name, domain and ID
+Scope: pending drafts in Procurement
+Review: each draft's name, kind and origin
 Next: approve only the reviewed drafts, or report no remaining drafts
 ```
 
@@ -785,7 +785,7 @@ The ontology now says what things mean. Next, you tie each node to the Snowflake
 
 ## 7. Add Representations
 
-The ontology now defines what each node means, but not where its data lives. A representation fills that gap: it records which Snowflake object, such as a table, a column or a semantic view metric, implements a node. This is not just catalog decoration. The skill's agent builder reads approved SV representations to write each SV tool's description, and that description is how the agent chooses which view to query.
+The ontology now defines what each node means, but not where its data lives. A representation fills that gap: it records which Snowflake object, such as a table, a column or a semantic view metric, implements a node. This is not just catalog decoration: an agent that finds a governed node follows its representations to the semantic view metric that computes it.
 
 There are five representation roles, and each one links a particular kind of node to a particular kind of Snowflake object. The diagram below shows each pairing.
 
@@ -844,7 +844,7 @@ Each of the 43 representations comes from one call to the same function.
 
 ### The SQL Behind It
 
-The script and the skill both call `SYSTEM$CREATE_GLOSSARY_ASSOCIATION`. The example below, one of the 43 statements, links the *On-Time Delivery Rate* metric to the `OPERATIONAL_OTD_RATE` metric on the `SHIPMENTS` logical table in `PROCUREMENT_ENRICHED_SV`, with the role `IMPLEMENTS`. This is reference only, with no additional execution required because it is already in the script.
+The script calls `SYSTEM$CREATE_GLOSSARY_ASSOCIATION`, which creates the representation straight away; the skill drafts each one (`SYSTEM$DRAFT_ONTOLOGY_ASSET`) and approves it after you confirm. The example below, one of the 43 statements, links the *On-Time Delivery Rate* metric to the `OPERATIONAL_OTD_RATE` metric on the `SHIPMENTS` logical table in `PROCUREMENT_ENRICHED_SV`, with the role `IMPLEMENTS`. This is reference only, with no additional execution required because it is already in the script.
 
 ```sql
 SELECT SYSTEM$CREATE_GLOSSARY_ASSOCIATION('Procurement.On-Time Delivery Rate',
@@ -879,10 +879,10 @@ UNION ALL SELECT 'Customer', TO_JSON(PARSE_JSON(SYSTEM$GET_GLOSSARY_TERM('Sales 
 
 The query returns two rows. These selected fields from each `REPRESENTATIONS` value make the targets easier to read.
 
-| Ontology node | Association role | Target object (`fqn`) | Sub-object (`VALID`) |
-|---|---|---|---|
-| `Procurement.Supplier Count` | `IMPLEMENTS` | `SAP.FINANCE_ENRICHED_SV` | `VENDORS / ACTIVE_SUPPLIER_COUNT` |
-| `Sales & Distribution.Customer` | `REPRESENTS` | `SAP.CUSTOMERS_VIEW` | Not applicable |
+| Ontology node | Association role | Target object (`fqn`) | Sub-object | Validity |
+|---|---|---|---|---|
+| `Procurement.Supplier Count` | `IMPLEMENTS` | `SAP.FINANCE_ENRICHED_SV` | `VENDORS / ACTIVE_SUPPLIER_COUNT` | `VALID` |
+| `Sales & Distribution.Customer` | `REPRESENTS` | `SAP.CUSTOMERS_VIEW` | Not applicable | `VALID` |
 
 The Supplier Count array contains an object with the fields below; additional returned fields are omitted here.
 
@@ -924,7 +924,7 @@ cortex search object "revenue net of discounts" --types=business-ontology
 | `"tier a suppliers"` | `Procurement.Tier A Supplier` (`TERM`) | Tier A means account group `ZSTR`, not all active suppliers |
 | `"revenue net of discounts"` | `Sales & Distribution.Revenue` (`METRIC`) | Net of `K007` discounts; `SALES_ENRICHED_SV` (`net_revenue`) |
 
-**Abridged, normalised search example:** this shows one matching result using the guide's domain names. The number is illustrative, not a promised rank.
+**Abridged, normalised search example:** the command prints JSON whose `results` field holds a numbered text list like the one below, with long definitions shortened and ending in `...`. This shows one matching result using the guide's domain names. The number is illustrative, not a promised rank.
 
 ```text
 1. Procurement.Supplier Count (METRIC)
@@ -936,7 +936,7 @@ cortex search object "revenue net of discounts" --types=business-ontology
 
 ### Check
 
-Read the results that each search prints. Match the domain-qualified name, kind and definition to the table above. Where the result exposes an ID, compare it with the ID saved during creation or read-back; where it exposes a representation, check the intended `BUSINESS_ONTOLOGY.SAP` target. A similarly named term in another domain is not a pass. If a search returns no objects or an error, confirm the Step 6 counts and the searching role's access, then retry after allowing more time. An empty result alone does not identify the cause.
+Read the results that each search prints. Match the domain-qualified name, kind and definition to the table above. Where the result exposes an ID, compare it with the ID saved during creation or read-back. Search results don't list representations and can cut off a definition, so to see the full text and the intended `BUSINESS_ONTOLOGY.SAP` target, read the node with `SYSTEM$GET_GLOSSARY_TERM`, as in Steps 6 and 7. A similarly named term in another domain is not a pass. If a search returns no objects or an error, confirm the Step 6 counts and the searching role's access, then retry after allowing more time. An empty result alone does not identify the cause.
 
 Because the agents depend on this index, the search result decides when you can move on.
 
@@ -979,36 +979,40 @@ The script builds its agents with a `snowscope_search` tool so the A/B test in S
 
 In public preview, Snowflake recommends adding Business Ontology to new agents through a **Cortex Sense context**. A context that's linked to a domain serves that domain's approved nodes, relationships and representations, and the agent retrieves from it with a `cortex_sense` tool. The `context-builder` skill creates this kind of agent; it doesn't create new `snowscope_search` agents like the script's `BON_AGENT`. Existing `snowscope_search` agents keep working, so the rest of this guide is unchanged.
 
-This path is optional, and it produces an agent that differs from the one Step 10 evaluates, so don't substitute it for `BON_AGENT` in the A/B test. It needs Cortex Sense enabled in your account (Cortex Sense is itself in preview), a builder role granted the `SNOWFLAKE.CORTEX_SENSE_BUILDER` database role by `ACCOUNTADMIN`, and time for each context build, which runs in the background for a few hours. To serve governed definitions, each context must be linked to a domain:
+This path is optional, and it produces an agent that differs from the one Step 10 evaluates, so don't substitute it for `BON_AGENT` in the A/B test. It needs Cortex Sense enabled in your account (Cortex Sense is itself in preview), a builder role granted the Cortex Sense builder database role by `ACCOUNTADMIN` (`SNOWFLAKE.CORTEX_SENSE_BUILDER` in the Cortex Sense documentation), and time for each context build, which runs in the background and takes from minutes to hours depending on its scope. To serve governed definitions, each context must be linked to a domain:
 
 - A context links to at most one domain or subdomain, and the link is permanent: it can't be changed or removed afterward.
-- Domains created with SQL, as in this guide, aren't linked to a context. Link each one to a context you own, or create a context for it first.
+- Domains created with SQL, as in this guide, aren't linked to a context, and a new account has no contexts to link them to, so create one context per domain.
 - To use several domains in one agent, attach one context per domain.
+- A linked context's build proposes what it finds as drafts in its domain, including concepts that belong to other domains and pending edits to approved nodes, such as extra synonyms. Review them, but don't approve them in this demo: they would change the ontology that Step 10 evaluates.
 
-To link a domain, paste a prompt like the one below for each domain. CoCo lists the domains you can see, asks you to pick one by its exact ID and shows the permanent link for confirmation before it saves anything:
+To create a context and link it to a domain, paste a prompt like the one below, once per domain, with your own context name:
 
 ```
-$context-builder Link the Procurement domain to the <procurement-context> context.
+$context-builder Set up a Cortex Sense context named BO_PROCUREMENT in BUSINESS_ONTOLOGY.SAP
+from the semantic views in BUSINESS_ONTOLOGY.SAP, and link it to the Procurement domain.
 ```
+
+CoCo asks for each decision separately: where to store the context, the proposed scope and description, the users to notify about the context (it creates a contact object for them), the permanent link to the domain, which it shows by the domain's exact ID, and finally whether to start the build. Nothing is saved or built until you confirm each one. If you already have a context, link it instead with `$context-builder Link the Procurement domain to the <context> context.`
 
 Then ask CoCo for an agent that spans the three contexts:
 
 ```
-$context-builder Create an agent for the <procurement-context>, <finance-context> and
-<sales-context> contexts.
+$context-builder Create an agent for the BO_PROCUREMENT, BO_FINANCE and BO_SALES contexts
+in BUSINESS_ONTOLOGY.SAP.
 ```
 
-**Expected from CoCo:** before creating anything, CoCo shows what it learned about each context, the complete agent specification with one `cortex_sense` tool per context, the instructions in full, and the grants a calling role needs. After you confirm, it creates the agent, reads it back, asks one test question and gives you a link to open the agent. It doesn't run any grants.
+**Expected from CoCo:** before creating anything, CoCo shows what it learned about each context, the complete agent specification with one `cortex_sense` tool per context, the instructions in full, and the grants a calling role needs. After you confirm, it creates the agent, reads it back, asks one test question and gives you a link to open the agent. It doesn't run any grants. Asked "How many suppliers do we have?", the agent should answer 14 and cite the governed definition; it may name the node by a synonym, such as *Active Supplier Count* for `Procurement.Supplier Count`, so check the term ID it cites rather than the label.
 
 To add a context to an agent you already have instead, ask `$context-builder Add Cortex Sense to <db>.<schema>.<agent>`. CoCo keeps the agent's existing tools, including a `snowscope_search` tool, and shows the change before applying it. Don't apply this to `ENRICHED_AGENT` or `BON_AGENT` if you plan to use them in Step 10.
 
-Each role that uses a Cortex Sense agent needs `USAGE` on the agent and on each context. `USAGE` on a linked context lets a role see the domain's governed definitions even without `READ` on the domain, so grant it only to roles that are allowed to read the domain. Governed definitions reach the agent through the context's index, so a recent ontology change can take time to appear in answers.
+Each role that uses a Cortex Sense agent needs `USAGE` on the agent and on each context. `USAGE` on a linked context lets a role see the domain's governed definitions even without `READ` on the domain, and also the context's scope, recorded feedback, conflicts and eval results, so grant it only to roles that are allowed to see all of that. Governed definitions reach the agent through the context's index, so a recent ontology change can take time to appear in answers.
 
 To understand what the script creates for the A/B test, it helps to read the agent's specification.
 
 ### The Agent Spec
 
-The spec below is the core of the demo's `BON_AGENT`, shortened for reading (the full spec is in `sql/09_agents.sql`). It is reference only, with no execution required. It shows the ontology switch under `experimental`, the instructions that tell the agent to search the ontology before it queries data, and the four tools: one `business_ontology` search tool and one text-to-SQL tool for each enriched semantic view.
+The spec below is the core of the demo's `BON_AGENT`, shortened and with the instructions paraphrased for reading (the full spec, with the exact instruction text, is in `sql/09_agents.sql`). It is reference only, with no execution required. It shows the ontology switch under `experimental`, the instructions that tell the agent to search the ontology before it queries data, and the four tools: one `business_ontology` search tool and one text-to-SQL tool for each enriched semantic view.
 
 ```yaml
 models:
@@ -1115,7 +1119,7 @@ In Snowsight, open **AI & ML > Agents**, and ask `ENRICHED_AGENT` and then `BON_
 
 These two questions check supplier and revenue definitions; they do not establish that every node is indexed or that every cross-domain question works. Inspect the tool responses to identify which domains supplied each answer.
 
-Answer text alone does not prove ontology retrieval, even when it names a governed term. If the full `DATA_AGENT_RUN` response is available, inspect its `tool_use` and `tool_result` entries: match their `tool_use_id`, confirm a successful `business_ontology` result, and check the returned domain-qualified identity and definition against Step 8. Then check that retrieval precedes the computation tools. If only answer text is available, record retrieval as unverified.
+Answer text alone does not prove ontology retrieval, even when it names a governed term. If the full `DATA_AGENT_RUN` response is available, inspect its `tool_use` and `tool_result` entries: match their `tool_use_id`, confirm a successful `business_ontology` result, and check the returned domain-qualified identity and definition against Step 8. Then check that a successful `business_ontology` result comes back before the agent's final computation. The agent can call a semantic view tool in the same step as `business_ontology`; that parallel first step is normal, as long as the number it reports is computed after the governed definition is retrieved. If only answer text is available, record retrieval as unverified.
 
 **Illustrative extracted trace:** the observed tool names and returned identities are shown below with domain names normalised and matching IDs replaced by placeholders. This is a reading aid, not a runnable API request or a complete response schema.
 
@@ -1214,7 +1218,7 @@ A full run takes a while, because each question is asked several times. When it 
 
 When the run finishes, compare arm B (`ENRICHED_AGENT`) with arm C (`BON_AGENT`) by value pillar and inspect the question-level results. Controls test whether both configurations can answer questions the semantic views already cover. Contested questions test canonical choices; do not assume every run must produce an uplift or a control-tier tie.
 
-**Expected scorecard to compare against:** use the ground-truth answers to assess correctness and compare the B/C results from your own run. Review accuracy, stability, cost/traceability and team consistency together. Scores describe that run and the combined configuration; they are not a general accuracy guarantee or proof of a tool-only causal effect.
+**Expected scorecard to compare against:** use the ground-truth answers to assess correctness and compare the B/C results from your own run. Review accuracy, stability, cost/traceability and team consistency together. **Same answer every run** counts any change of value as unstable, even on questions graded by a set rule where several answers are correct, so it can understate stability; **always right** is the better guide on those questions. Scores describe that run and the combined configuration; they are not a general accuracy guarantee or proof of a tool-only causal effect.
 
 The benchmark measures this demo. When you build an ontology for your own data, you'll want an evaluation of your own, designed the same way.
 
@@ -1227,16 +1231,9 @@ When you evaluate an ontology on your own data, follow the same rules the demo u
 - **Scoring:** a hedged answer ("15 or 14") counts as wrong. Track accuracy, right on every run, hedging, and whether the answer cites a governed term.
 - **Starting point:** adapt `benchmark/run_benchmark.py` and the ground-truth tables.
 
-To get a first set of questions, paste the prompt below into CoCo. It asks the skill to draft 10 evaluation questions from your approved Procurement nodes, in the same mix of question types as the demo, each with its expected answer, its look-alike answer and the node that governs it.
+Write your first set of questions in the same mix of types as the demo: 4 where two plausible metrics exist, 2 using company vocabulary, 2 that need a policy, 1 control a semantic view alone should answer, and 1 about a term that doesn't exist. For each, record the expected answer, the wrong-but-defensible answer and the governing node, and confirm numeric ground truth against the data. If your agent uses a Cortex Sense context (Step 9), the `context-builder` skill's eval workflow can also propose and grade questions against that context; it saves them with the context, so it isn't a substitute for this guide's benchmark tables.
 
-```
-$context-builder Using the approved nodes in Procurement, draft 10 evaluation questions:
-4 where two plausible metrics exist, 2 using company vocabulary, 2 that need a policy,
-1 control a semantic view alone should answer, and 1 about a term that doesn't exist.
-For each, give the expected answer, the wrong-but-defensible answer, and the governing node.
-```
-
-**Expected from CoCo (illustrative evaluation draft):** 10 proposed questions in the requested mix. The sample rows below show the content to review; confirm numeric ground truth against the data before using the draft as a benchmark.
+**Expected question set:** the sample rows below show the kind of content to write.
 
 | Question type | Sample question | Expected answer (vs. look-alike) | Governing node |
 |---|---|---|---|
@@ -1413,7 +1410,7 @@ The list below is reference only, with no execution required. It collects the ca
 - **Relationship:** `SYSTEM$CREATE_GLOSSARY_RELATIONSHIP('<src>', '<tgt>', '<TYPE>')` or `DRAFT_` + `APPROVE_`
 - **Representation:** `SYSTEM$CREATE_GLOSSARY_ASSOCIATION('<node>', '<assetRefJson>', '<ROLE>')`
 - **Read:** `SYSTEM$GET_GLOSSARY_TERM('<id or domain.name>')`, `SYSTEM$GET_GLOSSARY_TERM_LIST('<domain>')`, `SYSTEM$GET_GLOSSARY_GRAPH('<domain>')`, `SYSTEM$GET_GLOSSARY_DRAFT_GRAPH()`
-- **Drop domain:** `DROP ONTOLOGY DOMAIN "<name>"`; requires `OWNERSHIP`, and there is no `UNDROP`
+- **Drop domain:** `DROP ONTOLOGY DOMAIN "<name>"`; requires `OWNERSHIP` and a domain with no terms left, and there is no `UNDROP`
 
 Gotchas:
 - The field is `itemKind`, not `termType`.
@@ -1427,16 +1424,16 @@ When you're finished exploring, clean up the demo objects. Agents search every d
 
 Only remove resources created for your run of this guide. If the default names belonged to existing or shared resources, do not delete them. Ontology domains are account-level objects and survive `DROP DATABASE`.
 
-Empty the three demo domains first, so you can review every representation and cross-domain relationship before anything is removed. Review the skill's plan to remove representations, relationships (including cross-domain links) and terms before confirming. The prompt below removes the contents but leaves the empty domains for the SQL step.
+Empty the three demo domains first: `DROP ONTOLOGY DOMAIN` refuses a domain that still has terms, with `Domain has terms and cannot be deleted; delete its terms first`. Emptying them first also lets you review every representation and cross-domain relationship before anything is removed. Review the skill's plan to remove representations, relationships (including cross-domain links) and terms before confirming. The prompt below removes the contents but leaves the empty domains for the SQL step.
 
 ```
 $context-builder Review and remove the contents of only the Procurement, Finance & Controlling,
 and Sales & Distribution domains created for this guide. Include representations, cross-domain
-relationships, approved terms and drafts. Show the exact targets and ask for confirmation before
+relationships, approved terms, drafts and pending edits. Show the exact targets and ask for confirmation before
 deleting anything. Leave the three empty domains in place for the SQL step.
 ```
 
-**Expected from CoCo:** the proposal identifies the three domains, their contents and affected links before asking for confirmation. Inspect actual dependencies rather than assuming the initial demo counts still apply.
+**Expected from CoCo:** a plan for each domain in turn, with counts of approved nodes, draft nodes, relationships and representations, and a typed confirmation (`delete domain <name>`) before anything is deleted. The counts may not include cross-domain relationships, pending edits or drafted relationships and representations, so ask CoCo to list those explicitly if you want to review them first. Inspect actual dependencies rather than assuming the initial demo counts still apply: if you linked Cortex Sense contexts in Step 9, the domains also hold drafts and pending edits that the builds proposed.
 
 ```text
 Deletion targets: contents of Procurement, Finance & Controlling, Sales & Distribution
@@ -1453,7 +1450,7 @@ DROP ONTOLOGY DOMAIN "Finance & Controlling";
 DROP ONTOLOGY DOMAIN "Sales & Distribution";
 ```
 
-**Expected after dropping the domains:** each statement completes without an error. All three demo domains are absent from the catalog after refresh. Search may still return stale entries until re-indexing, so immediate search absence is not the deletion postcondition.
+**Expected after dropping the domains:** each statement returns `<name> successfully dropped.` All three demo domains are absent from the catalog after refresh. Search may still return stale entries until re-indexing, so immediate search absence is not the deletion postcondition.
 
 Then run the two statements below in a SQL worksheet, only if this guide created these resources. They drop the `BUSINESS_ONTOLOGY` database, including its `RAW` and `SAP` schemas, semantic views and agents, and the `BUSINESS_ONTOLOGY_WH` warehouse.
 
@@ -1471,7 +1468,13 @@ DROP WAREHOUSE IF EXISTS BUSINESS_ONTOLOGY_WH;
 
 If either operation fails, resolve the reported dependency or privilege issue before claiming cleanup is complete. Dropping the database does not substitute for dropping the account-level ontology domains.
 
-If you followed the optional Cortex Sense path in Step 9, also remove the contexts and any agent you created for it, if they live outside the `BUSINESS_ONTOLOGY` database. Ask `$context-builder` to list the contexts you own before you delete any.
+If you followed the optional Cortex Sense path in Step 9, remove its contexts too. Dropping a domain doesn't remove a context linked to it: the context keeps its link to the dropped domain and keeps answering from its own indexed copy of the definitions until the context itself is deleted. If you stored the contexts in `BUSINESS_ONTOLOGY.SAP`, as the Step 9 prompt does, dropping the database above removes them, along with their contact objects and the Cortex Sense agent. Remove any contexts or agents you created elsewhere separately, then confirm none of yours remain:
+
+```sql
+SELECT SYSTEM$CORTEX_AGENT_CORTEX_CONTEXT_BUILDER('{"action":"list-contexts"}');
+```
+
+**Expected:** the result lists none of the contexts you created for this guide.
 
 Whether you retain the demo for further exploration or complete cleanup, here's a recap of what you built and where to go next.
 

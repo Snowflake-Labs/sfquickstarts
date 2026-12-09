@@ -1216,7 +1216,10 @@ SELECT SYSTEM$DRAFT_GLOSSARY_TERM('{"name":"Revenue at Risk","domainName":"Sales
 SELECT SYSTEM$DRAFT_GLOSSARY_TERM('{"name":"Condition Type","domainName":"Sales & Distribution","itemKind":"TERM","synonyms":["KSCHL"],"description":"Code field KSCHL on pricing conditions: PR00 = list price, K007 = customer discount, KF00 = freight surcharge."}');
 SELECT SYSTEM$DRAFT_GLOSSARY_TERM('{"name":"Sales Organization","domainName":"Sales & Distribution","itemKind":"TERM","synonyms":["VKORG","Sales org"],"description":"Code field VKORG: 1000 = Americas, 2000 = EMEA, 3000 = APAC."}');
 
--- Approve: pass the 39 termIds returned above (scoped form; never the no-arg form)
+-- Approve: run the guide's Step 5 approval in this same worksheet session, which approves only
+-- the drafts this session created (never the no-arg form). From another session, pass the
+-- 39 termIds returned above instead:
+-- SELECT SYSTEM$APPROVE_ALL_GLOSSARY_TERMS('[]', 'ACTIVE', '{"sessionId":"CURRENT_SESSION"}');
 -- SELECT SYSTEM$APPROVE_ALL_GLOSSARY_TERMS('["<termId>", ...]');
 
 -- ---------------------------------------------------------------- Relationships (49)
@@ -1275,6 +1278,8 @@ SELECT SYSTEM$CREATE_GLOSSARY_RELATIONSHIP('Procurement.BOM Input Protection','P
 
 -- ---------------------------------------------------------------- Added for benchmark Q19 (company vocabulary)
 SELECT SYSTEM$DRAFT_GLOSSARY_TERM('{"name":"Tier A Supplier","domainName":"Procurement","itemKind":"TERM","synonyms":["Tier A suppliers","Tier A vendor","Tier-A supplier"],"description":"Company term for our top supplier tier: a supplier in vendor account group ZSTR (strategic partner). Tier A does not include standard (ZSTD) or probationary (ZPRB) vendors. Spend with Tier A suppliers = Procurement Spend (PROCUREMENT_ENRICHED_SV purchase_orders.procurement_spend) filtered to vendors.account_group = ZSTR."}');
+-- Approve the Tier A draft before the two edges below: rerun the guide's Step 5 session-scoped
+-- approval, or from another session pass its termId:
 -- SELECT SYSTEM$APPROVE_ALL_GLOSSARY_TERMS('["<termId>"]');
 SELECT SYSTEM$CREATE_GLOSSARY_RELATIONSHIP('Procurement.Vendor Account Group','Procurement.Tier A Supplier','CLASSIFIES');
 SELECT SYSTEM$CREATE_GLOSSARY_RELATIONSHIP('Procurement.Tier A Supplier','Procurement.Supplier','IS_A');
