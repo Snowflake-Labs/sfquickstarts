@@ -2,10 +2,11 @@ author: Marie Coolsaet
 id: tasty-bytes-snowpark-101-for-data-science-ja
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/snowpark
 language: ja
-summary: Tasty Bytes - データサイエンスのためのSnowpark入門
+summary: Tasty Bytes - データサイエンスのためのSnowpark入門 
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
+
 
 # Tasty Bytes - データサイエンスのためのSnowpark入門
 
@@ -370,4 +371,4 @@ rm -rf sfguide-tasty-bytes-snowpark-101-for-data-science
 
 引き続きSnowflakeデータクラウドについて学習するには、以下のリンクから利用可能なTasty Bytes - クイックスタートをご覧ください。
 
-- ### [Powered by Tasty Bytes - クイックスタート目次](/en/developers/guides/tasty-bytes-introduction/)
+- ### [Powered by Tasty Bytes - クイックスタート目次](https://www.snowflake.com/en/developers/guides/zero-to-snowflake/)

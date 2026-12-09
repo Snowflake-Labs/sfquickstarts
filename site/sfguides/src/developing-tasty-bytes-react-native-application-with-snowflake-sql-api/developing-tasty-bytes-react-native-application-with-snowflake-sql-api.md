@@ -2,7 +2,7 @@ author: Swathi Jasti
 id: developing-tasty-bytes-react-native-application-with-snowflake-sql-api
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/community-sourced, snowflake-site:taxonomy/solution-center/includes/architecture, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/native-apps
 language: en
-summary: Developing Tasty Bytes React Native Data Application using Snowflake, SQL API
+summary: Build cross-platform mobile apps with React Native and Snowflake’s SQL API for data-driven iOS and Android applications.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
@@ -277,7 +277,7 @@ By doing so you have learned:
 ### Next Steps
 To continue your journey in the Snowflake Data Cloud, please visit the link below to see more Tasty Bytes - Quickstarts available to you.
 
-- ### [Powered by Tasty Bytes - Quickstarts Table of Contents](/en/developers/guides/tasty-bytes-introduction/)
+- ### [Powered by Tasty Bytes - Quickstarts Table of Contents](https://www.snowflake.com/en/developers/guides/zero-to-snowflake/)
 
 - [Demo on Snowflake Demo Hub](https://developers.snowflake.com/demos/mobile-data-applications-with-snowflake/)
 - [Watch the Demo](https://youtu.be/9gzumSuGBoc?list=TLGGnSS4RRe_OnEyNDA5MjAyNQ)

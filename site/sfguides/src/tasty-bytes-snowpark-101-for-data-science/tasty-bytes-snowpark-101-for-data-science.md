@@ -2,10 +2,11 @@ author: Marie Coolsaet
 id: tasty-bytes-snowpark-101-for-data-science
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/snowpark
 language: en
-summary: Tasty Bytes - Snowpark 101 for Data Science Quickstart
+summary: Tasty Bytes - Snowpark 101 for Data Science Quickstart 
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
+
 
 # Tasty Bytes - Snowpark 101 for Data Science
 <!-- ------------------------ -->
@@ -357,6 +358,6 @@ By doing so you have now:
 ### Next Steps
 To continue your journey in the Snowflake Data Cloud, please visit the link below to see more Tasty Bytes - Quickstarts available to you.
 
-- ### [Powered by Tasty Bytes - Quickstarts Table of Contents](/en/developers/guides/tasty-bytes-introduction/)
+- ### [Powered by Tasty Bytes - Quickstarts Table of Contents](https://www.snowflake.com/en/developers/guides/zero-to-snowflake/)
 
 - [Demo on Snowflake Demo Hub](https://developers.snowflake.com/demos/predictive-sales-snowflake/)

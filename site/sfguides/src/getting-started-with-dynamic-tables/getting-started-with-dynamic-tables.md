@@ -2,9 +2,9 @@ author: Parag Jain
 id: getting-started-with-dynamic-tables
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/dynamic-tables
 language: en
-summary: Getting Started with Snowflake Dynamic Tables
+summary: Getting Started with Snowflake Dynamic Tables 
 environments: web
-status: Published 
+status: Archived
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 
 # Getting Started with Snowflake Dynamic Tables

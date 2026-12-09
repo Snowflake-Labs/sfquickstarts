@@ -1,16 +1,19 @@
 id: ai-video-search-with-snowflake-and-twelvelabs
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/transformation
 language: en
-summary: This guide outlines the process for creating a video search and summarization workflow in Snowflake Notebook on Container Runtime.
+summary: Build video search applications with Twelve Labs and Snowflake for multimodal content understanding and semantic retrieval.
 environments: web
 status: Published
 feedback link: <https://github.com/Snowflake-Labs/sfguides/issues>
 authors: Dash Desai
 
+
 # AI Video Search with Snowflake and Twelve Labs
 <!-- ------------------------ -->
 
 ## Overview
+
+> **Note:** TwelveLabs models now run natively in Snowflake. Marengo embeddings are available through `AI_MULTI_EMBED` and Pegasus through `AI_COMPLETE`, with no external API calls or container setup required. For the updated end-to-end walkthrough, see [Build a Video Search App with TwelveLabs on Snowflake](https://www.snowflake.com/en/developers/guides/build-a-video-search-app-with-twelve-labs/). This guide remains available for the original Container Runtime approach.
 
 
 This guide outlines the process for creating a video search and summarization workflow in Snowflake Notebook on Container Runtime. Videos stored in the cloud storage are processed to generate embeddings using the Twelve Labs API, with parallelization achieved through a Snowpark Python User Defined Table Function (UDTF). These embeddings are stored in a Snowflake table using the VECTOR datatype, enabling efficient similarity searches with VECTOR_COSINE_SIMILARITY. Text queries are converted into embeddings using the same API to find the top N matching video clips. Audio from these clips is extracted using MoviePy and transcribed with Whisper. Finally, Cortex Complete is used to summarize the results, including video details, timestamps, and transcripts.

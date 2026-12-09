@@ -1,11 +1,12 @@
 id: getting-started-with-dataengineering-ml-using-snowpark-python-es
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/ml-functions
-language: en
+language: es
 summary: Introducción a la ingeniería de datos y al ML con Snowpark para Python 
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 authors: Dash Desai
+
 
 # Introducción a la ingeniería de datos y al ML con Snowpark para Python
 <!-- ------------------------ -->

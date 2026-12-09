@@ -2,10 +2,15 @@ author: Prabhath Nanisetty
 id: build-a-visual-idea-generator-with-text-to-image-models
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/model-development, snowflake-site:taxonomy/snowflake-feature/cortex-analyst
 language: en
-summary: A guide to building a visual concept/idea generator from unstructured data powered by Text2Image LLM models and Streamlit.
+summary: Generate visual ideas with Text2Image LLM models and Streamlit in Snowflake for creative content, marketing assets, and design automation.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
+fork repo link: https://github.com/Snowflake-Labs/sfguide-build-a-visual-idea-generator-with-text-to-image-models
+
+
+
+
 
 # Build a Visual Concept/Idea Generator using a Text-to-Image AI Model
 <!-- ------------------------ -->
@@ -442,7 +447,7 @@ The orange areas highlighted in the image above represent the scope of this quic
 
 * **Automatically process unstructured data from documents.** Leverage information from industry reports, customer interviews, and reviews to develop the idea repository that we mocked in this quickstart. For this, you can process new documents with Cortex capabilities like Analyst and Search to automatically distill the information. See this [Quickstart](/en/developers/guides/ask-questions-to-your-own-documents-with-snowflake-cortex-search/) for ideas.
 
-* **Continuously generate concept images from new inbound ideas.** Once ideas are flowing into your idea repository, you can automatically kick off image generation using Dynamic Tables and Scheduled Tasks. See this [Quickstart](/en/developers/guides/getting-started-with-dynamic-tables/) for more information. This image database could be powered by a Streamlit app which exposes ideas across different topic areas for an end-user.
+* **Continuously generate concept images from new inbound ideas.** Once ideas are flowing into your idea repository, you can automatically kick off image generation using Dynamic Tables and Scheduled Tasks. See this [Quickstart](https://www.snowflake.com/en/developers/guides/comprehensive-guide-to-dynamic-tables/) for more information. This image database could be powered by a Streamlit app which exposes ideas across different topic areas for an end-user.
 
 * **Create Automated Review & Testing flows to get feedback about concepts.** Connect your image database with an activation target, such as a survey, to automatically activate to gather feedback or measure performance. For this step, you may want to enable [Cortex Guard](https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions#label-cortex-llm-complete-cortex-guard) to ensure that input concepts or output images follow your safety and privacy policies.
 

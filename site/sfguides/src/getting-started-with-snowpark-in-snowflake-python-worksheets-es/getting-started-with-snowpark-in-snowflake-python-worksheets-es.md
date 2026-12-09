@@ -1,11 +1,12 @@
 id: getting-started-with-snowpark-in-snowflake-python-worksheets-es
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/data-engineering
-language: en
+language: es
 summary: Introducción a la ingeniería de datos y al ML con Snowpark para Python
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 authors: Dash Desai
+
 
 # Introducción a Snowpark con las hojas de trabajo de Snowflake para Python
 <!-- ------------------------ -->
