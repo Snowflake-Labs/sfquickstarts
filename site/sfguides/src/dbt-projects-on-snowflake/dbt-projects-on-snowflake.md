@@ -464,7 +464,7 @@ Standard dbt + Apache Iceberg + Apache Ossie (incubating) = an interoperable sta
 
 ### Materialize a mart as an Iceberg table
 
-Let's materialize the `sales_data_by_truck` mart as an Iceberg table, with the Parquet data and Iceberg metadata stored in your own object storage. Iceberg materializations are supported from dbt 1.11.11, so this step stays on dbt Core 1.12.3.
+Let's materialize the `sales_data_by_truck` mart as an Iceberg table, with the Parquet data and Iceberg metadata stored in your own object storage. This step stays on dbt Core 1.12.3, like the rest of the lab.
 
 On dbt Core, Iceberg tables need an [external volume](https://docs.snowflake.com/en/user-guide/tables-iceberg-configure-external-volume) that points to a bucket in your cloud storage (Amazon S3, Google Cloud Storage, or Azure). Ask your Snowflake admin to create one, or follow the linked guide, then grant the lab role access to it:
 
@@ -606,7 +606,7 @@ Now that we have updated and validated our dbt project, let's deploy it so we ca
 3. Under **Select location**, select database `tasty_bytes_dbt_db` and schema `public`
 4. Under **Select or create dbt project**, select **Create dbt project**
 5. Under **Enter Name**, enter `tasty_bytes`
-6. Under **Version**, choose dbt `1.12.3`. New dbt project objects otherwise default to an older dbt Core version.
+6. Under **Version**, choose dbt `1.12.3`, the same version you've used in your workspace throughout this lab.
 7. (Optional) Set a **Default Target** and a **Default Environment**. Set the default environment to `prod` so scheduled runs use the production settings in **env.yml**.
 8. (Optional) Under **External Access Integration**, select `DBT_ACCESS_INTEGRATION`, the integration you created earlier. This is only needed if your project runs `dbt deps`
 
@@ -622,7 +622,7 @@ Now that we have updated and validated our dbt project, let's deploy it so we ca
 
 ### View git
 
-Workspaces are fully git backed. To view changes and commit, click **changes** from the file selector. In this case, we have pulled from a public repository, so we will skip committing. 
+Workspaces are fully git backed. To view changes and commit, click **Changes** from the file selector. In this case, we have pulled from a public repository, so we will skip committing. 
 
 ![git-changes](assets/git-changes.png)
 
