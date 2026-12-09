@@ -1,8 +1,8 @@
-author: Charlie Hammond
+author: Charlie Hammond, Vino Duraisamy
 id: dbt-projects-on-snowflake
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/external-collaboration
 language: en
-summary: Structure dbt projects on Snowflake for scalable analytics engineering with modular SQL, testing, documentation, and CI/CD.
+summary: Build, test, deploy, orchestrate, govern, and monitor standard dbt projects on Snowflake with env.yml, dbt 2.0, column-level lineage, Slim CI, and Pipeline Builder.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
@@ -10,34 +10,54 @@ fork repo link: https://github.com/Snowflake-Labs/getting-started-with-dbt-on-sn
 open in snowflake link: https://app.snowflake.com/templates?template=getting_started_with_dbt_projects&utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink
 
 # Exploring dbt Projects on Snowflake
+<!-- ------------------------ -->
 ## Overview 
 
-dbt Core is an open-source data transformation tool and framework that you can use to define, test, and deploy SQL transformations. dbt on Snowflake allows you to use familiar Snowflake features to create, edit, test, run, and manage your dbt Core projects. Snowflake integrates with Git repositories and offers Snowflake CLI commands to support continuous integration and development (CI/CD) workflows for data pipelines.
+Same dbt. One platform. Less to manage.
 
-In this lab, we will go through everything you need to know to get started with [dbt Projects on Snowflake](https://docs.snowflake.com/user-guide/data-engineering/dbt-projects-on-snowflake)!
+dbt is the standard open source framework for defining, testing, and deploying SQL transformations. With dbt Projects on Snowflake, you run standard dbt (dbt Core v1 and dbt 2.0, formerly Fusion) inside Snowflake. There is no rewrite and no extra license, and the same repository runs locally or Snowflake-managed. You develop, test, deploy, schedule, govern, and monitor the whole pipeline in one place, on open storage.
+
+In this lab, you will work through that full lifecycle with the Tasty Bytes sample project. The architecture below shows how the pieces fit together.
+
+```console
+Observe      Run history | Query telemetry (OpenTelemetry traces) | Build artifacts
+Orchestrate  Pipeline Builder | Snowflake Tasks and task graphs | Snowflake CLI (Airflow, Dagster)
+Deploy       dbt project object | Slim CI with snow dbt deploy | Defer to production
+Develop      Workspaces | Snowflake CLI | Cortex Code Desktop
+Runtime      Standard dbt: dbt Core 1.9.4 to 1.12.3 and dbt 2.0
+Engine       Snowflake virtual warehouses (compute-only pricing)
+Storage      Snowflake tables and Apache Iceberg tables in your object storage
+Govern       Horizon Catalog: column-level lineage, semantic views, access control
+```
+
+You pay only for warehouse compute. There are no per-seat, per-model, or per-run fees.
 
 ### Prerequisites
 - Familiarity with dbt concepts
 
-### What You’ll Learn 
-- How to use Workspaces, Snowflake's file based IDE that integrates with dbt
-- How to pull a remote dbt project into Workspaces
-- How dbt Projects can be run, edited, and deployed within Snowflake
-- How to deploy and orchestrate dbt Projects from within Snowflake.
+### What You'll Learn
+- How to use Workspaces, Snowflake's file-based IDE that integrates with dbt
+- How to configure dev and prod environments with a version-controlled `env.yml`
+- How to run the same project on dbt Core or dbt 2.0
+- How to explore column-level lineage in the dbt DAG
+- How to materialize a model as an Apache Iceberg table
+- How to deploy, schedule, and monitor a dbt project with Pipeline Builder, Tasks, and OpenTelemetry traces
+- How to validate only changed models in CI with Slim CI and defer
+- How to publish a semantic view from your dbt project
 
-### What You’ll Need 
-- A Snowflake account
+### What You'll Need
+- A Snowflake account. Some steps are marked optional because they need an external access integration, which trial accounts don't support.
+- (Optional) A GitHub repository and the Snowflake CLI, for the Slim CI step
 
-### What You’ll Build 
-- A dbt Project running within your Snowflake account
+### What You'll Build
+- A dbt project running in your Snowflake account, with environments, lineage, orchestration, monitoring, and CI
 
-## Introduction to Workspaces
+<!-- ------------------------ -->
+## Setup: Role & Grants
 
-Workspaces provides a developer environment where you can edit, test, and deploy your dbt projects, all within Snowflake. Your personal workspace is your own area where you can create and edit files. 
+Workspaces is a developer environment where you can edit, test, and deploy your dbt projects, all within Snowflake. Navigate to <a href="https://app.snowflake.com/_deeplink/#/workspaces?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Projects > Workspaces</a> to get started.
 
-Navigate to <a href="https://app.snowflake.com/_deeplink/#/workspaces?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Projects > Workspaces</a> to get started.
-
-## Setup
+We'll set up the lab in three parts: connect Snowflake to the example repository, create the Tasty Bytes source data, and create a dedicated role for the rest of the lab.
 
 ### Create an API integration for GitHub
 
@@ -52,42 +72,93 @@ CREATE OR REPLACE API INTEGRATION tb_dbt_git_api_integration
   ENABLED = TRUE;
 ```
 
+> **Note:** Only users with ACCOUNTADMIN privileges can create API integrations. If you don't have ACCOUNTADMIN, ask your Snowflake admin to run this statement and the role setup below.
+
 ### Create a workspace from GitHub
 
 Let's now clone the example dbt project we will use in the rest of this lab. 
 
-1. Select the + button next to Workspaces and Databases, and then select Git workspace.
+1. Select the **+** button next to Workspaces and Databases, and then select **Git workspace**.
 2. In the popup, enter the following fields:
     1. Repository URL: `https://github.com/Snowflake-Labs/getting-started-with-dbt-on-snowflake.git`
     2. Workspace name: `tasty_bytes`
     3. API Integration: `TB_DBT_GIT_API_INTEGRATION`
-    4. Select Public Repository. Note: Private repos can be authenticated with personal access tokens and GitHub users can authenticate with [OAuth](https://docs.snowflake.com/en/developer-guide/git/git-setting-up#configure-for-authenticating-with-oauth).
-3. Click Create!
+    4. Select **Public Repository**. Private repos can be authenticated with personal access tokens, and GitHub users can authenticate with [OAuth](https://docs.snowflake.com/en/developer-guide/git/git-setting-up#configure-for-authenticating-with-oauth).
+3. Click **Create**.
 
 ![create-dbt-project](assets/create-workspace-git.png)
 ![create-dbt-project 2](assets/create-workspace-git-2.png)
 
 ### Run the setup script
 
-The repository includes a setup script, `tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql`, that creates the warehouse, database, schemas, and Tasty Bytes source data for this lab.
+The repository includes a setup script, **tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql**, that creates the warehouse, database, schemas, and Tasty Bytes source data for this lab.
 
-1. In your new workspace, open `tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql`.
+1. In your new workspace, open **tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql**.
 2. Comment out STEP 4 (the GitHub secret and API integration). You already created the API integration, and this lab uses a public repository, so you don't need a secret.
 3. Run all of the uncommented commands.
 
+### Create the lab role
+
+Next, let's create a dedicated role and grant it everything the rest of the lab needs. Using a role other than ACCOUNTADMIN shows how dbt Projects fit into your existing RBAC model. If you don't have ACCOUNTADMIN access in your Snowflake account, send the SQL block below to your Snowflake admin. They can review and run it to provision the role on your behalf.
+
+```sql
+-- Run as ACCOUNTADMIN
+USE ROLE ACCOUNTADMIN;
+
+-- 1. Create the role for this Quickstart
+CREATE ROLE IF NOT EXISTS TB_DBT_ROLE;
+
+-- 2. Grant the role to the user who will run the Quickstart
+GRANT ROLE TB_DBT_ROLE TO USER <your_username>;
+
+-- 3. Warehouse privileges
+GRANT USAGE ON WAREHOUSE tasty_bytes_dbt_wh TO ROLE TB_DBT_ROLE;
+
+-- 4. Database & schema privileges
+GRANT USAGE ON DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
+GRANT USAGE ON ALL SCHEMAS IN DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
+GRANT CREATE TABLE, CREATE VIEW, CREATE DBT PROJECT, CREATE TASK, CREATE SECRET,
+  CREATE SEMANTIC VIEW, CREATE ICEBERG TABLE
+  ON ALL SCHEMAS IN DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
+GRANT SELECT ON ALL TABLES IN DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
+GRANT SELECT ON ALL VIEWS IN DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
+
+-- 5. Integration privileges
+GRANT USAGE ON INTEGRATION tb_dbt_git_api_integration TO ROLE TB_DBT_ROLE;
+-- Granted later, after the optional dbt deps step creates DBT_ACCESS_INTEGRATION:
+-- GRANT USAGE ON INTEGRATION dbt_access_integration TO ROLE TB_DBT_ROLE;
+
+-- 6. Future grants
+GRANT SELECT ON FUTURE TABLES IN DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
+GRANT SELECT ON FUTURE VIEWS IN DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
+
+-- 7. Stage privileges
+-- -- N/A for this guide
+
+-- 8. Guide-specific grants
+GRANT EXECUTE TASK ON ACCOUNT TO ROLE TB_DBT_ROLE;
+GRANT CREATE ALERT ON SCHEMA tasty_bytes_dbt_db.public TO ROLE TB_DBT_ROLE;
+
+-- 9. Switch into the role for the rest of the Quickstart
+USE ROLE TB_DBT_ROLE;
+```
+
+> **Note:** If you don't have ACCOUNTADMIN access, send the SQL block above to your Snowflake admin to run on your behalf. Once the role is granted, run `USE ROLE TB_DBT_ROLE;` and continue with the Quickstart.
+
+The Iceberg, external access integration, Slim CI, and Cortex Analyst steps add a few more grants, which we call out where they apply.
 
 <!-- ------------------------ -->
-## Operate dbt Projects on Snowflake
+## Develop in Workspaces
 
 ### Example Project 
 
-We will work with Tasty Bytes data in this lab. The raw data includes sales data, truck metadata, and customer information. This will all be transformed with dbt and saved as a table in Snowflake. 
+We will work with Tasty Bytes data in this lab. The raw data includes sales data, truck metadata, and customer information. This will all be transformed with dbt and saved as tables in Snowflake. 
 
 ![data-linege](assets/data-lineage.png)
 
-#### Add a new model
+### Add a new model
 
-We will start by adding a new model to show how you can create using workspaces. Create a SQL file called `sales_data_by_truck.sql` in tasty_bytes_dbt_demo/models/marts. Copy the following code. 
+We will start by adding a new model to show how you can create one using Workspaces. Create a SQL file called **sales_data_by_truck.sql** in **tasty_bytes_dbt_demo/models/marts**. Copy the following code. 
 
 ```sql
 with order_details as (
@@ -122,6 +193,41 @@ order by 1, 2, 3, 4
 
 ![new-model](assets/new-model.png)
 
+### Configure environments with env.yml
+
+Hard-coded values in a profile file make it difficult to share a project between developers and between dev and prod. Instead, dbt Projects on Snowflake reads an `env.yml` file from the project root. It is a single, Git-versioned file that defines your environments, and Snowflake resolves it before dbt starts. Values can be plain text or SQL, such as `CURRENT_USER()`, so each developer gets their own schema without editing the project.
+
+Create a new file called **env.yml** in **tasty_bytes_dbt_demo** (next to **dbt_project.yml**) and paste the following:
+
+```yaml
+env_config:
+  default_environment: dev
+  environments:
+    - name: dev
+      env:
+        DBT_CURRENT_ROLE: "{{ select CURRENT_ROLE() }}"
+        DBT_CURRENT_WH: "{{ select CURRENT_WAREHOUSE() }}"
+        DBT_CURRENT_SCHEMA: "{{ select 'dev_' || CURRENT_USER() }}"
+      # Uncomment to inject a Git token for private packages. See the optional dbt deps step.
+      # secrets:
+      #   - snowflake_secret: tasty_bytes_dbt_db.integrations.tb_dbt_git_secret
+      #     env_var_name: DBT_ENV_SECRET_GIT_TOKEN
+    - name: prod
+      env:
+        DBT_CURRENT_ROLE: "{{ select CURRENT_ROLE() }}"
+        DBT_CURRENT_WH: "{{ select CURRENT_WAREHOUSE() }}"
+        DBT_CURRENT_SCHEMA: prod
+```
+
+Here's what the file does:
+
+- Defines two environments, **dev** and **prod**, and makes **dev** the default
+- Resolves the role and warehouse from the session that runs the project, so the same file works for every user
+- Builds a per-developer schema in dev with `CURRENT_USER()`, and a shared **prod** schema in prod
+- Shows where a Snowflake Secret can be exposed as a masked `DBT_ENV_SECRET_` variable, so tokens stay under one RBAC model instead of living in the repo
+
+> **Note:** Environment variable names must start with `DBT_` and be uppercase. Secrets must be `GENERIC_STRING` secrets, values are masked in logs, and the role that runs the project needs `READ` on each secret.
+
 ### Configure dbt_projects_profiles.yml
 
 Each dbt project folder in your Snowflake workspace must contain a `dbt_projects_profiles.yml` or `profiles.yml` file that specifies a target warehouse, database, schema, and role in Snowflake for the project. The type must be set to snowflake. 
@@ -132,19 +238,45 @@ This project uses [`dbt_projects_profiles.yml`](https://docs.snowflake.com/en/us
 
 When you run dbt commands, your workspace reads `dbt_projects_profiles.yml` if it's present. Otherwise, it reads `profiles.yml`. When you have at least one valid target specified in the file, the selections for the targets defined in that project and the dbt commands available to run are available in the workspace menu bar.
 
-We will keep the values in `dbt_projects_profiles.yml` unchanged.
+Now let's replace the hard-coded values with the variables from **env.yml**. Open **tasty_bytes_dbt_demo/dbt_projects_profiles.yml** and replace its contents:
+
+```yaml
+tasty_bytes:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: 'not needed'
+      user: 'not needed'
+      role: "{{ env_var('DBT_CURRENT_ROLE') }}"
+      warehouse: "{{ env_var('DBT_CURRENT_WH') }}"
+      database: tasty_bytes_dbt_db
+      schema: "{{ env_var('DBT_CURRENT_SCHEMA') }}"
+      threads: 8
+    prod:
+      type: snowflake
+      account: 'not needed'
+      user: 'not needed'
+      role: "{{ env_var('DBT_CURRENT_ROLE') }}"
+      warehouse: "{{ env_var('DBT_CURRENT_WH') }}"
+      database: tasty_bytes_dbt_db
+      schema: prod
+      threads: 8
+```
+
+> **Note:** In Workspaces, when the profile's `role` and `warehouse` come from **env.yml**, they must be the bare `{{ select CURRENT_ROLE() }}` and `{{ select CURRENT_WAREHOUSE() }}` expressions, as shown above.
 
 ![profiles](assets/profiles.png)
 
 ### dbt compile
 
-We will now run `dbt compile`. From the command list, select Compile, and then select the execute button. To set additional flags or an external access integration before you run a command, select the down arrow next to the execute button.
+We will now run `dbt compile`. From the command list, select **Compile**, and then select the execute button. To set additional flags or an external access integration before you run a command, select the down arrow next to the execute button.
 
 ![dbt-compile](assets/dbt-compile.png)
 
-Select Advanced in that window to see more options for the run:
+Select **Advanced** in that window to see more options for the run:
 
-- **Version:** Choose which dbt version runs the command, for example `dbt 1.12.3`.
+- **Version:** Choose which dbt version runs the command, for example `dbt 1.12.3` or dbt 2.0.
 - **Override Environment Variables:** Replace individual environment variables for this run only.
 - **Defer to Production:** Resolve models you haven't built in development to their existing production versions, so you can run part of your project without rebuilding everything upstream.
 
@@ -152,21 +284,33 @@ Select Advanced in that window to see more options for the run:
 
 #### View Compiled SQL
 
-Once you have compiled the project, you can view the compiled SQL by clicking the View Compiled SQL button from an individual model. This shows the true tables and views the model will reference. 
+Once you have compiled the project, you can view the compiled SQL by clicking the **View Compiled SQL** button from an individual model. This shows the true tables and views the model will reference. 
 
 #### View the DAG
 
-You can also view the DAG to see how models interact with one another. In the panel below the editor, select the DAG tab to open the DAG.
+You can also view the DAG to see how models interact with one another. In the panel below the editor, select the **DAG** tab to open the DAG.
 
 ![view-dag](assets/view-dag.png)
 
 ### dbt run
 
-Let's now run the project to pull data through our pipeline. From the dbt toolbar, select run from the dropdown, and click the play button. Once this completes, we have data in our marts tables!
+Let's now run the project to pull data through our pipeline. From the dbt toolbar, select **run** from the dropdown, and click the play button. Because the default environment is **dev**, the models build in your own schema, `DEV_<YOUR_USERNAME>`. Once this completes, we have data in our marts tables!
+
+### Run with dbt 2.0
+
+dbt 2.0, formerly Fusion, is included with your Snowflake account at no additional license cost, and nothing forces you to upgrade. You pick the dbt version per run, so you can try it on the project you already have.
+
+1. Select the down arrow next to the execute button, then select **Advanced**.
+2. Under **Version**, choose dbt 2.0 (preview).
+3. Select **run** and execute.
+
+Your project doesn't change. The same models run on dbt Core v1 and dbt 2.0. To switch back, select a dbt Core version such as `1.12.3` from the same menu.
+
+> **Note:** dbt 2.0 builds are published as previews. Use the **Version** menu in your workspace to see the exact builds available in your account.
 
 ### Optional - dbt deps
 
-Note: dbt deps requires an [External Access Integration](https://docs.snowflake.com/en/developer-guide/external-network-access/creating-using-external-network-access) which is not supported in Snowflake trial accounts.
+> **Note:** dbt deps requires an [External Access Integration](https://docs.snowflake.com/en/developer-guide/external-network-access/creating-using-external-network-access), which is not supported in Snowflake trial accounts.
 
 First we need to create the External Access Integration to download the dbt_utils package we will use for testing. Run the following in a new SQL file in your workspace. 
 
@@ -181,9 +325,12 @@ CREATE OR REPLACE NETWORK RULE tasty_bytes_dbt_db.public.dbt_network_rule
 CREATE OR REPLACE EXTERNAL ACCESS INTEGRATION dbt_access_integration
   ALLOWED_NETWORK_RULES = (tasty_bytes_dbt_db.public.dbt_network_rule)
   ENABLED = true;
+
+GRANT USAGE ON INTEGRATION dbt_access_integration TO ROLE TB_DBT_ROLE;
+USE ROLE TB_DBT_ROLE;
 ```
 
-Next, return to your dbt project uncomment out packages.yml. This will pull in two packages, `dbt_utils` and `dbt_semantic_view`.
+Next, return to your dbt project and uncomment **packages.yml**. This will pull in two packages, `dbt_utils` and `dbt_semantic_view`.
 
 ```yml
 packages:
@@ -193,25 +340,39 @@ packages:
     version: 1.0.3
 ```
 
-Now we'll run `dbt deps` to pull in the dbt_utils package. The dbt_utils package contains several usefull test that we have built into the project. 
+Now we'll run `dbt deps` to pull in the dbt_utils package. The dbt_utils package contains several useful tests that we have built into the project. 
 
 From the dbt toolbar, you get dropdowns for the project, target, and command. Clicking the play button will run the relevant command. You can also click the down arrow to override the arguments. 
 
-1. From the toolbar, select dev and deps. 
-2. Click the dropdown arrow, and under External Access Integration, select `DBT_ACCESS_INTEGRATION`, the [external access integration](https://docs.snowflake.com/en/sql-reference/sql/create-external-access-integration) you created above. 
-3. Click Execute.
+1. From the toolbar, select **dev** and **deps**. 
+2. Click the dropdown arrow, and under **External Access Integration**, select `DBT_ACCESS_INTEGRATION`, the [external access integration](https://docs.snowflake.com/en/sql-reference/sql/create-external-access-integration) you created above. 
+3. Click **Execute**.
 
 ![dbt-deps](assets/dbt-deps.png)
 
+#### Store a Git token as a Snowflake Secret
+
+If your packages live in a private Git repository, store the token as a Snowflake Secret instead of in the repo. Create the secret, then uncomment the `secrets` block in the **dev** environment of **env.yml**.
+
+```sql
+CREATE OR REPLACE SECRET tasty_bytes_dbt_db.integrations.tb_dbt_git_secret
+  TYPE = GENERIC_STRING
+  SECRET_STRING = '<your_git_token>';
+
+GRANT READ ON SECRET tasty_bytes_dbt_db.integrations.tb_dbt_git_secret TO ROLE TB_DBT_ROLE;
+```
+
+Snowflake exposes the token to `packages.yml` as the masked variable `DBT_ENV_SECRET_GIT_TOKEN`, which you reference with `env_var()`. Access is governed by the same RBAC model as the rest of your project. When an environment has a `secrets` block, the run needs an external access integration whose `ALLOWED_AUTHENTICATION_SECRETS` includes the secret.
+
 ### Optional - dbt test
 
-Note: this step requires dbt deps (above).
+> **Note:** This step requires dbt deps (above).
 
-Let's now open tasty_bytes_dbt_demo/models/staging/__sources.yml to view data tests we have created. There are several common tests included, including ones from dbt_utils. On line 219, we have defined a maximum allowed value for order_amount. This is to flag abnormally large orders. Uncomment this code to run the test. 
+Let's now open **tasty_bytes_dbt_demo/models/staging/__sources.yml** to view data tests we have created. There are several common tests included, including ones from dbt_utils. On line 219, we have defined a maximum allowed value for order_amount. This is to flag abnormally large orders. Uncomment this code to run the test. 
 
-Finally, let's run dbt tests to confirm the data meets our requirements. From the toolbar, select test, and click the play button. 
+Finally, let's run dbt tests to confirm the data meets our requirements. From the toolbar, select **test**, and click the play button. 
 
-Oh no! There's an error with one of our tests. It looks like there is a test that doesn't quite look right. Let's update line 219 of `tasty_bytes_dbt_demo/models/staging/__sources.yml to be 10000 instead of 10. That should fix it. 
+Oh no! There's an error with one of our tests. It looks like there is a test that doesn't quite look right. Let's update line 219 of **tasty_bytes_dbt_demo/models/staging/__sources.yml** to be 10000 instead of 10. That should fix it. 
 
 ```yml
         - dbt_utils.accepted_range:  # Realistic order amount range
@@ -220,13 +381,88 @@ Oh no! There's an error with one of our tests. It looks like there is a test tha
             inclusive: true
 ```
 
-### Optional - Build a Semantic View 
+<!-- ------------------------ -->
+## Understand with Column-Level Lineage
 
-Note: this step requires dbt deps (above).
+Now that the project has built once, let's see how data flows through it. Horizon Catalog provides column-level lineage for every dbt model, on both dbt Core v1 and dbt 2.0, with no upgrade or extra setup.
 
-The [dbt_semantic_view package](https://docs.snowflake.com/en/user-guide/views-semantic/best-practices-dev#integration-with-dbt-projects) allows you to build [semantic views](https://docs.snowflake.com/en/user-guide/views-semantic/overview) from dbt models! Semantic views allow you to define business metrics and model business entities and their relationships. By adding business meaning to physical data, the semantic view enhances data-driven decisions and provides consistent business definitions across enterprise applications. Building semantic views in dbt allows you reference them from downstream dbt models or other places in Snowflake like [Cortex Analyst](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst).
+1. In your workspace, open the **DAG** tab below the editor.
+2. Expand the `orders` model to see its columns.
+3. Select the `order_total` column.
+4. Follow the highlighted path upstream to `raw_pos_order_header`, and downstream to any model that uses it.
 
-To get started, save the following code in a new model saved to `models/semantic_views/order_analytics.sql` in your project. Then run `dbt run` to build the view. 
+Column-level lineage answers questions that table-level lineage can't, such as which source column feeds a metric, and which downstream models are affected if you change it. You can also see lineage from **Query History** and the object details page for your tables.
+
+![column-level-lineage](assets/data-lineage.png)
+
+<!-- ------------------------ -->
+## Optional - Build on Apache Iceberg
+
+dbt models can be materialized as [Apache Iceberg tables](https://docs.snowflake.com/en/user-guide/tables-iceberg), which store Parquet data and Iceberg metadata in object storage. Other Iceberg-compatible engines can read the same data through the Horizon Iceberg REST catalog, without copying it. Horizon Catalog's open catalog foundation is Apache Polaris.
+
+Standard dbt + Apache Iceberg + Apache Ossie (incubating) = an interoperable stack.
+
+### Materialize a mart as an Iceberg table
+
+Let's materialize the `sales_data_by_truck` mart as an Iceberg table. Iceberg materializations are supported from dbt 1.11.11. Snowflake-managed Iceberg storage works with dbt 2.0, so for this step select dbt 2.0 under **Advanced > Version**. If you want to use dbt Core v1 instead, you need your own [external volume](https://docs.snowflake.com/en/sql-reference/sql/create-external-volume) and must set `external_volume` in the config below.
+
+Add this config to the top of **sales_data_by_truck.sql**:
+
+```sql
+{{ config(materialized='table', table_format='iceberg') }}
+```
+
+Run the model:
+
+1. From the toolbar, select **run**.
+2. Select the down arrow, and under **Advanced**, set **Version** to dbt 2.0.
+3. Set the arguments to `run --select sales_data_by_truck` and execute.
+
+Verify that the table is an Iceberg table:
+
+```sql
+SHOW ICEBERG TABLES LIKE 'SALES_DATA_BY_TRUCK' IN DATABASE tasty_bytes_dbt_db;
+```
+
+You should see one row for the model in your dev schema.
+
+### Read it from another engine
+
+Because the table is registered in Horizon Catalog, any Iceberg REST client can read it. The following PyIceberg example connects to the Horizon Iceberg REST catalog. Replace the placeholders with your account URL and a [programmatic access token](https://docs.snowflake.com/en/user-guide/programmatic-access-tokens) for a user with access to the table.
+
+```python
+from pyiceberg.catalog import load_catalog
+
+catalog = load_catalog(
+    "horizon",
+    **{
+        "type": "rest",
+        "uri": "https://<account_identifier>.snowflakecomputing.com/polaris/api/catalog",
+        "warehouse": "TASTY_BYTES_DBT_DB",
+        "token": "<your_programmatic_access_token>",
+    },
+)
+
+table = catalog.load_table(("DEV_<YOUR_USERNAME>", "SALES_DATA_BY_TRUCK"))
+print(table.scan().to_arrow().to_pandas().head())
+```
+
+Here's what the code does:
+
+- Connects a REST catalog client to Horizon Catalog, using your database as the catalog warehouse
+- Loads the Iceberg table that dbt created
+- Reads the data directly from object storage, without a copy
+
+> **Important:** Store the token in a secret manager or environment variable. Never commit it to Git.
+
+<!-- ------------------------ -->
+## Optional - Publish a Semantic View
+
+> **Note:** This step requires dbt deps (above).
+
+The [dbt_semantic_view package](https://docs.snowflake.com/en/user-guide/views-semantic/best-practices-dev#integration-with-dbt-projects) allows you to build [semantic views](https://docs.snowflake.com/en/user-guide/views-semantic/overview) from dbt models! Semantic views are schema objects that define business metrics, dimensions, and relationships once, and run in Snowflake's engine. Cortex Analyst and Snowflake Intelligence read the same semantic views as your BI tools, so you get one definition for BI and AI. Semantic views are also portable through [Apache Ossie](https://www.snowflake.com/en/engineering-blog/dbt-semantic-view-package/) (Open Semantic Interchange).
+
+To get started, save the following code in a new model saved to **models/semantic_views/order_analytics.sql** in your project. Then run `dbt run` to build the view. 
 
 ```sql
 {{ config(materialized='semantic_view') }}
@@ -271,85 +507,210 @@ METRICS (
 COMMENT = 'Semantic view for order analytics'
 ```
 
-### Deploy dbt Project
+### Ask a question with Cortex Analyst
+
+Once the semantic view is built, you can query it from SQL or ask questions in natural language. Grant your role access to Cortex Analyst if needed, then run a metric query to confirm the view works. Replace `DEV_<YOUR_USERNAME>` with your dev schema.
+
+```sql
+GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE TB_DBT_ROLE; -- run as ACCOUNTADMIN if not already granted
+
+SELECT * FROM SEMANTIC_VIEW(
+  tasty_bytes_dbt_db.DEV_<YOUR_USERNAME>.order_analytics
+  DIMENSIONS truck_brand_name
+  METRICS total_revenue
+)
+ORDER BY total_revenue DESC;
+```
+
+To ask in natural language, open <a href="https://app.snowflake.com/_deeplink/#/cortex/analyst?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">AI & ML > Cortex Analyst</a>, select the `order_analytics` semantic view, and ask a question such as "Which truck brand has the highest total revenue?"
+
+<!-- ------------------------ -->
+## Deploy dbt Project
 
 Now that we have updated and validated our dbt project, let's deploy it so we can build automation. Deploying a dbt project creates a Snowflake object and allows us to create tasks based on the object. 
 
-1. On the right side of the workspace editor, select Connect > Deploy dbt project
-2. Ensure your role is `accountadmin`
-3. Under Select location, select database `tasty_bytes_dbt_db` and schema `public`
-4. Under Select or create dbt project, select Create dbt project
-5. Under Enter Name, enter `tasty_bytes`
-6. (Optional) Set a Default Target and choose a dbt Version
-7. (Optional) Under External Access Integration, select `DBT_ACCESS_INTEGRATION`, the integration you created earlier. This is only needed if your project runs `dbt deps`
+1. On the right side of the workspace editor, select **Connect > Deploy dbt project**
+2. Ensure your role is `TB_DBT_ROLE`
+3. Under **Select location**, select database `tasty_bytes_dbt_db` and schema `public`
+4. Under **Select or create dbt project**, select **Create dbt project**
+5. Under **Enter Name**, enter `tasty_bytes`
+6. (Optional) Set a **Default Target**, a **Default Environment**, and choose a dbt **Version**. Set the default environment to `prod` so scheduled runs use the production settings in **env.yml**.
+7. (Optional) Under **External Access Integration**, select `DBT_ACCESS_INTEGRATION`, the integration you created earlier. This is only needed if your project runs `dbt deps`
 
 ![deploy-dbt](assets/deploy-dbt.png)
 
-8. Scroll down and leave Auto Compile and Default Writeback set to true (their defaults)
+8. Scroll down and leave **Auto Compile** and **Default Writeback** set to true (their defaults)
 
 ![deploy-dbt-2](assets/deploy-dbt-2.png)
 
-9. Select Deploy. After you deploy, the Connect menu shows the name of your dbt project object, with options to redeploy, disconnect, or view the project.
+9. Select **Deploy**. After you deploy, the **Connect** menu shows the name of your dbt project object, with options to redeploy, disconnect, or view the project.
+
+> **Important:** To use Slim CI later, the production object needs at least one successful `run`, `build`, or `compile` execution in the last 14 days. Run the project once with the `prod` target after you deploy. In the project details page, select **Execute**, choose **run**, and set the profile to `prod`.
 
 ### View git
 
-Workspaces are fully git backed. To view changes and commit, click changes from the file selector. In this case, we have pulled from a public repository, so we will skip committing. 
+Workspaces are fully git backed. To view changes and commit, click **changes** from the file selector. In this case, we have pulled from a public repository, so we will skip committing. 
 
 ![git-changes](assets/git-changes.png)
 
-
-## Manage dbt Projects
-
 ### Find your dbt project
 
-Every dbt project object in your account is listed under <a href="https://app.snowflake.com/_deeplink/#/compute/history/dbt?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Transformation > dbt Projects</a>. The All Projects tab is an inventory of each project with its location, dbt version, and owner. Filter by Location `TASTY_BYTES_DBT_DB` to find the `TASTY_BYTES` project you just deployed.
+Every dbt project object in your account is listed under <a href="https://app.snowflake.com/_deeplink/#/compute/history/dbt?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Transformation > dbt Projects</a>. The **All Projects** tab is an inventory of each project with its location, dbt version, and owner. Filter by Location `TASTY_BYTES_DBT_DB` to find the `TASTY_BYTES` project you just deployed.
 
 ![dbt-projects](assets/dbt-projects.png)
 
 ### View project details
 
-Navigate to <a href="https://app.snowflake.com/_deeplink/#/data/databases/TASTY_BYTES_DBT_DB/schemas/PUBLIC?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Catalog > Database Explorer > TASTY_BYTES_DBT_DB > PUBLIC</a> > dbt Projects > TASTY_BYTES to view the project details. You can also select View project from the Connect menu in your workspace. From the Run History tab, you can view all runs associated with the project. To run the project once without a schedule, select Execute, choose an operation and profile, and then select Run.
+Navigate to <a href="https://app.snowflake.com/_deeplink/#/data/databases/TASTY_BYTES_DBT_DB/schemas/PUBLIC?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Catalog > Database Explorer > TASTY_BYTES_DBT_DB > PUBLIC</a> > **dbt Projects** > **TASTY_BYTES** to view the project details. You can also select **View project** from the **Connect** menu in your workspace. From the **Run History** tab, you can view all runs associated with the project. To run the project once without a schedule, select **Execute**, choose an operation and profile, and then select **Run**.
 
 ![project-details](assets/dbt_project_details.png)
 
-To browse what's in the deployed project, click the View Overview dropdown and select Models. The pane lists every model with its folder path, such as `/models/marts` and `/models/staging`. Use the same dropdown to view Tests, Snapshots, Seeds, Sources, and Macros.
+To browse what's in the deployed project, click the **View Overview** dropdown and select **Models**. The pane lists every model with its folder path, such as `/models/marts` and `/models/staging`. Use the same dropdown to view Tests, Snapshots, Seeds, Sources, and Macros.
 
 ![project-models](assets/dbt-project-models.png)
 
-## Orchestration and Monitoring
+<!-- ------------------------ -->
+## Ship with Slim CI
 
-### Orchestrate with Tasks
+As your project grows, you don't want every pull request to rebuild every model. Slim CI validates only the changed slice of the DAG. Snowflake keeps the state from your last production run, so there is no separate artifact store to manage. Unchanged upstream models resolve to their production versions with `--defer`, which means less warehouse use as your project grows.
 
-Now that the project is deployed, you can schedule it with tasks, either from the project details page or with SQL.
+The pattern has three parts:
 
-#### Create Scheduled dbt Tasks
+- Deploy the pull request branch as a separate dbt project object, with auto compile turned off
+- Import the state from the last successful production run with `IMPORTS`
+- Run `build` with `--select state:modified+ --defer --state ./imports/state`
 
-Let's create tasks to regularly run and test our dbt project. 
+### Grant CI access to production state
 
-1. Navigate to the Project Details tab
-2. Open the Schedules dropdown and click + Create new
-3. Under Task name, enter `tasty_bytes_hourly_run`
-4. Keep Role set to `ACCOUNTADMIN` and select warehouse `TASTY_BYTES_DBT_WH`
-5. Keep Trigger set to Schedule, and set Frequency to Hourly
-6. Set Operation to Run and keep Profile set to Project default
-7. Click Create
+The role that runs CI needs the `MONITOR` privilege on the production dbt project object. Run this as an administrator:
 
-You can also schedule from your workspace: select the calendar icon next to the dbt project menu to see existing schedules, and then select + Create new.
+```sql
+GRANT MONITOR ON DBT PROJECT tasty_bytes_dbt_db.public.tasty_bytes TO ROLE TB_DBT_ROLE;
+```
 
+### Try it from the CLI
+
+Let's run Slim CI from the Snowflake CLI. First deploy the project as a CI object, without auto compile. Replace `<connection>` with your Snowflake CLI connection name.
+
+```bash
+snow dbt deploy tasty_bytes_ci \
+  --source ./tasty_bytes_dbt_demo \
+  --database tasty_bytes_dbt_db \
+  --schema public \
+  --no-auto-compile \
+  -c <connection>
+```
+
+Make a small change to one model, such as adding a column alias to **sales_data_by_truck.sql**, and redeploy the CI object with the same command. Then run only what changed:
+
+```bash
+snow dbt execute \
+  --import "SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('tasty_bytes_dbt_db.public.tasty_bytes') AS 'state'" \
+  -c <connection> --database tasty_bytes_dbt_db --schema public \
+  tasty_bytes_ci \
+  build --target dev --state ./imports/state --defer --select state:modified+
+```
+
+Here's what the command does:
+
+- Imports the artifacts of the last successful run of the `tasty_bytes` production object and mounts them at `./imports/state`
+- Compares your branch against that state with `--state` and selects the changed models and everything downstream with `state:modified+`
+- Resolves unchanged upstream models to their production versions with `--defer`, so they aren't rebuilt
+
+You should see only `sales_data_by_truck` and its downstream models in the output.
+
+> **Important:** `IMPORTS` only mounts the files. dbt uses them only when `--state` points at the mounted path, and `--defer` needs `--state` too.
+
+### Automate it with GitHub Actions
+
+Let's run the same commands on every pull request. Save the following workflow as **.github/workflows/dbt-slim-ci.yml** in your repository. It authenticates to Snowflake with OpenID Connect (OIDC), so there is no password to store. The **ci_cd_setup.sql** script in the setup folder of the example repository creates a GitHub service user for this.
+
+```yaml
+name: dbt Slim CI
+on:
+  pull_request:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  SNOWFLAKE_ACCOUNT: ${{ vars.SNOWFLAKE_ACCOUNT }}
+  SNOWFLAKE_USER: ${{ vars.SNOWFLAKE_USER }}
+  SNOWFLAKE_AUTHENTICATOR: WORKLOAD_IDENTITY
+
+jobs:
+  slim-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Snowflake CLI
+        run: pip install "snowflake-cli>=3.28.0"
+
+      - name: Deploy the PR as a CI object
+        run: |
+          snow dbt deploy tasty_bytes_ci \
+            --source ./tasty_bytes_dbt_demo \
+            --database tasty_bytes_dbt_db \
+            --schema public \
+            --no-auto-compile
+
+      - name: Build only changed models
+        run: |
+          snow dbt execute \
+            --import "SYSTEM\$DBT_GET_LAST_SUCCESSFUL_RUN_TARGET('tasty_bytes_dbt_db.public.tasty_bytes') AS 'state'" \
+            --database tasty_bytes_dbt_db --schema public \
+            tasty_bytes_ci \
+            build --target dev --state ./imports/state --defer --select state:modified+
+```
+
+Here's what the workflow does:
+
+- Installs the Snowflake CLI on the runner. dbt doesn't run on the runner. The run happens in Snowflake.
+- Deploys the pull request as the `tasty_bytes_ci` object without auto compile, which keeps the object lightweight
+- Runs a Slim CI build that validates only the changed slice of the DAG
+
+On merge to your main branch, add a second job that runs `snow dbt deploy tasty_bytes` against the production object. Redeploy without `--force`, because `--force` removes run history, and Slim CI relies on that history to find the last production run.
+
+<!-- ------------------------ -->
+## Orchestrate with Pipeline Builder
+
+> **Note:** Pipeline Builder is in Public Preview. Check the [documentation](https://docs.snowflake.com/user-guide/data-engineering/dbt-projects-on-snowflake) for the current status before you publish or share this lab.
+
+Now that the project is deployed, you can schedule it. Pipeline Builder is a guided way to schedule and monitor a deployed dbt project object. It is backed by Snowflake task graphs, so there is no extra scheduler to license, secure, or patch.
+
+### Schedule the project
+
+Let's create a schedule to regularly run our dbt project.
+
+1. Navigate to the **Project Details** tab
+2. Open the **Schedules** dropdown and click **+ Create new**
+3. Under **Task name**, enter `tasty_bytes_hourly_run`
+4. Keep **Role** set to `TB_DBT_ROLE` and select warehouse `TASTY_BYTES_DBT_WH`
+5. Keep **Trigger** set to **Schedule**, and set **Frequency** to **Hourly**
+6. Set **Operation** to **Run** and keep **Profile** set to **Project default**
+7. Click **Create**
+
+You can also schedule from your workspace: select the calendar icon next to the dbt project menu to see existing schedules, and then select **+ Create new**.
 
 ![create-schedule](assets/dbt-create-schedule.png)
 
 ![create-task](assets/create-schedule.png)
 
-#### Complex Tasks and Alerts
+> **Note:** Teams that already use Airflow or Dagster can keep them. Those tools can execute dbt project objects through the Snowflake CLI with `snow dbt execute`.
 
-We can create more complex task structure with the script below. It creates a task DAG and alerts us when there is a test failure. Copy the script below <a href="https://app.snowflake.com/_deeplink/#/workspaces?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">into a new SQL file</a> and run the commands one by one. Note the alert will fail unless you have verified your email. To verify your email, click on the user icon in the bottom left of the screen > profile > enter your email > click the link in your email.  
+### Optional - Orchestrate with Tasks SQL
 
-Note: This script assumes you have added dbt tests.
+If you prefer to manage your pipeline as code, or you need more advanced task structure, you can create the same orchestration with SQL. Tasks and task graphs run dbt on the warehouse you already use, with triggers, branching, retry and suspend, and alerts.
+
+The script below creates a task graph that runs the project and then tests it, and sends an alert when a task fails. Copy the script <a href="https://app.snowflake.com/_deeplink/#/workspaces?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">into a new SQL file</a> and run the commands one by one. Note the alert will fail unless you have verified your email. To verify your email, click on the user icon in the bottom left of the screen > profile > enter your email > click the link in your email.  
+
+> **Note:** This script assumes you have added dbt tests.
 
 ```sql
 USE WAREHOUSE tasty_bytes_dbt_wh;
-USE ROLE accountadmin;
+USE ROLE TB_DBT_ROLE;
 
 CREATE OR REPLACE TASK tasty_bytes_dbt_db.public.dbt_run_task
 	WAREHOUSE=TASTY_BYTES_DBT_WH
@@ -408,65 +769,111 @@ THEN
 EXECUTE ALERT tasty_bytes_dbt_db.public.dbt_alert;
 ```
 
-### Monitor dbt Projects
+<!-- ------------------------ -->
+## Monitor dbt Projects
 
-#### Run history across projects
+Everything you need to debug a run is in one place: the DAG, logs, and OpenTelemetry traces for every execution, plus programmatic access to build artifacts.
 
-To see how runs are going across your projects, go to <a href="https://app.snowflake.com/_deeplink/#/compute/history/dbt?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Transformation > dbt Projects</a> and select the Run History tab. It summarizes runs across your projects, showing each project's last command, last run status, when it last ran, and how many previous runs succeeded or failed. Filter by Database `TASTY_BYTES_DBT_DB` to focus on this lab.
+### Run history across projects
+
+To see how runs are going across your projects, go to <a href="https://app.snowflake.com/_deeplink/#/compute/history/dbt?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Transformation > dbt Projects</a> and select the **Run History** tab. It summarizes runs across your projects, showing each project's last command, last run status, when it last ran, and how many previous runs succeeded or failed. Filter by Database `TASTY_BYTES_DBT_DB` to focus on this lab.
 
 ![dbt-projects-run-history](assets/dbt-projects-run-history.png)
 
-#### Run history for a project
+### Run history for a project
 
-To see every run of a single project, open `TASTY_BYTES` in Catalog and select the Run History tab. It charts runs over time by status and lists each run's command, status, start time, dbt version, and writeback setting. Use the Command and Run status filters to narrow the list. You can also view the status of running tasks in <a href="https://app.snowflake.com/_deeplink/#/compute/history/tasks?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Transformation > Task History</a>.
+To see every run of a single project, open `TASTY_BYTES` in Catalog and select the **Run History** tab. It charts runs over time by status and lists each run's command, status, start time, dbt version, and writeback setting. Use the **Command** and **Run status** filters to narrow the list. You can also view the status of running tasks in <a href="https://app.snowflake.com/_deeplink/#/compute/history/tasks?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">Transformation > Task History</a>.
 
 ![run-history](assets/run-history.png)
 
 ### Query History
 
-Each dbt run is a single `EXECUTE DBT PROJECT` query, so you can inspect any individual run in Query History. From the project's Run History tab, select a run to open its query details.
+Each dbt run is a single `EXECUTE DBT PROJECT` query, so you can inspect any individual run in Query History. From the project's **Run History** tab, select a run to open its query details.
 
-The Query details tab shows the SQL text that ran, followed by a dbt Run table listing every model with its start time, duration, and status. Sort by Duration to find the slowest models. The Details pane on the right shows the run's warehouse, duration, and the task that triggered it, in this case `tasty_bytes_hourly_run`.
+The **Query details** tab shows the SQL text that ran, followed by a dbt Run table listing every model with its start time, duration, and status. Sort by **Duration** to find the slowest models. The Details pane on the right shows the run's warehouse, duration, and the task that triggered it, in this case `tasty_bytes_hourly_run`.
 
 ![query-history-1](assets/query-history-1.png)
 
-Scroll down to see the dbt Output, the full dbt log for the run. Select Download Build Artifacts to get the run's artifacts, such as `manifest.json`, for local debugging.
+Scroll down to see the dbt Output, the full dbt log for the run. Select **Download Build Artifacts** to get the run's artifacts, such as `manifest.json`, for local debugging.
 
 ![query-history-2](assets/query-history-2.png)
-
 
 ### Query Telemetry
 
 dbt projects in Snowflake integrate with [Tracing and Logging](https://docs.snowflake.com/en/developer-guide/logging-tracing/logging-tracing-overview), allowing you to easily monitor and debug dbt projects. Tracing follows the OpenTelemetry standard and allows you to keep logs within a single platform. 
 
-To view the trace for a run, select the Query telemetry tab on the same query. Each span shows how long it took, from the task graph and task that triggered the run, down to each dbt model and the individual SQL statements it ran. Expand a model to see where its time went, and use the Span Type filter or the legend to focus on a specific type. The Event Table at the top shows your account's active event table.
+To view the trace for a run, select the **Query telemetry** tab on the same query. Each span shows how long it took, from the task graph and task that triggered the run, down to each dbt model and the individual SQL statements it ran. Expand a model to see where its time went, and use the **Span Type** filter or the legend to focus on a specific type. The **Event Table** at the top shows your account's active event table.
 
 ![query-telemetry](assets/query-telemetry.png)
 
 ### Cost Monitoring
 
-Snowflake makes it easy to monitor usage across your account. To view consumption, go to Admin > Cost Management > Consumption Tab. Depending on your setup, you can create a dedicated warehouse to run dbt jobs to allow easy monitoring. Filter by Service Type Warehouse and select `TASTY_BYTES_DBT_WH` to see the credits your dbt runs used and the queries behind them. 
+Snowflake makes it easy to monitor usage across your account. To view consumption, go to **Admin > Cost Management > Consumption** tab. Depending on your setup, you can create a dedicated warehouse to run dbt jobs to allow easy monitoring. Filter by Service Type **Warehouse** and select `TASTY_BYTES_DBT_WH` to see the credits your dbt runs used and the queries behind them. 
 
 Additionally, you are able to build [resource monitors](https://docs.snowflake.com/en/user-guide/resource-monitors) and alerts based on warehouse consumption. 
 
 ![cost-management](assets/cost-management.png)
 
+<!-- ------------------------ -->
+## Build with Cortex Code
 
+You can also develop and run dbt projects with an AI assistant. Cortex Code Desktop includes a dbt-projects-on-snowflake skill that knows how to scaffold `env.yml`, deploy a project, set up Slim CI, and schedule runs. Cortex Code Desktop also offers a Snowflake-managed dbt mode, available in preview, that runs your project on Snowflake Workspaces infrastructure with no local dbt or Python install, no extra license, and no per-user fee.
+
+Try asking Cortex Code:
+
+```text
+Deploy my dbt project to tasty_bytes_dbt_db.public as tasty_bytes, then schedule a run every hour with a test step after it.
+```
+
+<!-- ------------------------ -->
+## Clean Up
+
+When you are finished, remove the objects you created. Suspend the tasks first so they stop consuming credits.
+
+```sql
+USE ROLE accountadmin;
+
+ALTER TASK IF EXISTS tasty_bytes_dbt_db.public.dbt_test_task SUSPEND;
+ALTER TASK IF EXISTS tasty_bytes_dbt_db.public.dbt_run_task SUSPEND;
+DROP TASK IF EXISTS tasty_bytes_dbt_db.public.dbt_test_task;
+DROP TASK IF EXISTS tasty_bytes_dbt_db.public.dbt_run_task;
+DROP TASK IF EXISTS tasty_bytes_dbt_db.public.tasty_bytes_hourly_run;
+DROP ALERT IF EXISTS tasty_bytes_dbt_db.public.dbt_alert;
+
+DROP DBT PROJECT IF EXISTS tasty_bytes_dbt_db.public.tasty_bytes_ci;
+DROP DBT PROJECT IF EXISTS tasty_bytes_dbt_db.public.tasty_bytes;
+
+DROP DATABASE IF EXISTS tasty_bytes_dbt_db;
+DROP WAREHOUSE IF EXISTS tasty_bytes_dbt_wh;
+DROP INTEGRATION IF EXISTS dbt_access_integration;
+DROP INTEGRATION IF EXISTS tb_dbt_git_api_integration;
+
+-- Drop the role created for this Quickstart
+DROP ROLE IF EXISTS TB_DBT_ROLE;
+```
+
+<!-- ------------------------ -->
 ## Conclusion And Resources
 
-Congratulations! You've successfully completed the "Getting Started with dbt Projects on Snowflake" lab. You now understand how dbt Core on Snowflake enables you to define, test, and deploy SQL transformations using familiar Snowflake features. You've learned how Snowflake's native integration with Git repositories and CLI commands support CI/CD workflows for your data pipelines.
+Congratulations! You've completed the "Exploring dbt Projects on Snowflake" lab. You ran standard dbt on Snowflake with no rewrite, configured environments in one version-controlled file, explored column-level lineage, built on open Iceberg storage, validated changes with Slim CI, and scheduled and monitored your project, all in one platform.
 
 If you want to learn more about dbt Projects on Snowflake, check out the [official documentation](https://docs.snowflake.com/user-guide/data-engineering/dbt-projects-on-snowflake).
 
 ### What You Learned
 - How to use Workspaces, Snowflake's file-based IDE that integrates with dbt
-- How to pull a remote dbt project into Workspaces
-- How dbt Projects can be run, edited, and deployed within Snowflake
-- How to deploy and orchestrate dbt Projects from within Snowflake
+- How to configure dev and prod environments, per-developer schemas, and Snowflake Secrets with `env.yml`
+- How to run the same project on dbt Core v1 and dbt 2.0
+- How to follow a column upstream and downstream with column-level lineage
+- How to materialize a dbt model as an Apache Iceberg table and read it from another engine
+- How to publish a semantic view from your dbt project
+- How to deploy a dbt project and schedule it with Pipeline Builder or Tasks
+- How to validate only changed models with Slim CI and defer
+- How to monitor runs with run history, query history, and OpenTelemetry traces
 
 ### Related Resources
 - [dbt Projects on Snowflake Documentation](https://docs.snowflake.com/user-guide/data-engineering/dbt-projects-on-snowflake)
+- [dbt Projects on Snowflake Best Practices](https://docs.snowflake.com/en/user-guide/data-engineering/dbt-projects-on-snowflake-best-practices)
+- [CI/CD for dbt Projects on Snowflake](https://docs.snowflake.com/en/user-guide/tutorials/dbt-projects-on-snowflake-ci-cd-tutorial)
 - [GitHub Repository: getting-started-with-dbt-on-snowflake](https://github.com/Snowflake-Labs/getting-started-with-dbt-on-snowflake)
-- [dbt Core Documentation](https://docs.getdbt.com/)
+- [dbt Documentation](https://docs.getdbt.com/)
 - [Semantic View Blog](https://www.snowflake.com/en/engineering-blog/dbt-semantic-view-package/)
-
