@@ -1,4 +1,4 @@
-author: Charlie Hammond, Vino Duraisamy
+author: Charlie Hammond, Vino Duraisamy, Uche Nkadi
 id: dbt-projects-on-snowflake
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/external-collaboration
 language: en
@@ -36,7 +36,7 @@ You pay only for warehouse compute. There are no per-seat, per-model, or per-run
 ### What You'll Learn
 - How to use Workspaces, Snowflake's file-based IDE that integrates with dbt
 - How to configure dev and prod environments with a version-controlled `env.yml`
-- How to run the same project on dbt Core or dbt 2.0
+- (Optional) How to try the same project on dbt 2.0
 - How to explore column-level lineage in the dbt DAG
 - How to materialize a model as an Apache Iceberg table
 - How to deploy, schedule, and monitor a dbt project with Tasks and OpenTelemetry traces
@@ -268,7 +268,7 @@ tasty_bytes:
 
 ![profiles](assets/profiles.png)
 
-### dbt compile
+### Compile the project
 
 We will now run `dbt compile`. From the command list, select **Compile**, and then select the execute button. To set additional flags or an external access integration before you run a command, select the down arrow next to the execute button.
 
@@ -276,7 +276,7 @@ We will now run `dbt compile`. From the command list, select **Compile**, and th
 
 Select **Advanced** in that window to see more options for the run:
 
-- **Version:** Choose which dbt version runs the command, for example `dbt 1.12.3` or dbt 2.0.
+- **Version:** Choose which dbt version runs the command. This lab uses `dbt 1.12.3` throughout.
 - **Override Environment Variables:** Replace individual environment variables for this run only.
 - **Defer to Production:** Resolve models you haven't built in development to their existing production versions, so you can run part of your project without rebuilding everything upstream.
 
@@ -292,13 +292,15 @@ You can also view the DAG to see how models interact with one another. In the pa
 
 ![view-dag](assets/view-dag.png)
 
-### dbt run
+### Run the project
 
 Let's now run the project to pull data through our pipeline. From the dbt toolbar, select **run** from the dropdown, and click the play button. Because the default environment is **dev**, the models build in your own schema, `DEV_<YOUR_USERNAME>`. Once this completes, we have data in our marts tables!
 
-### Run with dbt 2.0
+### Optional - Try dbt 2.0
 
-dbt 2.0, formerly Fusion, is included with your Snowflake account at no additional license cost, and nothing forces you to upgrade. You pick the dbt version per run, so you can try it on the project you already have.
+> **Note:** This step is optional. The rest of this lab runs on dbt Core 1.12.3, so you can skip it and come back when your team is ready to evaluate dbt 2.0.
+
+dbt 2.0, formerly Fusion, is included with your Snowflake account at no additional license cost, and nothing forces you to upgrade. Moving a project from dbt Core to dbt 2.0 is a migration: some project files need updates, and not every package is compatible yet. This step shows what that looks like on a small project. For a full migration, see [Choosing a dbt version](https://docs.snowflake.com/en/user-guide/data-engineering/dbt-projects-on-snowflake-best-practices).
 
 dbt 2.0 validates YAML more strictly than dbt Core and rejects older syntax that dbt Core only warns about. Before switching, update **tasty_bytes_dbt_demo/models/staging/__sources.yml** in two places:
 
@@ -329,7 +331,7 @@ dbt 2.0 validates YAML more strictly than dbt Core and rejects older syntax that
       loaded_at_field: ORDER_TS
 ```
 
-The new syntax also works on dbt Core 1.12.3, so you keep one project for both versions. Older dbt Core versions such as 1.9.4 reject the `arguments` key, so use dbt Core 1.12.3 for your dbt Core runs from here on.
+The new syntax also works on dbt Core 1.12.3, so the rest of the lab keeps working after this change. Older dbt Core versions such as 1.9.4 reject the `arguments` key.
 
 Now run the project on dbt 2.0:
 
@@ -337,13 +339,13 @@ Now run the project on dbt 2.0:
 2. Under **Version**, choose dbt 2.0.0.
 3. Select **run** and execute.
 
-The same models now run on both dbt Core 1.12.3 and dbt 2.0. To switch back, select `1.12.3` from the same menu.
+The same models run on dbt 2.0. When you're done, set **Version** back to `1.12.3` for the rest of the lab.
 
 > **Note:** Your account may also list earlier `2.0.0-preview` builds. Use the **Version** menu in your workspace, or `SELECT SYSTEM$SUPPORTED_DBT_VERSIONS();`, to see the exact builds available.
 
 ### Optional - dbt deps
 
-> **Note:** dbt deps requires an [External Access Integration](https://docs.snowflake.com/en/developer-guide/external-network-access/creating-using-external-network-access), which is not supported in Snowflake trial accounts.
+> **Note:** dbt deps requires an external access integration, which is not supported in Snowflake trial accounts. For how dbt dependencies work on Snowflake, see [Understand dependencies for dbt Projects on Snowflake](https://docs.snowflake.com/en/user-guide/data-engineering/dbt-projects-on-snowflake-dependencies).
 
 First we need to create the External Access Integration to download the dbt_utils package we will use for testing. Run the following in a new SQL file in your workspace. 
 
@@ -383,19 +385,44 @@ From the dbt toolbar, you get dropdowns for the project, target, and command. Cl
 
 ![dbt-deps](assets/dbt-deps.png)
 
-#### Store a Git token as a Snowflake Secret
+#### Optional - Install private Git packages with a Snowflake Secret
 
-If your packages live in a private Git repository, store the token as a Snowflake Secret instead of in the repo. Create the secret, then uncomment the `secrets` block in the **dev** environment of **env.yml**.
+The packages above are public, so they don't need credentials. If your team also imports a private Git package, such as shared macros or another team's dbt project, `dbt deps` needs a Git access token. Instead of putting the token in the repo, store it in a Snowflake Secret and expose it through **env.yml**.
+
+1. **Create a read-only token in your Git provider.** For GitHub, create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) scoped to the private repository with the **Contents: Read-only** permission.
+
+2. **Store the token in a Snowflake Secret.** Secrets used in **env.yml** must be `GENERIC_STRING` secrets, and the role that runs dbt needs `READ` on the secret:
 
 ```sql
 CREATE OR REPLACE SECRET tasty_bytes_dbt_db.integrations.tb_dbt_git_secret
   TYPE = GENERIC_STRING
-  SECRET_STRING = '<your_git_token>';
+  SECRET_STRING = '<your_read_only_git_token>';
 
 GRANT READ ON SECRET tasty_bytes_dbt_db.integrations.tb_dbt_git_secret TO ROLE TB_DBT_ROLE;
 ```
 
-Snowflake exposes the token to `packages.yml` as the masked variable `DBT_ENV_SECRET_GIT_TOKEN`, which you reference with `env_var()`. Access is governed by the same RBAC model as the rest of your project. When an environment has a `secrets` block, the run needs an external access integration whose `ALLOWED_AUTHENTICATION_SECRETS` includes the secret.
+3. **Let the external access integration reach your Git host and use the secret.** Run this as ACCOUNTADMIN:
+
+```sql
+ALTER NETWORK RULE tasty_bytes_dbt_db.public.dbt_network_rule
+  SET VALUE_LIST = ('hub.getdbt.com', 'codeload.github.com', 'github.com');
+
+ALTER EXTERNAL ACCESS INTEGRATION dbt_access_integration
+  SET ALLOWED_AUTHENTICATION_SECRETS = all;
+```
+
+Setting `ALLOWED_AUTHENTICATION_SECRETS = all` doesn't grant access to any secret. A run can only use secrets its role has `READ` on, and only send them to hosts in the network rule.
+
+4. **Inject the secret in env.yml.** Uncomment the `secrets` block in the **dev** environment. Snowflake injects the token as the masked variable `DBT_ENV_SECRET_GIT_TOKEN`, so it shows as `****` in logs.
+
+5. **Reference the token in packages.yml.** Add your private package, pinned to a full commit ID:
+
+```yml
+  - git: "https://{{ env_var('DBT_ENV_SECRET_GIT_TOKEN') }}@github.com/<your-org>/<your-private-repo>.git"
+    revision: <full_commit_sha>
+```
+
+Run `dbt deps` again with `DBT_ACCESS_INTEGRATION` selected. When an environment has a `secrets` block, every command run in that environment needs the external access integration, so comment the block out again if you don't use private packages. For more detail, see [Use SQL environment variables and private Git packages](https://docs.snowflake.com/en/user-guide/data-engineering/dbt-projects-on-snowflake-environment-variables).
 
 ### Optional - dbt test
 
@@ -437,12 +464,19 @@ Standard dbt + Apache Iceberg + Apache Ossie (incubating) = an interoperable sta
 
 ### Materialize a mart as an Iceberg table
 
-Let's materialize the `sales_data_by_truck` mart as an Iceberg table. Iceberg materializations are supported from dbt 1.11.11. Snowflake-managed Iceberg storage works with dbt 2.0, so for this step select dbt 2.0 under **Advanced > Version**. If you want to use dbt Core v1 instead, you need your own [external volume](https://docs.snowflake.com/en/sql-reference/sql/create-external-volume) and must set `external_volume` in the config below.
+Let's materialize the `sales_data_by_truck` mart as an Iceberg table, with the Parquet data and Iceberg metadata stored in your own object storage. Iceberg materializations are supported from dbt 1.11.11, so this step stays on dbt Core 1.12.3.
 
-Add this config to the top of **sales_data_by_truck.sql**:
+On dbt Core, Iceberg tables need an [external volume](https://docs.snowflake.com/en/user-guide/tables-iceberg-configure-external-volume) that points to a bucket in your cloud storage (Amazon S3, Google Cloud Storage, or Azure). Ask your Snowflake admin to create one, or follow the linked guide, then grant the lab role access to it:
 
 ```sql
-{{ config(materialized='table', table_format='iceberg') }}
+-- Run as ACCOUNTADMIN, or as the role that owns the external volume
+GRANT USAGE ON EXTERNAL VOLUME <your_external_volume> TO ROLE TB_DBT_ROLE;
+```
+
+Add this config to the top of **sales_data_by_truck.sql**, replacing `<your_external_volume>` with your external volume name:
+
+```sql
+{{ config(materialized='table', table_format='iceberg', external_volume='<your_external_volume>') }}
 ```
 
 Iceberg tables store timestamps with microsecond precision, but `date_trunc` returns nanosecond precision (`TIMESTAMP_NTZ(9)`). Cast the `sales_month` column in the same file:
@@ -454,8 +488,7 @@ Iceberg tables store timestamps with microsecond precision, but `date_trunc` ret
 Run the model:
 
 1. From the toolbar, select **run**.
-2. Select the down arrow, and under **Advanced**, set **Version** to dbt 2.0.
-3. Set the arguments to `run --select sales_data_by_truck` and execute.
+2. Select the down arrow, set the arguments to `run --select sales_data_by_truck`, and execute.
 
 Verify that the table is an Iceberg table:
 
@@ -463,9 +496,7 @@ Verify that the table is an Iceberg table:
 SHOW ICEBERG TABLES LIKE 'SALES_DATA_BY_TRUCK' IN DATABASE tasty_bytes_dbt_db;
 ```
 
-You should see one row for the model in your dev schema, with `SNOWFLAKE_MANAGED` as the external volume.
-
-> **Important:** dbt Core v1 can't create Snowflake-managed Iceberg tables. If you keep this config, run `sales_data_by_truck` on dbt 2.0, including in scheduled runs and Slim CI. Otherwise, remove the config line after this step so the model builds as a regular table on dbt Core.
+You should see one row for the model in your dev schema, with your external volume in the `external_volume_name` column.
 
 ### Read it from another engine
 
@@ -575,7 +606,7 @@ Now that we have updated and validated our dbt project, let's deploy it so we ca
 3. Under **Select location**, select database `tasty_bytes_dbt_db` and schema `public`
 4. Under **Select or create dbt project**, select **Create dbt project**
 5. Under **Enter Name**, enter `tasty_bytes`
-6. Under **Version**, choose dbt `1.12.3` (or dbt 2.0.0). New dbt project objects default to an older dbt Core version that doesn't accept the YAML syntax from the dbt 2.0 step.
+6. Under **Version**, choose dbt `1.12.3`. New dbt project objects otherwise default to an older dbt Core version.
 7. (Optional) Set a **Default Target** and a **Default Environment**. Set the default environment to `prod` so scheduled runs use the production settings in **env.yml**.
 8. (Optional) Under **External Access Integration**, select `DBT_ACCESS_INTEGRATION`, the integration you created earlier. This is only needed if your project runs `dbt deps`
 
@@ -666,7 +697,7 @@ You should see only `sales_data_by_truck` and its downstream models in the outpu
 
 > **Important:** `IMPORTS` only mounts the files. dbt uses them only when `--state` points at the mounted path, and `--defer` needs `--state` too.
 
-> **Note:** State comes from the object's most recent successful run, whatever target or environment it used. Run only production builds on the production object so Slim CI always compares against production. If you kept the Iceberg config on `sales_data_by_truck`, add `--dbt-version 2.0.0` to the `snow dbt execute` command.
+> **Note:** State comes from the object's most recent successful run, whatever target or environment it used. Run only production builds on the production object so Slim CI always compares against production.
 
 ### Automate it with GitHub Actions
 
@@ -906,7 +937,7 @@ If you want to learn more about dbt Projects on Snowflake, check out the [offici
 ### What You Learned
 - How to use Workspaces, Snowflake's file-based IDE that integrates with dbt
 - How to configure dev and prod environments, per-developer schemas, and Snowflake Secrets with `env.yml`
-- How to run the same project on dbt Core v1 and dbt 2.0
+- (Optional) How to try the same project on dbt 2.0
 - How to follow a column upstream and downstream with column-level lineage
 - How to materialize a dbt model as an Apache Iceberg table and read it from another engine
 - How to publish a semantic view from your dbt project
