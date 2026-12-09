@@ -2,7 +2,7 @@ author: Charlie Hammond, Vino Duraisamy
 id: dbt-projects-on-snowflake
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/external-collaboration
 language: en
-summary: Build, test, deploy, orchestrate, govern, and monitor standard dbt projects on Snowflake with env.yml, dbt 2.0, column-level lineage, Slim CI, and Pipeline Builder.
+summary: Build, test, deploy, orchestrate, govern, and monitor standard dbt projects on Snowflake with env.yml, dbt 2.0, column-level lineage, Slim CI, and Tasks.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
@@ -17,18 +17,16 @@ Same dbt. One platform. Less to manage.
 
 dbt is the standard open source framework for defining, testing, and deploying SQL transformations. With dbt Projects on Snowflake, you run standard dbt (dbt Core v1 and dbt 2.0, formerly Fusion) inside Snowflake. There is no rewrite and no extra license, and the same repository runs locally or Snowflake-managed. You develop, test, deploy, schedule, govern, and monitor the whole pipeline in one place, on open storage.
 
-In this lab, you will work through that full lifecycle with the Tasty Bytes sample project. The architecture below shows how the pieces fit together.
+In this lab, you will work through that full lifecycle with the Tasty Bytes sample project. Here's how the pieces fit together:
 
-```console
-Observe      Run history | Query telemetry (OpenTelemetry traces) | Build artifacts
-Orchestrate  Pipeline Builder | Snowflake Tasks and task graphs | Snowflake CLI (Airflow, Dagster)
-Deploy       dbt project object | Slim CI with snow dbt deploy | Defer to production
-Develop      Workspaces | Snowflake CLI | Cortex Code Desktop
-Runtime      Standard dbt: dbt Core 1.9.4 to 1.12.3 and dbt 2.0
-Engine       Snowflake virtual warehouses (compute-only pricing)
-Storage      Snowflake tables and Apache Iceberg tables in your object storage
-Govern       Horizon Catalog: column-level lineage, semantic views, access control
-```
+- **Develop:** Workspaces, the Snowflake CLI, or Cortex Code Desktop
+- **Runtime:** standard dbt, dbt Core 1.9.4 to 1.12.3 and dbt 2.0
+- **Deploy:** dbt project objects, Slim CI with `snow dbt deploy`, and defer to production
+- **Orchestrate:** Snowflake Tasks and task graphs, or your existing orchestrator through the Snowflake CLI
+- **Observe:** run history, query telemetry with OpenTelemetry traces, and build artifacts
+- **Engine:** Snowflake virtual warehouses
+- **Storage:** Snowflake tables and Apache Iceberg tables in your object storage
+- **Govern:** Horizon Catalog for column-level lineage, semantic views, and access control
 
 You pay only for warehouse compute. There are no per-seat, per-model, or per-run fees.
 
@@ -41,7 +39,7 @@ You pay only for warehouse compute. There are no per-seat, per-model, or per-run
 - How to run the same project on dbt Core or dbt 2.0
 - How to explore column-level lineage in the dbt DAG
 - How to materialize a model as an Apache Iceberg table
-- How to deploy, schedule, and monitor a dbt project with Pipeline Builder, Tasks, and OpenTelemetry traces
+- How to deploy, schedule, and monitor a dbt project with Tasks and OpenTelemetry traces
 - How to validate only changed models in CI with Slim CI and defer
 - How to publish a semantic view from your dbt project
 
@@ -614,7 +612,9 @@ To browse what's in the deployed project, click the **View Overview** dropdown a
 ![project-models](assets/dbt-project-models.png)
 
 <!-- ------------------------ -->
-## Ship with Slim CI
+## Optional - Ship with Slim CI
+
+> **Note:** This step is optional. It uses the Snowflake CLI, and the GitHub Actions part needs your own GitHub repository.
 
 As your project grows, you don't want every pull request to rebuild every model. Slim CI validates only the changed slice of the DAG. Snowflake keeps the state from your last production run, so there is no separate artifact store to manage. Unchanged upstream models resolve to their production versions with `--defer`, which means less warehouse use as your project grows.
 
@@ -722,15 +722,13 @@ Here's what the workflow does:
 On merge to your main branch, add a second job that runs `snow dbt deploy tasty_bytes` against the production object. Redeploy without `--force`, because `--force` removes run history, and Slim CI relies on that history to find the last production run.
 
 <!-- ------------------------ -->
-## Orchestrate with Pipeline Builder
+## Orchestrate with Tasks
 
-> **Note:** Pipeline Builder is in Public Preview. Check the [documentation](https://docs.snowflake.com/user-guide/data-engineering/dbt-projects-on-snowflake) for the current status before you publish or share this lab.
+Now that the project is deployed, you can schedule it with tasks, either from the project details page or with SQL.
 
-Now that the project is deployed, you can schedule it. Pipeline Builder is a guided way to schedule and monitor a deployed dbt project object. It is backed by Snowflake task graphs, so there is no extra scheduler to license, secure, or patch.
+### Create Scheduled dbt Tasks
 
-### Schedule the project
-
-Let's create a schedule to regularly run our dbt project.
+Let's create tasks to regularly run and test our dbt project.
 
 1. Navigate to the **Project Details** tab
 2. Open the **Schedules** dropdown and click **+ Create new**
@@ -748,11 +746,9 @@ You can also schedule from your workspace: select the calendar icon next to the 
 
 > **Note:** Teams that already use Airflow or Dagster can keep them. Those tools can execute dbt project objects through the Snowflake CLI with `snow dbt execute`.
 
-### Optional - Orchestrate with Tasks SQL
+### Complex Tasks and Alerts
 
-If you prefer to manage your pipeline as code, or you need more advanced task structure, you can create the same orchestration with SQL. Tasks and task graphs run dbt on the warehouse you already use, with triggers, branching, retry and suspend, and alerts.
-
-The script below creates a task graph that runs the project and then tests it, and sends an alert when a task fails. Copy the script <a href="https://app.snowflake.com/_deeplink/#/workspaces?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">into a new SQL file</a> and run the commands one by one. Note the alert will fail unless you have verified your email. To verify your email, click on the user icon in the bottom left of the screen > profile > enter your email > click the link in your email.  
+We can create more complex task structure with the script below. It creates a task DAG and alerts us when there is a test failure. Copy the script below <a href="https://app.snowflake.com/_deeplink/#/workspaces?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">into a new SQL file</a> and run the commands one by one. Note the alert will fail unless you have verified your email. To verify your email, click on the user icon in the bottom left of the screen > profile > enter your email > click the link in your email.  
 
 > **Note:** This script assumes you have added dbt tests.
 
@@ -914,7 +910,7 @@ If you want to learn more about dbt Projects on Snowflake, check out the [offici
 - How to follow a column upstream and downstream with column-level lineage
 - How to materialize a dbt model as an Apache Iceberg table and read it from another engine
 - How to publish a semantic view from your dbt project
-- How to deploy a dbt project and schedule it with Pipeline Builder or Tasks
+- How to deploy a dbt project and schedule it with Tasks
 - How to validate only changed models with Slim CI and defer
 - How to monitor runs with run history, query history, and OpenTelemetry traces
 
