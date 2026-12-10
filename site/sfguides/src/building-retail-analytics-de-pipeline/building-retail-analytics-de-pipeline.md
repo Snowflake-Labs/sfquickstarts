@@ -224,7 +224,7 @@ Reference implementation: [`db_connections.py`](https://github.com/Snowflake-Lab
 
 ### 3. Sample Data Setup for MySQL
 
-Load sample data to MySQL database using the provided CSV files in [`sample_data/`](snowflake_retail_pipeline/sample_data/). Run the follow DDL in your MYSQL DB. Ensure you create a database with name retail_db in your MySQL instance.
+Load sample data to MySQL database using the provided CSV files in [`sample_data/`](https://github.com/Snowflake-Labs/sfguide-building-retail-analytics-de-pipeline/tree/main/sample_data). Run the follow DDL in your MYSQL DB. Ensure you create a database with name retail_db in your MySQL instance.
 
 ```sql
 use retail_db

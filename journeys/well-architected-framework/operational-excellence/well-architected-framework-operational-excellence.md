@@ -259,6 +259,14 @@ needs without interference.
   USAGE permission *only* on the INGESTION_WH. This simple step makes it
   impossible for an ingestion process to impact analytics performance.
 
+- **Enforce consistent warehouse settings with DCM Projects:** A
+  [DCM Project](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-overview)
+  can define each warehouse class (for example INGESTION,
+  TRANSFORMATION, ANALYTICS and DATA_SCIENCE) from a template that loops
+  over every warehouse. This enforces the right settings, such as
+  auto-suspend or maximum concurrency, for every warehouse in every
+  environment.
+
 For additional information, review the best practices in [Virtual
 Warehouse
 Considerations](https://docs.snowflake.com/en/user-guide/warehouses-considerations).
@@ -380,7 +388,17 @@ human error.
   definition files rather than manual setup. This includes creating and
   managing databases, schemas, warehouses, roles, users, and resource
   monitors declaratively. This ensures environments are consistent,
-  repeatable, and version-controlled.
+  repeatable, and version-controlled. We recommend the declarative
+  approach as the default for managing Snowflake infrastructure: you
+  describe the desired end state and Snowflake computes the changes
+  needed to reach it, instead of maintaining ordered, imperative
+  scripts. [DCM Projects](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-overview)
+  are the Snowflake-native way to do this and the recommended default
+  for managing Snowflake objects, from databases, warehouses, and roles
+  to pipelines and access policies. For what DCM Projects does not
+  cover, specifically the setup and configuration of accounts and users
+  and integrations with external systems, we recommend the
+  [Snowflake Terraform provider](https://docs.snowflake.com/en/user-guide/terraform).
 
 - **CI/CD for data & applications:** Continuous Integration and
   Continuous Deployment (CI/CD) automates the build, test, and
@@ -418,7 +436,7 @@ successful automation.
 
 | Focus Area | Activities |
 |---|---|
-| Infrastructure as Code (IaC) | - Evaluate and select an IaC tool (e.g., Terraform, Schemachange).<br>- Define and document naming conventions and standards for all Snowflake objects.<br>- Establish a Git repository structure for managing your IaC configurations. |
+| Infrastructure as Code (IaC) | - Evaluate and select a declarative IaC tool (DCM Projects, Terraform).<br>- Prefer declarative definitions of the desired state over imperative, ordered change scripts, as their complexity does not grow as the managed entities change over time.<br>- Define and document naming conventions and standards for all Snowflake objects.<br>- Establish a Git repository structure for managing your IaC configurations. |
 | CI/CD for data & applications | - Choose CI/CD tools (e.g., GitHub Actions, Jenkins, GitLab CI) that integrate with your code repositories.<br>- Define a branching and deployment strategy (e.g., GitFlow) for promoting changes from development to production. |
 | Observability & monitoring | - Identify key metrics for cost, performance, and security that need to be tracked. Evaluate tools for collecting and visualizing data from the Snowflake `ACCOUNT_USAGE` schema.<br>- Define initial alert thresholds for critical events like high credit usage or long-running queries. |
 | Automated governance | - Define your RBAC model and map business roles to Snowflake roles.<br>- Document your data classification standards and corresponding security controls (e.g., masking policies for PII). |
@@ -472,6 +490,30 @@ increase efficiency and capability.
   configurations, and definitions (IaC, CI/CD, etc.) should be stored in
   a version control system like Git. Use pull requests and code reviews
   to manage changes. Decide early on rollback versus fix forward.
+
+- **Adopt a declarative approach as the default:** Manage Snowflake
+  infrastructure by declaring the desired state rather than writing
+  one-off imperative scripts. Declarative definitions are easier to
+  review, reproduce across environments, and reconcile against drift.
+
+- **Apply Software Development Lifecycle (SDLC) best practices with DCM
+  Projects:** [DCM Projects](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-overview)
+  keep Snowflake infrastructure as declarative definitions in Git, so
+  every change is versioned and peer-reviewed. The same definitions,
+  parameterized per environment, are deployed to dev, staging and
+  production. Define your CI/CD pipeline so that it automatically runs
+  DCM PLAN when a change is proposed for review and DCM DEPLOY when it
+  is merged. DCM PLAN previews the exact changes and catches deployment
+  failures before they happen. You can also run checks against the
+  DCM PLAN output to ensure that new code changes do not violate your
+  security and cost guidelines. Each deployment is also kept as an
+  auditable artifact, so you can trace what changed and when, while Git records why.
+  Removing a definition drops the object on the next deployment, so the
+  definition files remain a complete inventory of what the project
+  manages. Projects can be authored in Snowsight Workspaces, the
+  Snowflake CLI, or CoCo. See the
+  [supported object types](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-supported-entities)
+  for current coverage.
 
 - **Empower teams with self-service:** The goal of automation is to
   enable teams (Data Engineering, AI, Analytics) to provision the
@@ -879,7 +921,15 @@ incident occurs to ensure they are ready to respond effectively.
 
 - **Resolution & recovery:** Identify and document potential mitigation
   actions for common incidents. For example, note the exact commands for
-  resizing a warehouse or terminating a query.
+  resizing a warehouse or terminating a query. For a misconfiguration
+  introduced by a recent change to objects managed with DCM Projects,
+  such as a changed grant, warehouse setting, or task schedule, a
+  documented mitigation can be to redeploy the last known-good
+  deployment with `DEPLOY FROM DEPLOYMENT <id>`, after previewing it with
+  `PLAN FROM DEPLOYMENT <id>`, and then revert the change in Git so that
+  the next pipeline deployment does not reapply it. A redeployment
+  reapplies object definitions only and does not undo DML or restore
+  earlier table contents.
 
 - **Root Cause Analysis (RCA):** Create a standardized, blameless
   **post-mortem template** to ensure consistent analysis after an
@@ -1004,9 +1054,16 @@ Centralize incident detection with ACCOUNT_USAGE views
   - LOGIN_HISTORY: To investigate potential access or security-related
     incidents.
 
+  - DCM_DEPLOYMENT_HISTORY: To check whether a recent change touched the
+    affected objects. For objects managed with DCM Projects, this
+    Information Schema table function lists successful and failed
+    deployments with their timestamps, owner role, and query IDs, and
+    the stored deployment artifacts show the exact changeset of each one.
+
 - **Snowflake Tooling**: [ACCOUNT_USAGE
   schema](https://docs.snowflake.com/en/sql-reference/account-usage),
-  Snowsight Dashboards, Snowflake Alerts.
+  Snowsight Dashboards, Snowflake Alerts,
+  [DCM deployment history](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-monitor).
 
 ### Isolate and mitigate performance incidents immediately 
 
@@ -1256,7 +1313,13 @@ documentation alongside the data itself.
 2.  During development, the Data Engineer adds descriptive
     [COMMENT](https://docs.snowflake.com/en/sql-reference/sql/comment)
     metadata to every object and column using COMMENT = '...' in their
-    DDL or COMMENT ON ... IS '...' statements.
+    DDL or COMMENT ON ... IS '...' statements. A DCM project can hold
+    the complete definition of a data product, including its tables,
+    Dynamic Tables, views, grants, and data quality expectations, so
+    the product is reviewed and promoted between environments as one
+    unit. The comments are part of these definitions, which keeps the
+    documentation versioned and deployed together with the objects it
+    describes.
 
 3.  The Chief Enterprise Architect designs a "Data Dictionary" view
     built on the SNOWFLAKE.ACCOUNT_USAGE.COLUMNS view. This view should
@@ -1294,7 +1357,10 @@ based on its classification.
 4.  As part of their CI/CD process, Data Engineers are responsible for
     setting the appropriate tags on tables and columns as they are
     created (e.g., ALTER TABLE ... MODIFY COLUMN email SET TAG pii_level
-    = 'HIGH').
+    = 'HIGH'). With DCM Projects, tags are attached in the definitions
+    with `ATTACH TAG` statements (preview), and every deployment reconciles the
+    declared tag assignments, so a tag removed or changed outside the
+    pipeline is restored on the next deployment.
 
 5.  Snowflake automatically applies the correct masking policy to the
     email column by virtue of the tag, ensuring governance is enforced
@@ -1431,9 +1497,11 @@ for your project.
   testing.
 
 - **Environment management:** Define your environment promotion
-  strategy. Use scripts (e.g., Terraform, SQL) to create role-based
-  access controls and provision separate development, testing, and
-  production databases or schemas.
+  strategy. Use DCM Projects to create role-based access controls and
+  provision separate development, testing, and production databases or
+  schemas, with Terraform for account and user setup. With DCM Projects,
+  each environment is a manifest target with its own project object and
+  owner role, deployed from the same definitions.
 
 - **Observability:** Define key performance indicators (KPIs) for the
   workload. Set up logging standards and choose monitoring tools to
@@ -1551,11 +1619,14 @@ ensures consistency.
   code is merged. This streamlines onboarding and enforces best
   practices automatically.
 
-These CI/CD pipelines will use tools like the [SnowSQL
-CLI](https://docs.snowflake.com/en/user-guide/snowsql) or the
-[Snowflake Connector for
+These CI/CD pipelines can use the
+[Snowflake CLI](https://docs.snowflake.com/en/developer-guide/cicd), Snowflake's first-party
+CI/CD integrations, or the [Snowflake Connector for
 Python](https://docs.snowflake.com/en/developer-guide/python-connector/python-connector)
-to execute scripts and deploy objects against Snowflake environments.
+to deploy objects against Snowflake environments. For DCM Projects, the
+published GitHub Actions run DCM PLAN and DCM DEPLOY and authenticate
+with workload identity federation (OIDC), so the CI system stores no
+long-lived credentials.
 
 ### Adopt GitOps for all Snowflake object management
 
@@ -1564,25 +1635,22 @@ views, roles, grants) can be managed declaratively as code in Git.
 Direct CREATE OR REPLACE commands against production environments should
 be prohibited.
 
-- The SRE and Engineering teams should consider implementing an
-  open-source schema migration tool like
-  [schemachange](https://github.com/Snowflake-Labs/schemachange)
-  within the standard CD pipeline. This tool compares the state of a
-  target database with the state defined in Git and applies only the
-  necessary changes in a versioned, ordered manner.
+- **Declarative management with DCM Projects:** Developers change the
+  `DEFINE` statements of the objects they work on in a feature branch.
+  On every pull request, the CI pipeline runs DCM PLAN against the
+  target environment and posts the changeset to the pull request, so
+  reviewers see the exact object changes the code change will cause, and
+  a failed DCM PLAN blocks the merge. After the merge, the CD pipeline
+  runs DCM DEPLOY through a dedicated service user. See
+  [Collaboration and CI/CD for DCM Projects](https://docs.snowflake.com/en/user-guide/dcm-projects/dcm-projects-cicd).
 
-- Developers and Data Engineers must commit all database object changes
-  as new, version-numbered SQL scripts in a designated folder within
-  their Git repository.
+- **Production access through the pipeline only:** Grant the role that
+  owns production objects only to the service user of the deployment
+  pipeline, not to individual developers, so that production changes
+  can only arrive through a reviewed merge.
 
-- The deployment pipeline, triggered by a merge to the main branch, will
-  automatically execute schemachange to apply these scripts to the
-  target Snowflake environment. This creates a fully auditable and
-  reversible history of every change to your database schema.
-
-This practice provides a robust audit trail for all DDL, DML, and DCL
-statements executed against Snowflake, improving governance and
-simplifying troubleshooting.
+This keeps a reviewable history of every change in Git and records each
+deployment inside Snowflake.
 
 ### Automate quality gates with comprehensive testing
 
@@ -1629,6 +1697,13 @@ high-fidelity testing.
   any new feature branch work. This provides them with a full-scale,
   read-only copy of the production data to develop and test against
   without any risk to the production environment.
+
+- When the objects are managed with DCM Projects, developers deploy their
+  feature branch into an isolated environment through a separate DCM
+  project object, with a templating variable (for example a ticket
+  number) that makes database, warehouse, and role names unique. Each
+  environment is built from the same definitions as production, and a
+  `PURGE` removes all objects of that project when the work is merged.
 
 - A nightly job should be created to automatically tear down cloned
   environments older than a few days to maintain hygiene.
@@ -1965,7 +2040,7 @@ and data pipelines.
   not negatively impact performance.
 
 - **Manage warehouses as code:** Use an Infrastructure-as-Code (IaC)
-  tool like Terraform to manage all virtual warehouse configurations.
+  tool like DCM Projects to manage all virtual warehouse configurations.
   This enforces consistency and allows changes to warehouse sizing or
   scaling policies to go through a peer-reviewed, auditable process.
 
@@ -2030,5 +2105,4 @@ responsibilities.
 <tr><td>Conduct regular FinOps reviews</td><td>A</td><td>R</td><td>C</td><td>C</td><td>I</td><td>C</td></tr>
 <tr><td>Establish a Center of Excellence (CoE)</td><td>A</td><td>R</td><td>C</td><td>C</td><td>C</td><td>C</td></tr>
 </tbody></table>
-
 

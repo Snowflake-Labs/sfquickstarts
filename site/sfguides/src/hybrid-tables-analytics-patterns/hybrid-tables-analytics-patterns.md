@@ -374,7 +374,7 @@ You can now:
 
 - [Streaming and Change Detection Patterns](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/)
 - [Data Management and Operations Patterns](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/)
-- [Architectural Patterns Overview and Decision Matrix](https://www.snowflake.com/en/developers/guides/hybrid-tables-architectural-patterns/)
+- [Getting Started with Hybrid Tables](https://www.snowflake.com/en/developers/guides/getting-started-with-hybrid-tables/)
 - [Best Practices for Hybrid Tables](https://docs.snowflake.com/en/user-guide/tables-hybrid-best-practices)
 - [Tasks Documentation](https://docs.snowflake.com/en/user-guide/tasks-intro)
 - [Dynamic Tables Documentation](https://docs.snowflake.com/en/user-guide/dynamic-tables-about)

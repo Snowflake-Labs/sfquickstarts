@@ -479,7 +479,7 @@ Official Snowflake Guides Resources:
 - [Snowflake Documentation](https://docs.snowflake.com/) - Official Snowflake docs
 
 Example Guides:
-- [Build Business-Ready Queries with Snowflake Semantic Views](build-business-ready-queries-with-snowflake-semantic-views/) - The example guide used in this tutorial
+- [Build Business-Ready Queries with Snowflake Semantic Views](https://www.snowflake.com/en/developers/guides/snowflake-semantic-view-business-ready-queries/) - The example guide used in this tutorial
 
 Example Notebooks:
 - [Snowflake_Semantic_View_Business_Ready_Queries](https://github.com/Snowflake-Labs/snowflake-demo-notebooks/tree/main/Snowflake_Semantic_View_Business_Ready_Queries) - The input notebook that was converted into the Semantic View guide

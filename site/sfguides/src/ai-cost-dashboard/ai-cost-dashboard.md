@@ -102,7 +102,7 @@ Duration: 15
 ## Setup option B (manual): Run the SQL Setup Script
 Duration: 10
 
-1. Download [`setup.sql`](assets/setup.sql) from this guide's assets folder.
+1. Download [`setup.sql`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/setup.sql) from this guide's assets folder.
 2. Connect to your Snowflake account with `SYSADMIN` role (or `ACCOUNTADMIN`).
 3. Open `setup.sql` in a Snowflake worksheet.
 4. (Optional) Modify the configuration at the top:
@@ -125,7 +125,7 @@ This will create:
 ## Setup: Deploy the Streamlit App
 Duration: 5
 
-Upload [`streamlit_app.py`](assets/streamlit_app.py) and [`cortex_ai_costs_model.yaml`](assets/cortex_ai_costs_model.yaml) and create the Streamlit object:
+Upload [`streamlit_app.py`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/streamlit_app.py) and [`cortex_ai_costs_model.yaml`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/cortex_ai_costs_model.yaml) and create the Streamlit object:
 
 ```sql
 CREATE STAGE IF NOT EXISTS {{DATABASE}}.{{SCHEMA}}.STREAMLIT_STAGE;
