@@ -59,9 +59,9 @@ LANGUAGE_SUFFIXES = {
     "kr": "ko",
     "ptbr": "pt_br",
 }
-# The publisher activates a page only when status is exactly "Published", so any
-# other spelling silently leaves the guide unpublished.
-STATUSES = ("Published", "Draft", "Hidden", "Archived")
+# The new site supports only these lifecycle states. In particular, "Hidden" no
+# longer hides a guide and can instead leave it live or produce a 404.
+STATUSES = ("Published", "Draft", "Archived")
 # Above this estimated overlap two guides are the same content under two URLs, which
 # splits search ranking between them. The gap in the corpus is wide: the closest
 # unrelated same-language pair sits near 0.59, so the threshold is not marginal.
