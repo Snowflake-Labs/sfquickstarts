@@ -697,7 +697,7 @@ You should see only `sales_data_by_truck` and its downstream models in the outpu
 
 > **Important:** `IMPORTS` only mounts the files. dbt uses them only when `--state` points at the mounted path, and `--defer` needs `--state` too.
 
-> **Note:** State comes from the object's most recent successful run, whatever target or environment it used. Run only production builds on the production object so Slim CI always compares against production.
+> **Note:** The dbt artifacts come from the object's most recent successful run, whatever target or environment it used. Run only production builds on the production object so Slim CI always compares against production.
 
 ### Automate it with GitHub Actions
 
