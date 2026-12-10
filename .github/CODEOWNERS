@@ -39,3 +39,4 @@ site/sfguides/src/hybrid-tables-architectural-patterns/ @Snowflake-Labs/oltp-mai
 site/sfguides/src/hybrid-tables-operations-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
 site/sfguides/src/hybrid-tables-streaming-patterns/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
 site/sfguides/src/hybrid-tables-monitoring-observability/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers
+site/sfguides/src/hybrid-tables-streams-cdc/ @Snowflake-Labs/oltp-maintainers @Snowflake-Labs/guide-maintainers

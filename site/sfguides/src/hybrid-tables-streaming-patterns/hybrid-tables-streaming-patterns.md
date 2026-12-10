@@ -2,14 +2,14 @@ author: Adam Timm
 id: hybrid-tables-streaming-patterns
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/hybrid-tables
 language: en
-summary: Learn streaming and change detection patterns for Hybrid Tables — real-time ingest with deduplication, watermark-based CDC without Streams, outbound event notifications, and sharded multi-database architectures with Interactive Analytics.
+summary: Learn streaming and change detection patterns for Hybrid Tables — real-time ingest with deduplication, watermark-based change detection that works on any account, outbound event notifications, and sharded multi-database architectures with Interactive Analytics.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 
 <!--
 keywords: hybrid table, streaming, Kafka, ingest buffer, change detection, CDC, watermark, notification, SNS, webhook, Unistore, INSERT OVERWRITE, TRANSIENT, Data Share, serverless task, 30 seconds, Interactive Analytics, Interactive Table, Interactive Warehouse, sharded buffer, multi-database, per-database quota
-related_concepts: Streams limitation, exactly-once delivery, watermark, checkpoint, NOTIFICATION INTEGRATION, SYSTEM$SEND_SNOWFLAKE_NOTIFICATION, INSERT OVERWRITE, TRANSIENT table, Interactive Table, TARGET_LAG, per-database ops quota
+related_concepts: Streams on Hybrid Tables, exactly-once delivery, watermark, checkpoint, NOTIFICATION INTEGRATION, SYSTEM$SEND_SNOWFLAKE_NOTIFICATION, INSERT OVERWRITE, TRANSIENT table, Interactive Table, TARGET_LAG, per-database ops quota
 prerequisite_guides: getting-started-with-hybrid-tables, hybrid-tables-standard-to-hybrid-migration
 skill_level: intermediate
 estimated_time_minutes: 55
@@ -22,12 +22,14 @@ snowflake_features: hybrid_tables, tasks, notification_integrations, data_sharin
 
 > **Note on Production Workloads:** The SQL in this quickstart uses string literals for clarity. Production OLTP workloads should use bound variables (parameterized queries). See [Hybrid Tables Best Practices](https://docs.snowflake.com/en/user-guide/tables-hybrid-best-practices).
 
-Hybrid Tables do not support Streams. If your workload needs change tracking, incremental processing, or real-time event delivery, you need alternative patterns. This guide covers four:
+The patterns in this guide work on every account and cover change tracking, incremental processing, and real-time event delivery. This guide covers four:
 
 1. **HT as Ingest Buffer** — use the HT's PRIMARY KEY for exactly-once deduplication on high-frequency streaming ingest, then flush to a columnar standard table for aggregation and delivery
-2. **Watermark-Based Change Detection** — detect changed rows without Streams using an `updated_at` timestamp watermark
+2. **Watermark-Based Change Detection** — detect changed rows using an `updated_at` timestamp watermark, with no Streams required
 3. **Outbound Event Notifications** — publish events from Hybrid Table data to external systems (SNS, webhooks)
 4. **Sharded Buffer + Interactive Analytics** — split writes across multiple databases to exceed the 16K ops/sec per-database quota, then serve via Interactive Tables for sub-100ms analytical queries
+
+> **Streams on Hybrid Tables:** A stream captures inserts, updates, and deletes directly on a Hybrid Table. Streams on Hybrid Tables are in Private Preview; to try them, contact your account team. See [Change Data Capture on Hybrid Tables with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/). Snowpipe Streaming into Hybrid Tables is not supported.
 
 ### Patterns in This Guide
 
@@ -42,6 +44,7 @@ Hybrid Tables do not support Streams. If your workload needs change tracking, in
 
 - **[Analytics Patterns](https://www.snowflake.com/en/developers/guides/hybrid-tables-analytics-patterns/)** — Task snapshot, Dynamic Tables, MVs, Precomputed KPI serving
 - **[Data Management and Operations](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/)** — Fan-in aggregation, hot/cold tiering, monitoring
+- **[Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/)** — Streams on Hybrid Tables: standard and Iceberg copies, change log
 
 ### Prerequisites
 
@@ -294,7 +297,9 @@ This gives you three query paths in the final architecture:
 <!-- ------------------------ -->
 ## Step 2: Change Detection Without Streams
 
-Streams are not supported on Hybrid Tables. The timestamp watermark pattern detects changed rows using an `updated_at` column.
+The timestamp watermark pattern detects changed rows using an `updated_at` column and works on every account.
+
+> **Streams on Hybrid Tables** capture deletes as well as inserts and updates, with no `updated_at` column. See [Change Data Capture on Hybrid Tables with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/).
 
 ### Create the Orders Table and Mirror
 
@@ -798,7 +803,7 @@ DROP ROLE IF EXISTS HT_STREAMING_QS_ROLE;
 You can now:
 - Use HT PRIMARY KEY as an exactly-once ingest dedup gate for high-frequency streaming
 - Build 30-second serverless Task pipelines with `INSERT OVERWRITE` + TRANSIENT rollup tables
-- Detect changes without Streams using timestamp watermarks
+- Detect changes with timestamp watermarks, or with Streams on Hybrid Tables
 - Publish events to external systems via Notification Integrations
 - Scale beyond the 16K ops/sec per-database quota using sharded multi-database buffers
 - Accelerate analytical queries to sub-100ms using Interactive Tables and Interactive Warehouses
