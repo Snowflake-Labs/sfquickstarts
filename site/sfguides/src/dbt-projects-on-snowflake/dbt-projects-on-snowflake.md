@@ -456,6 +456,8 @@ Now that the project has built once, let's see how data flows through it. Horizo
 
 Column-level lineage answers questions that table-level lineage can't, such as which source column feeds a metric, and which downstream models are affected if you change it. You can also see lineage from **Query History** and the object details page for your tables.
 
+![column-level-lineage](assets/column-level-lineage.png)
+
 <!-- ------------------------ -->
 ## Optional - Build on Apache Iceberg
 
