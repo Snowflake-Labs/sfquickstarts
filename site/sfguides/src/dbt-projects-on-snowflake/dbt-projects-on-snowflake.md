@@ -1,6 +1,6 @@
 author: Charlie Hammond, Vino Duraisamy, Uche Nkadi
 id: dbt-projects-on-snowflake
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/external-collaboration
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/transformation, snowflake-site:taxonomy/snowflake-feature/apache-iceberg
 language: en
 summary: Build, test, deploy, orchestrate, govern, and monitor standard dbt projects on Snowflake with env.yml, dbt 2.0, column-level lineage, Slim CI, and Tasks.
 environments: web
@@ -138,6 +138,9 @@ GRANT SELECT ON FUTURE VIEWS IN DATABASE tasty_bytes_dbt_db TO ROLE TB_DBT_ROLE;
 -- 8. Guide-specific grants
 GRANT EXECUTE TASK ON ACCOUNT TO ROLE TB_DBT_ROLE;
 GRANT CREATE ALERT ON SCHEMA tasty_bytes_dbt_db.public TO ROLE TB_DBT_ROLE;
+-- The alert in the orchestration step is serverless, so its owner needs these
+GRANT EXECUTE ALERT ON ACCOUNT TO ROLE TB_DBT_ROLE;
+GRANT EXECUTE MANAGED ALERT ON ACCOUNT TO ROLE TB_DBT_ROLE;
 
 -- 9. Switch into the role for the rest of the Quickstart
 USE ROLE TB_DBT_ROLE;
@@ -452,8 +455,6 @@ Now that the project has built once, let's see how data flows through it. Horizo
 4. Follow the highlighted path upstream to `raw_pos_order_header`, and downstream to any model that uses it.
 
 Column-level lineage answers questions that table-level lineage can't, such as which source column feeds a metric, and which downstream models are affected if you change it. You can also see lineage from **Query History** and the object details page for your tables.
-
-![column-level-lineage](assets/data-lineage.png)
 
 <!-- ------------------------ -->
 ## Optional - Build on Apache Iceberg
@@ -779,7 +780,22 @@ You can also schedule from your workspace: select the calendar icon next to the 
 
 ### Complex Tasks and Alerts
 
-We can create more complex task structure with the script below. It creates a task DAG and alerts us when there is a test failure. Copy the script below <a href="https://app.snowflake.com/_deeplink/#/workspaces?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">into a new SQL file</a> and run the commands one by one. Note the alert will fail unless you have verified your email. To verify your email, click on the user icon in the bottom left of the screen > profile > enter your email > click the link in your email.  
+We can create more complex task structure with the script below. It creates a task DAG and alerts us when there is a test failure.
+
+The alert sends email through a notification integration. Only ACCOUNTADMIN can create one, so run this first as ACCOUNTADMIN, or send it to your admin. Replace `<YOUR EMAIL HERE>` with your email address, and verify that address first: click on the user icon in the bottom left of the screen > profile > enter your email > click the link in your email.
+
+```sql
+USE ROLE ACCOUNTADMIN;
+
+CREATE NOTIFICATION INTEGRATION IF NOT EXISTS demo_email_notifications_dbt
+  TYPE = EMAIL
+  ENABLED = TRUE
+  ALLOWED_RECIPIENTS = ('<YOUR EMAIL HERE>');
+
+GRANT USAGE ON INTEGRATION demo_email_notifications_dbt TO ROLE TB_DBT_ROLE;
+```
+
+Next, copy the script below <a href="https://app.snowflake.com/_deeplink/#/workspaces?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=dbt-projects-on-snowflake&utm_cta=developer-guides-deeplink" class="_deeplink">into a new SQL file</a> and run the commands one by one. The tasks build the production target, so scheduled runs keep the production state that Slim CI compares against.
 
 > **Note:** This script assumes you have added dbt tests.
 
@@ -790,13 +806,13 @@ USE ROLE TB_DBT_ROLE;
 CREATE OR REPLACE TASK tasty_bytes_dbt_db.public.dbt_run_task
 	WAREHOUSE=TASTY_BYTES_DBT_WH
 	SCHEDULE='60 MINUTES'
-	AS EXECUTE DBT PROJECT "TASTY_BYTES_DBT_DB"."PUBLIC"."TASTY_BYTES" args='run --target dev';
+	AS EXECUTE DBT PROJECT "TASTY_BYTES_DBT_DB"."PUBLIC"."TASTY_BYTES" args='run --target prod';
 
 
 CREATE OR REPLACE TASK tasty_bytes_dbt_db.public.dbt_test_task
 	WAREHOUSE=TASTY_BYTES_DBT_WH
 	AFTER tasty_bytes_dbt_db.public.dbt_run_task
-	AS EXECUTE DBT PROJECT "TASTY_BYTES_DBT_DB"."PUBLIC"."TASTY_BYTES" args='test --target dev';
+	AS EXECUTE DBT PROJECT "TASTY_BYTES_DBT_DB"."PUBLIC"."TASTY_BYTES" args='test --target prod';
 
 -- Run the tasks once
 ALTER TASK tasty_bytes_dbt_db.public.dbt_test_task RESUME;
@@ -922,6 +938,7 @@ DROP DATABASE IF EXISTS tasty_bytes_dbt_db;
 DROP WAREHOUSE IF EXISTS tasty_bytes_dbt_wh;
 DROP INTEGRATION IF EXISTS dbt_access_integration;
 DROP INTEGRATION IF EXISTS tb_dbt_git_api_integration;
+DROP INTEGRATION IF EXISTS demo_email_notifications_dbt;
 
 -- Drop the role created for this Quickstart
 DROP ROLE IF EXISTS TB_DBT_ROLE;
