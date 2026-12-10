@@ -18,7 +18,7 @@ In this guide you build one campaign performance table with one definition of a 
 
 The guide follows the same steps as Part 1 of the blog series *Building a Trusted Campaign Performance Data Product with Snowflake CoCo and Python*. All data is fictional.
 
-> **Note:** CoCo uses large language models, so the code it writes for you will differ from the reference code in this guide. That's expected. The golden test and the SQL checks tell you whether your version is correct, whatever code it contains.
+> **Note:** CoCo uses large language models, so the code it writes for you will differ from the Python shown in this guide. That's expected. The Python in each step is a reference: it's what CoCo produced from the same prompts when we wrote the blog post, so you can see the likely shape of the output. Don't copy it in place of running the prompts. The golden test and the SQL checks tell you whether your version is correct, whatever code it contains.
 
 ### Prerequisites
 
@@ -136,6 +136,21 @@ Rules:
 
 CoCo writes the Python, runs it and tells you what happened.
 
+For reference, our run produced [`first_attempt.py`](https://github.com/Snowflake-Labs/snowpark-python-demos/blob/main/snowpark-python-data-products/part1-transform/first_attempt.py), a single function that reads the three raw tables as Snowpark DataFrames, deduplicates orders, attributes conversions and rolls everything up by day. Its attribution step looked like this:
+
+```python
+# Reference only: CoCo's first attempt from our run. Your code will differ.
+# Attribute each conversion to the latest impression in the prior 7 days
+joined = clean_convs.join(
+    imps,
+    (clean_convs["USER_ID"] == imps["USER_ID"])
+    & (imps["IMPRESSION_TS"] <= clean_convs["CONVERSION_TS_UTC"])
+    & (imps["IMPRESSION_TS"] >= F.dateadd("day", F.lit(-7), clean_convs["CONVERSION_TS_UTC"])),
+)
+```
+
+It looks reasonable, and it runs once the next error is fixed. It's also wrong, which the golden test catches two steps from now.
+
 <!-- ------------------------ -->
 ## Fix the First Error
 
@@ -147,9 +162,20 @@ In the blog run, the first version failed in the time zone conversion:
 The run failed with: invalid identifier 'UTC'. Fix it and tell me what you changed.
 ```
 
-The cause was a time zone name passed as plain text, which Snowpark read as a column name. Your error may be different, or you may not get one. Either way, use the same pattern: paste the exact error and ask for an explanation along with the fix.
+The cause was a time zone name passed as plain text, which Snowpark read as a column name. CoCo's fix in our run was one line, wrapping the name in `F.lit()` so Snowpark treats it as a literal value:
 
-The failing first version is kept in the repository as [`first_attempt.py`](https://github.com/Snowflake-Labs/snowpark-python-demos/blob/main/snowpark-python-data-products/part1-transform/first_attempt.py) if you want to see it.
+```python
+# Reference only: the line CoCo changed in our run.
+# Before: "UTC" is read as a column name -> invalid identifier 'UTC'
+F.to_timestamp_ntz(F.convert_timezone("UTC", F.col("CONVERSION_TS")))
+
+# After: F.lit() marks "UTC" as a literal value
+F.to_timestamp_ntz(F.convert_timezone(F.lit("UTC"), F.col("CONVERSION_TS")))
+```
+
+Your error may be different, or you may not get one. Either way, use the same pattern: paste the exact error and ask for an explanation along with the fix.
+
+The full failing first version is in the repository as [`first_attempt.py`](https://github.com/Snowflake-Labs/snowpark-python-demos/blob/main/snowpark-python-data-products/part1-transform/first_attempt.py).
 
 <!-- ------------------------ -->
 ## Run the Golden Test
@@ -179,7 +205,26 @@ Then go through every rule in my build prompt, tell me which ones the code doesn
 implement, and fix all of them. Re-run the pipeline when you're done.
 ```
 
-In the blog run, G2 failed because the code never converted impression times from Pacific time. An ad at 8pm on Nov 17 looked like it fell just outside the 7-day window. The audit also found rules the first version had skipped. Because each rule is its own step in the Python, the explanation pointed to one place to fix.
+In the blog run, G2 failed because the code never converted impression times from Pacific time. An ad at 8pm on Nov 17 looked like it fell just outside the 7-day window. Because each rule is its own step in the Python, the explanation pointed to one place to fix:
+
+```python
+# Reference only: the G2 fix from our run.
+# Before: impression times used as-is, so Pacific times were compared as if they were UTC
+imps = session.table(f"{SOURCE}.RAW_IMPRESSIONS")
+
+# After: convert from America/Los_Angeles to UTC before any comparison
+imps = session.table(f"{SOURCE}.RAW_IMPRESSIONS").with_column(
+    "IMPRESSION_TS_UTC",
+    F.convert_timezone(F.lit("UTC"), F.col("IMPRESSION_TS"), F.lit(IMPRESSION_ZONE)),
+)
+```
+
+The audit also found rules the first version had skipped:
+
+- It didn't drop or count rows with no `ORDER_ID` or no `CONVERSION_TS`.
+- Its duplicate-order tiebreak stopped at the `web` record, without the earliest-timestamp and lowest-id fallbacks.
+- It replaced the table without keeping existing grants.
+- `report_date` came from the Pacific timestamp, not the UTC date.
 
 Re-run the golden test until every row says `ok`.
 
@@ -210,7 +255,174 @@ From now on, anyone with access can rebuild the table from SQL:
 CALL ADS_DEV.MEASUREMENT.BUILD_CAMPAIGN_PERFORMANCE();
 ```
 
-> **Note:** To skip the CoCo steps, or to compare your result with the reference, run the version that passed in the blog. It's [`build_campaign_performance.py`](https://github.com/Snowflake-Labs/snowpark-python-demos/blob/main/snowpark-python-data-products/part1-transform/build_campaign_performance.py), deployed by [`deploy.py`](https://github.com/Snowflake-Labs/snowpark-python-demos/blob/main/snowpark-python-data-products/part1-transform/deploy.py). Run `pip install snowflake-snowpark-python`, then `python deploy.py`. The script uses the default connection in `~/.snowflake/connections.toml`.
+### Reference: the code that passed
+
+The two files below are what CoCo produced in our run after the audit, shown in full so you can compare them with your own. They're a reference, not a template: your code will be organized differently, and that's fine as long as the golden test and the SQL checks pass.
+
+[`build_campaign_performance.py`](https://github.com/Snowflake-Labs/snowpark-python-demos/blob/main/snowpark-python-data-products/part1-transform/build_campaign_performance.py) is the pipeline. Each business rule from the prompt is its own commented step:
+
+```python
+"""Part 1 (Transform): build one campaign performance table with one definition of a conversion.
+
+Generated by Cortex Code from the prompts in prompts.md (Prompts 3-5). Nobody typed this
+code by hand; it is published as a reference for what the prompts produced. You do not
+need to read or run it to follow the blog post.
+
+What it does, rule by rule (see Prompt 3):
+- One conversion per ORDER_ID: prefer the 'web' record, then the earliest CONVERSION_TS,
+  then the lowest CONVERSION_ID.
+- Drops rows with no ORDER_ID or no CONVERSION_TS, and reports how many were dropped.
+- Credits each conversion to the latest impression for the same USER_ID at or before the
+  purchase and no more than 7 days earlier.
+- Compares everything in UTC. Impressions are logged in America/Los_Angeles.
+- report_date is the UTC date of the impression.
+- Replaces the table on each run but keeps existing grants (COPY GRANTS).
+
+Deploy it as a stored procedure with deploy.py, then run it from SQL:
+    CALL ADS_DEV.MEASUREMENT.BUILD_CAMPAIGN_PERFORMANCE();
+"""
+from snowflake.snowpark import Session, Window
+import snowflake.snowpark.functions as F
+
+SOURCE = "ADS_DEV.MEASUREMENT"
+TARGET = f"{SOURCE}.CAMPAIGN_PERFORMANCE_DAILY"
+IMPRESSION_ZONE = "America/Los_Angeles"
+KEYS = ["REPORT_DATE", "CAMPAIGN_ID", "AUDIENCE_ID"]
+
+
+def build_campaign_performance(session: Session) -> str:
+    # Impressions are logged in Pacific time with no zone; convert to UTC wall-clock time
+    imps = session.table(f"{SOURCE}.RAW_IMPRESSIONS").with_column(
+        "IMPRESSION_TS_UTC",
+        F.convert_timezone(F.lit("UTC"), F.col("IMPRESSION_TS"), F.lit(IMPRESSION_ZONE)),
+    )
+
+    raw_convs = session.table(f"{SOURCE}.RAW_CONVERSIONS")
+    no_order = raw_convs.filter(F.col("ORDER_ID").is_null()).count()
+    no_time = raw_convs.filter(F.col("ORDER_ID").is_not_null() & F.col("CONVERSION_TS").is_null()).count()
+
+    # One row per ORDER_ID: prefer 'web', then the earliest record, then the lowest id
+    convs = (
+        raw_convs.filter(F.col("ORDER_ID").is_not_null() & F.col("CONVERSION_TS").is_not_null())
+        .with_column(
+            "RN",
+            F.row_number().over(
+                Window.partition_by("ORDER_ID").order_by(
+                    F.when(F.col("SOURCE_SYSTEM") == "web", 0).otherwise(1),
+                    F.col("CONVERSION_TS"),
+                    F.col("CONVERSION_ID"),
+                )
+            ),
+        )
+        .filter(F.col("RN") == 1)
+        .with_column(
+            # Store as a timestamp without a zone so comparisons don't depend on the caller's session time zone
+            "CONVERSION_TS_UTC",
+            F.convert_timezone(F.lit("UTC"), F.col("CONVERSION_TS")).cast("timestamp_ntz"),
+        )
+        .drop("RN")
+    )
+
+    # Latest impression for the same user, at or before the purchase and at most 7 days earlier
+    attributed = (
+        convs.join(
+            imps,
+            (convs["USER_ID"] == imps["USER_ID"])
+            & (imps["IMPRESSION_TS_UTC"] <= convs["CONVERSION_TS_UTC"])
+            & (imps["IMPRESSION_TS_UTC"] >= F.dateadd("day", F.lit(-7), convs["CONVERSION_TS_UTC"])),
+        )
+        .with_column(
+            "RN",
+            F.row_number().over(
+                Window.partition_by("ORDER_ID").order_by(
+                    F.col("IMPRESSION_TS_UTC").desc(), F.col("IMPRESSION_ID")
+                )
+            ),
+        )
+        .filter(F.col("RN") == 1)
+        .select("IMPRESSION_ID", "ORDER_ID", "REVENUE")
+    )
+
+    imps_day = imps.with_column("REPORT_DATE", F.to_date("IMPRESSION_TS_UTC"))
+    imp_keys = imps_day.select("IMPRESSION_ID", *KEYS)
+
+    daily_imps = imps_day.group_by(KEYS).agg(F.count("IMPRESSION_ID").alias("IMPRESSIONS"))
+    daily_clicks = (
+        session.table(f"{SOURCE}.RAW_CLICKS")
+        .join(imp_keys, "IMPRESSION_ID")
+        .group_by(KEYS)
+        .agg(F.count("CLICK_ID").alias("CLICKS"))
+    )
+    daily_convs = (
+        attributed.join(imp_keys, "IMPRESSION_ID")
+        .group_by(KEYS)
+        .agg(F.count("ORDER_ID").alias("CONVERSIONS"), F.sum("REVENUE").alias("REVENUE"))
+    )
+
+    result = (
+        daily_imps.join(daily_clicks, KEYS, "left")
+        .join(daily_convs, KEYS, "left")
+        .select(
+            *KEYS,
+            F.col("IMPRESSIONS"),
+            F.coalesce(F.col("CLICKS"), F.lit(0)).alias("CLICKS"),
+            F.coalesce(F.col("CONVERSIONS"), F.lit(0)).alias("CONVERSIONS"),
+            F.coalesce(F.col("REVENUE"), F.lit(0)).alias("REVENUE"),
+        )
+        .with_column("CONVERSION_RATE", F.col("CONVERSIONS") / F.col("IMPRESSIONS"))
+    )
+
+    # Overwrite the table but keep the grants the team already has on it
+    result.write.mode("overwrite").save_as_table(TARGET, copy_grants=True)
+    rows = session.table(TARGET).count()
+    return (
+        f"Wrote {rows} rows. Dropped {no_order} conversion rows with no ORDER_ID "
+        f"and {no_time} with no CONVERSION_TS."
+    )
+
+
+if __name__ == "__main__":
+    # Uses your default connection from ~/.snowflake/connections.toml
+    print(build_campaign_performance(Session.builder.create()))
+```
+
+[`deploy.py`](https://github.com/Snowflake-Labs/snowpark-python-demos/blob/main/snowpark-python-data-products/part1-transform/deploy.py) registers it as a permanent stored procedure and runs it once:
+
+```python
+"""Deploy build_campaign_performance.py as a stored procedure and run it once (Prompt 6).
+
+Generated by Cortex Code. Uses your default connection from ~/.snowflake/connections.toml.
+"""
+from pathlib import Path
+
+from snowflake.snowpark import Session
+from snowflake.snowpark.types import StringType
+
+SCHEMA = "ADS_DEV.MEASUREMENT"
+HANDLER_FILE = Path(__file__).with_name("build_campaign_performance.py")
+
+if __name__ == "__main__":
+    session = Session.builder.create()
+    session.sql(f"CREATE STAGE IF NOT EXISTS {SCHEMA}.CODE_STAGE").collect()
+    session.sproc.register_from_file(
+        file_path=str(HANDLER_FILE),
+        func_name="build_campaign_performance",
+        name=f"{SCHEMA}.BUILD_CAMPAIGN_PERFORMANCE",
+        return_type=StringType(),
+        input_types=[],
+        packages=["snowflake-snowpark-python"],
+        is_permanent=True,
+        stage_location=f"@{SCHEMA}.CODE_STAGE",
+        replace=True,
+    )
+    print("Procedure created.")
+    for row in session.sql(f"DESCRIBE PROCEDURE {SCHEMA}.BUILD_CAMPAIGN_PERFORMANCE()").collect():
+        if row["property"] in ("execute as", "runtime_version"):
+            print(f"  {row['property']}: {row['value']}")
+    print(session.sql(f"CALL {SCHEMA}.BUILD_CAMPAIGN_PERFORMANCE()").collect()[0][0])
+```
+
+> **Note:** To skip the CoCo steps, or to compare your result with the reference, you can run these files directly. Run `pip install snowflake-snowpark-python`, put both files in the same folder, then run `python deploy.py`. The script uses the default connection in `~/.snowflake/connections.toml`.
 
 <!-- ------------------------ -->
 ## Reconcile in SQL
