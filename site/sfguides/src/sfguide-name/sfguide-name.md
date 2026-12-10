@@ -4,7 +4,7 @@ summary: This is a sample Snowflake Guide
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart
 environments: web
 language: en
-status: Hidden 
+status: Draft
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 tags: Getting Started, Data Science, Data Engineering, Twitter 
 
