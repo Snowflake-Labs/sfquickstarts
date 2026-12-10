@@ -865,7 +865,7 @@ To see every run of a single project, open `TASTY_BYTES` in Catalog and select t
 
 Each dbt run is a single `EXECUTE DBT PROJECT` query, so you can inspect any individual run in Query History. From the project's **Run History** tab, select a run to open its query details.
 
-The **Query details** tab shows the SQL text that ran, followed by a dbt Run table listing every model with its start time, duration, and status. Sort by **Duration** to find the slowest models. The Details pane on the right shows the run's warehouse, duration, and the task that triggered it, in this case `tasty_bytes_hourly_run`.
+The **Query details** tab shows the SQL text that ran, followed by a dbt Run table listing every model with its start time, duration, and status. Sort by **Duration** to find the slowest models. The **Details** pane on the right shows the run's warehouse, duration, and the task that triggered it, in this case `tasty_bytes_hourly_run`.
 
 ![query-history-1](assets/query-history-1.png)
 
