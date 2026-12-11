@@ -2,7 +2,7 @@ author: Kevin McGinley
 id: getting-started-with-geospatial-geography
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/snowflake-feature/interactive-analytics, snowflake-site:taxonomy/snowflake-feature/geospatial
 language: en
-summary: Getting Started with Geospatial - Geography 
+summary: Get started with geospatial data in Snowflake: learn the GEOGRAPHY data type, supported formats and geospatial functions on Snowflake Marketplace sample data.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
