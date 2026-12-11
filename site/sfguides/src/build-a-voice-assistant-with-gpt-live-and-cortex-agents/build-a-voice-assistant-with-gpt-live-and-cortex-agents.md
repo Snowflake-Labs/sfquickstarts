@@ -13,8 +13,6 @@ feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 
 > **Note:** `openai-gpt-live-1` is currently in Private Preview. Contact your Snowflake account team to request access.
 
-> **Sample code, not production code.** This app shows how `openai-gpt-live-1` and Cortex Agents fit together. It isn't a supported Snowflake product and isn't hardened for production: review it, and add what your organization needs, before you use it with real data.
-
 A sales rep has two minutes in the car before meeting a doctor. They don't want
 to open a dashboard. They want to ask "Who am I seeing today?" and hear the answer.
 
