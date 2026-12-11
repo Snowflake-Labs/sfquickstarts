@@ -2,7 +2,7 @@ author: Shreya Agrawal
 id: getting-started-with-search-optimization
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform
 language: en
-summary: Quickstart guide for using Search Optimization 
+summary: Speed up point lookup and selective queries with the Snowflake Search Optimization Service: enable it on a table and compare query performance before and after.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

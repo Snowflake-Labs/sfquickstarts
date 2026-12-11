@@ -2,7 +2,7 @@ author: Constantin Stanca
 id: xml-processing-sql
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/industry/financial-services, snowflake-site:taxonomy/product/platform
 language: en
-summary: Snowflake guide on how to process XML with SQL 
+summary: Process XML with SQL in Snowflake: validate, parse, query and generate XML with CHECK_XML, PARSE_XML, XMLGET and TO_XML, using a financial services dataset.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
