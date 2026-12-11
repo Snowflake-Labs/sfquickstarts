@@ -1,7 +1,7 @@
 author: Sahil Walia
 id: sfguide-iceberg-zero-tax-analytics
 language: en
-summary: Eliminate storage, interoperability, and AI access taxes — build Snowflake-managed Iceberg tables, stream live data via SSV2, enforce cross-engine governance with Horizon, read from Databricks, and serve natural-language analytics through a Semantic View and Cortex Agent.
+summary: Build a no-compromise Apache Iceberg architecture on Snowflake: stream data into managed Iceberg tables, govern them with Horizon, read them from Databricks.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/interoperable-storage, snowflake-site:taxonomy/snowflake-feature/apache-iceberg, snowflake-site:taxonomy/snowflake-feature/snowpipe-streaming, snowflake-site:taxonomy/snowflake-feature/horizon, snowflake-site:taxonomy/snowflake-feature/cortex
 environments: web
 status: Published

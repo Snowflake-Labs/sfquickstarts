@@ -1,7 +1,7 @@
 author: Ramkumar Chandrasekaran
 id: cortex-code-control-hub
 language: en
-summary: Build an enterprise governance layer for Snowflake Cortex Code — manage token credits, model access tiers, intelligent rebalancing, responsible AI monitoring, and full observability natively inside Snowflake.
+summary: Govern Snowflake Cortex Code across your company: manage token credits, model access tiers and rebalancing, and monitor use and responsible AI inside Snowflake.
 categories: snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/cortex-code
 environments: web
 status: Published

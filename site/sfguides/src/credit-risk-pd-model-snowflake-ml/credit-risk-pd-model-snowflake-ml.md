@@ -1,6 +1,6 @@
 author: Gayatri Ghanakota
 id: credit-risk-pd-model-snowflake-ml
-summary: Build, govern, and automate a credit risk Probability of Default (PD) model on Snowflake ML, migrated from SAS PROC GRADBOOST, with Feature Store, Experiment Tracking, Model Registry, SHAP explainability, Model Monitors, champion/challenger review, and Task DAGs.
+summary: Migrate a credit risk PD model from SAS to Snowflake ML, with Feature Store, Experiment Tracking, Model Registry, SHAP, model monitors and champion challenger.
 categories: snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/industry/financial-services, snowflake-site:taxonomy/snowflake-feature/model-development
 language: en
 environments: web

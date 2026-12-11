@@ -2,7 +2,7 @@ author: Gilberto Hernandez, Snowflake CoCo
 id: get-started-with-remote-development-snowflake-vscode-extension
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/platform
 language: en
-summary: Connect VS Code or Cursor to a Snowflake-managed dev environment over Remote-SSH, ingest ~1B rows of Tasty Bytes data, enrich with Marketplace weather, and train + log an XGBoost sales-forecasting model – all on Snowflake compute, from your local editor.
+summary: Connect VS Code or Cursor to a Snowflake dev environment over Remote-SSH, load 1B rows of Tasty Bytes data and train an XGBoost forecast on Snowflake compute.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

@@ -1,6 +1,6 @@
 author: Chanin Nantasenamat, Elizabeth Christensen
 id: build-an-agentic-analytics-dashboard-app
-summary: Use Cortex Code to build an agentic analytics dashboard app with Streamlit, Snowflake Postgres, and Cortex AI, then deploy it to Streamlit in Snowflake and Streamlit Community Cloud. No prior app-building experience required.
+summary: Build an agentic dashboard with Cortex Code, Streamlit, Snowflake Postgres and Cortex AI, and deploy it to Streamlit in Snowflake. No experience needed.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/product/applications-and-collaboration,snowflake-site:taxonomy/snowflake-feature/postgres
 environments: web
 status: Published

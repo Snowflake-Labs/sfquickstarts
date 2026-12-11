@@ -1,6 +1,6 @@
 author: Charlie Hammond
 id: getting-started-with-your-first-snowflake-notebook-project
-summary: This solution architecture helps you understand how to use Snowflake Notebooks as a first time user Use pre-installed libraries in Notebooks and add additional packages from package picker Switch between SQL and Python cells in the same notebook Use
+summary: Start your first Snowflake Notebooks project: use pre-installed libraries, add packages, switch between SQL and Python cells, and chart your results.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 language: en

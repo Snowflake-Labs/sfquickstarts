@@ -1,7 +1,7 @@
 author: Srinivasan Kuppusamy
 id: accelerate-data-product-delivery
 language: en
-summary: Learn how to accelerate data product delivery from requirements to production in one sprint using CoCo. Automate design, code generation, governance, and monitoring using an AI agent and a machine-readable data contract. Uses an FSI example but applicable to any industry.
+summary: Deliver a governed data product in one sprint with CoCo: automate design, code, governance and monitoring from a machine-readable data contract.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/product/data-engineering,snowflake-site:taxonomy/snowflake-feature/compliance-security-discovery-governance,snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions,snowflake-site:taxonomy/industry/financial-services
 environments: web
 status: Published

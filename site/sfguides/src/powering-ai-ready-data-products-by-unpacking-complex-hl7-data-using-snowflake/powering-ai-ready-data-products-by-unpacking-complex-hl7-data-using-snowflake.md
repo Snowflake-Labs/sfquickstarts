@@ -2,7 +2,7 @@ author: Rahul Reddy, Sreedhar Bolneni, Jeevan Rag, Cameron Shimmin
 id: powering-ai-ready-data-products-by-unpacking-complex-hl7-data-using-snowflake
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/cortex-ai
 language: en
-summary: Build a unified healthcare intelligence platform that transforms HL7 v2.7 cancer pathology messages into AI-ready data products using Snowflake Cortex AI, OpenFlow, Semantic Views, and Snowflake Intelligence Agents.
+summary: Turn HL7 v2.7 cancer pathology messages into AI-ready data products with Snowflake Cortex AI, Openflow, semantic views and Snowflake Intelligence agents.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

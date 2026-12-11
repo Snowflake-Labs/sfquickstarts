@@ -4,7 +4,7 @@ categories: snowflake-site:taxonomy/solution-center/certification/quickstart, sn
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
-summary: Build AI-enriched data pipelines in Python using Snowflake Cortex AI functions via Ibis, compute vector embeddings with TurboPuffer ANN/hybrid search, analyze review category distributions with Shannon entropy, and install reusable Cortex Code (CoCo) skills — all without writing raw SQL but using Cortex Inference.
+summary: Build AI data pipelines in Python with Cortex AI functions through Ibis, add vector search with TurboPuffer, and install reusable Cortex Code skills, no SQL.
 language: en
 
 

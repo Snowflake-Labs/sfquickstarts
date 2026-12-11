@@ -1,7 +1,7 @@
 author: Jonathan Tao
 id: cortex-agent-ipo-research-assistant
 language: en
-summary: This is a guide to setup a IPO Research Assistant Cortex Agent.  Tools include AI_EXTRACT over SEC S1 Filings, A Semantic View on company information, Cortex Search over market trend PDFs, and Finnhub API for real-time stock information.
+summary: Build an IPO research assistant with Cortex Agents: AI_EXTRACT over SEC S-1 filings, a semantic view, Cortex Search over market PDFs and live stock prices.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/unstructured-data-analysis, snowflake-site:taxonomy/industry/financial-services
 environments: web
 status: Published
