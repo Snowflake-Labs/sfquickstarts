@@ -1,6 +1,6 @@
 author: Hartland Brown
 id: enhance-snowflakes-native-alerting-capabilities-using-alert-hub-framework
-summary: The Alert Hub is a rule-based meta-data driven framework for alerts and notifications. It enhances Snowflake’s native alerting capabilities by adding a UI and support for Jinja templating.
+summary: Extend Snowflake alerts with Alert Hub, a rule-based, metadata-driven framework for alerts and notifications that adds a UI and Jinja templates.
 categories: snowflake-site:taxonomy/solution-center/certification/community-solution
 environments: web
 language: en

@@ -1,7 +1,7 @@
 author: Abhinav Vadrevu
 id: migrate-cortex-analyst-to-cortex-agents
 language: en
-summary: Learn how to upgrade your conversational analytics application from the Cortex Analyst API to the Cortex Agents API for improved accuracy and additional capabilities.
+summary: Migrate a conversational analytics app from the Cortex Analyst API to the Cortex Agents API, and see how Cortex Agent improves accuracy and features.
 categories: snowflake-site:taxonomy/solution-center/ai-ml/quickstart
 environments: web
 status: Published

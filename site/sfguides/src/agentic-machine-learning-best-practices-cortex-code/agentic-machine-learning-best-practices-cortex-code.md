@@ -1,7 +1,7 @@
 author: Doris Lee, Vinay Sridhar, Jeffrey Geevarghese, Lucy Zhu, Krista Rockson
 id: agentic-machine-learning-best-practices-cortex-code
 language: en
-summary: Learn best practices for building end-to-end ML pipelines with Cortex Code, Snowflake's AI coding agent, using natural language prompts - from feature engineering to model deployment and monitoring.
+summary: Best practices for building ML pipelines with Cortex Code and natural language prompts, from feature engineering to model deployment and monitoring.
 categories: snowflake-site:taxonomy/solution-center/ai-ml/quickstart
 environments: web
 status: Published

@@ -1,6 +1,6 @@
 author: Ravi Kumar
 id: build-fwa-detection-platform-cortex-ai
-summary: Build a complete Fraud, Waste, and Abuse detection platform for healthcare claims using Snowflake Cortex AI, Dynamic Tables, Snowflake ML, Cortex Search, Cortex Agents, and Streamlit.
+summary: Build a fraud, waste and abuse detection platform for healthcare claims with Cortex AI, Dynamic Tables, Snowflake ML, Cortex Search, Agents and Streamlit.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions,snowflake-site:taxonomy/snowflake-feature/dynamic-tables,snowflake-site:taxonomy/snowflake-feature/ml-functions,snowflake-site:taxonomy/snowflake-feature/cortex-search,snowflake-site:taxonomy/snowflake-feature/cortex-analyst,snowflake-site:taxonomy/industry/public-sector,snowflake-site:taxonomy/industry/healthcare-and-life-sciences
 environments: web
 status: Published

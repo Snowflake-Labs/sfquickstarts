@@ -1,7 +1,7 @@
 author: Elizabeth Christensen
 id: share-live-data-outside-snowflake-using-iceberg-rest-catalog
 language: en
-summary: Share a live, read-only Apache Iceberg table from Snowflake with a customer who doesn't use Snowflake, and query it from Apache Spark over the Iceberg REST Catalog API.
+summary: Share a live, read-only Apache Iceberg table from Snowflake with someone who does not use Snowflake, and query it from Spark over the Iceberg REST Catalog.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/external-collaboration, snowflake-site:taxonomy/snowflake-feature/interoperable-storage
 environments: web
 status: Published

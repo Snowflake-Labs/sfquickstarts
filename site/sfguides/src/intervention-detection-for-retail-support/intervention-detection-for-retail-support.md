@@ -1,6 +1,6 @@
 author: Jim Warner, Cameron Shimmin
 id: intervention-detection-for-retail-support
-summary: It centralizes data preparation, statistical modeling, and visualization in Snowsight Notebooks with Snowpark, enabling teams to measure ROI without running randomized controlled trials.
+summary: Measure the ROI of retail support interventions without randomized trials, with data prep, statistical models and charts in Snowsight Notebooks.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 language: en

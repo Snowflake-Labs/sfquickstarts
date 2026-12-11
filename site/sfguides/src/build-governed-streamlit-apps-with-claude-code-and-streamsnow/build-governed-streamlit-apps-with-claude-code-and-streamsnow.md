@@ -1,7 +1,7 @@
 author: Kyle Chalmers
 id: build-governed-streamlit-apps-with-claude-code-and-streamsnow
 language: en
-summary: Use the open-source StreamSnow plugin for Claude Code to build a Streamlit in Snowflake dashboard on TPC-H sample data, check its numbers with SQL, and deploy it through GitHub Actions.
+summary: Use the StreamSnow plugin for Claude Code to build a Streamlit in Snowflake dashboard, check its numbers with SQL, and deploy it with GitHub Actions.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/build, snowflake-site:taxonomy/snowflake-feature/business-intelligence
 environments: web
 status: Published

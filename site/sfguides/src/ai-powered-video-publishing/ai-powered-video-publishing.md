@@ -2,7 +2,7 @@ author: Chanin Nantasenamat
 id: ai-powered-video-publishing
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 language: en
-summary: Build VidPrep, a Streamlit-in-Snowflake app that uses AI_TRANSCRIBE and AI_COMPLETE to draft video chapters, descriptions, SEO metadata, thumbnails, and captions.
+summary: Build VidPrep, a Streamlit in Snowflake app that uses AI_TRANSCRIBE and AI_COMPLETE to draft video chapters, descriptions, SEO metadata and captions.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
