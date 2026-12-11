@@ -2,7 +2,7 @@ author: Adam Timm
 id: hybrid-tables-serving-layer
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: en
-summary: Learn how to use Hybrid Tables as a low-latency serving layer for email personalization, API backends, and application workloads using the CTAS+SWAP refresh pattern.
+summary: Use Snowflake Hybrid Tables as a low-latency serving layer for email personalization, API backends and apps, refreshed with the CTAS and SWAP pattern.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

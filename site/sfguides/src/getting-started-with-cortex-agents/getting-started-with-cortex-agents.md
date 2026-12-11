@@ -2,7 +2,7 @@ author: James Cha-Earley, Mubashir Masood, Daniel Silva
 id: getting-started-with-cortex-agents
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/snowflake-feature/ingestion/conversational-assistants, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 language: en
-summary: Build an intelligent sales assistant using Snowflake Cortex Agents with Cortex Code CLI, combining Cortex Search and Analyst for both structured and unstructured data.
+summary: Get started with Snowflake Cortex Agents: build a sales assistant with Cortex Code CLI that combines Cortex Search and Analyst over all your data.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

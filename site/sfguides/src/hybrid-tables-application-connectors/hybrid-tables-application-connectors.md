@@ -2,7 +2,7 @@ author: Adam Timm
 id: hybrid-tables-application-connectors
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/hybrid-tables
 language: en
-summary: Learn how to connect applications to Snowflake Hybrid Tables using JDBC, Python, Node.js, and Snowpark with bound variables, connection pooling, Inline Stored Procedures, and Kafka ingest patterns.
+summary: Connect apps to Snowflake Hybrid Tables with JDBC, Python, Node.js and Snowpark, using bound variables, connection pooling, inline procedures and Kafka.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

@@ -2,7 +2,7 @@ author: Chanin Nantasenamat
 id: getting-started-with-snowflake-dashboards
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/analytics
 language: en
-summary: Load a synthetic revenue dataset with one SQL file, open a pre-made Snowflake Dashboards file, and explore filters, drilldown, and chart actions in a few minutes.
+summary: Get started with Snowflake Dashboards: load a sample revenue dataset with one SQL file, open a ready-made dashboard, and try filters, drilldown and actions.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfquickstarts/issues
