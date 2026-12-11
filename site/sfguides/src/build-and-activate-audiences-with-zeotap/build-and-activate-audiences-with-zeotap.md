@@ -394,8 +394,8 @@ You installed a customer data platform inside your Snowflake account, built an a
 
 ### Related Resources
 
-- [Zeotap Native App documentation](https://composable-docs.zeotap.com/snowflake-native-app)
-- [Audience builder](https://composable-docs.zeotap.com/segment/audiences/creating-an-audience)
-- [Facebook Ads (Meta) destination](https://composable-docs.zeotap.com/destinations/advertising/facebook)
+- [Zeotap Native App documentation](https://agentic-docs.zeotap.com/snowflake-native-app)
+- [Audience builder](https://agentic-docs.zeotap.com/segment/audiences/creating-an-audience)
+- [Facebook Ads (Meta) destination](https://agentic-docs.zeotap.com/destinations/advertising/facebook)
 - [Snowflake Native Apps overview](https://docs.snowflake.com/en/developer-guide/native-apps/native-apps-about)
 - [Snowpark Container Services](https://docs.snowflake.com/en/developer-guide/snowpark-container-services/overview)
