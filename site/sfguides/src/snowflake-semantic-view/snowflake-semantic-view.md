@@ -2,7 +2,7 @@ author: Chanin Nantasenamat
 id: snowflake-semantic-view
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/applications-and-collaboration
 language: en
-summary: Learn how to create and query Snowflake Semantic Views to enhance AI-powered Business Intelligence and conversational analytics with a consistent, database-native semantic layer. 
+summary: Create and query Snowflake semantic views to give AI-powered BI and conversational analytics a consistent semantic layer that lives in the database.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

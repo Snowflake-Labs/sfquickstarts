@@ -2,7 +2,7 @@ author: Gilberto Hernandez, Scott Teal
 id: get-started-snowflake-managed-iceberg-tables
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/snowflake-feature/apache-iceberg, snowflake-site:taxonomy/snowflake-feature/lakehouse-analytics, snowflake-site:taxonomy/snowflake-feature/ingestion, snowflake-site:taxonomy/snowflake-feature/interoperable-storage
 language: en
-summary: Create Snowflake-managed Iceberg tables, stream and transform fleet data, query with Snowflake Intelligence, and read the same tables from DuckDB and Apache Spark.
+summary: Create Snowflake-managed Iceberg tables, stream and transform fleet data, query it with Snowflake Intelligence, and read the same tables from DuckDB and Spark.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

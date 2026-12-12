@@ -1,7 +1,7 @@
 author: Naveen Thomas, Rachel Herrera
 id: cortex-ai-functions-hex-review-intelligence
 language: en
-summary: Build an AI-powered product review intelligence app using Snowflake Cortex AI Functions and Hex Threads — from raw Amazon reviews to a published interactive dashboard in four prompts.
+summary: Build a product review intelligence app with Snowflake Cortex AI Functions and Hex Threads, going from raw Amazon reviews to a live dashboard in four prompts.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/snowflake-feature/external-collaboration
 environments: web
 status: Published

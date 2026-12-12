@@ -2,7 +2,7 @@ author: Manuel Figueroa, Joviane Bellegarde
 id: marketing-data-foundation-starter-v3
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/build
 language: en
-summary: Marketing Data Foundation Starter Guide 
+summary: Build a marketing data foundation in Snowflake: unify ad, CRM and analytics data from Fivetran and other connectors into one model your marketing apps can use.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

@@ -1,7 +1,7 @@
 author: Sheena Nasim 
 id: ml-champion-challenger-model-deployment
 language: en 
-summary: Learn how to implement an automated model retraining and deployment pipeline in Snowflake using the Champion-Challenger strategy with Snowflake notebooks, ML Registry, DAGs, and Tasks. 
+summary: Automate model retraining and deployment in Snowflake with a champion challenger strategy, using notebooks, the Model Registry, DAGs and Tasks.
 categories: snowflake-site:taxonomy/product/ai 
 environments: web 
 status: Published 

@@ -2,7 +2,7 @@ author: Luke Merrick (lukemerrick.com)
 id: text-embedding-as-snowpark-python-udf
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform
 language: en
-summary: Text Embedding As A Snowpark Python UDF 
+summary: Create text embeddings in Snowflake with a Snowpark Python UDF: deploy a ready-made embedding UDF, then learn how to build and package your own version.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

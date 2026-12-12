@@ -1,6 +1,6 @@
 author: Chanin Nantasenamat
 id: build-real-time-bi-dashboard-interactive-warehouses
-summary: Build a live e-commerce BI dashboard on Snowflake using an interactive warehouse over a standard table, a Snowpark Container Services simulation service, and Streamlit in Snowflake.
+summary: Build a live e-commerce BI dashboard with a Snowflake interactive warehouse, a Snowpark Container Services data simulator and Streamlit in Snowflake.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/interactive-analytics
 environments: web
 language: en
