@@ -1,6 +1,6 @@
 author: Chanin Nantasenamat
 id: build-chatbot-app-with-streamlit-and-snowflake-cortex
-summary: Build a production-ready AI chatbot with Streamlit and Snowflake Cortex, featuring chat history, streaming responses, system prompts, avatars, and error handling.
+summary: Build a Streamlit chatbot with Snowflake Cortex, with chat history, streaming responses, system prompts, avatars and error handling, ready for production.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai
 language: en
 environments: web

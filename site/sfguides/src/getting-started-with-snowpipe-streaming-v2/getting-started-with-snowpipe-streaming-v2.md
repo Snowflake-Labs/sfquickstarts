@@ -2,7 +2,7 @@ author: Vino Duraisamy, Chase Thomas
 id: getting-started-with-snowpipe-streaming-v2
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: en
-summary: Stream data into Snowflake in real-time using Snowpipe Streaming high-performance architecture with the Python SDK and monitor it with a live Streamlit dashboard.
+summary: Stream data into Snowflake with the Snowpipe Streaming high-performance architecture and the Python SDK, and monitor it with a live Streamlit dashboard.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

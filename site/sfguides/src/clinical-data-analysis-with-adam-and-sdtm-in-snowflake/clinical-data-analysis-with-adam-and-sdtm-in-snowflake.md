@@ -1,6 +1,6 @@
 author: Charlie Hammond
 id: clinical-data-analysis-with-adam-and-sdtm-in-snowflake
-summary: Understanding clinical trial data is critical for pharmaceutical research and regulatory compliance, but analyzing standardized datasets across multiple formats can be challenging.
+summary: Analyze clinical trial data in SDTM and ADaM formats in Snowflake, so pharmaceutical teams can explore standardized datasets for research and regulatory work.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 language: en

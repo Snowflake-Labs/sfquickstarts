@@ -1,6 +1,6 @@
 author: Priya Joseph
 id: cortex-rest-api-guardrails
-summary: Build production-grade AI guardrails using Snowflake Cortex REST API — hallucination detection, PII redaction, citation grounding, content filtering, and agentic guardrail hooks.
+summary: Build AI guardrails with the Snowflake Cortex REST API: hallucination checks, PII redaction, citation grounding, content filters and agent guardrail hooks.
 categories: snowflake-site:taxonomy/solution-center/partners-ecosystem/cortex-ai
 environments: web
 status: Published

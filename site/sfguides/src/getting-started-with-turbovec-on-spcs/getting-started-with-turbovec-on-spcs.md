@@ -1,6 +1,6 @@
 author: Navnit Shukla
 id: getting-started-with-turbovec-on-spcs
-summary: Deploy TurboVec, a high-performance data-oblivious vector index, on Snowpark Container Services for privacy-preserving multi-tenant RAG with 8x memory compression and perfect recall.
+summary: Deploy TurboVec, a private vector index, on Snowpark Container Services for multi-tenant RAG with 8x memory compression and perfect recall at query time.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/snowflake-feature/snowpark-container-services
 environments: web
 status: Published
