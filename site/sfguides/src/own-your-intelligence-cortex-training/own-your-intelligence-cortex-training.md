@@ -2,7 +2,7 @@ author: Josh Reini
 id: own-your-intelligence-cortex-training
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai
 language: en
-summary: Post-train Qwen3-8B on a company decision policy with Cortex Training, compare it against the base model, and deploy the checkpoint as an OpenAI-compatible endpoint.
+summary: Post-train Qwen3-8B on a company decision policy with Cortex Training, compare it with the base model, and deploy it as an OpenAI-compatible endpoint.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfquickstarts/issues

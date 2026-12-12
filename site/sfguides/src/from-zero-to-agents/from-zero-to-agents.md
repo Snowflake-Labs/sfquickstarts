@@ -2,7 +2,7 @@ author: Neelima Parakala
 id: from-zero-to-agents
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/feature/cortex-ai, snowflake-site:taxonomy/feature/dynamic-tables
 language: en
-summary: Build governed AI agents in Snowflake by transforming raw data into actionable insights using Cortex AI for sentiment analysis and Dynamic Tables for automated enrichment.
+summary: Go from zero to AI agents in Snowflake: enrich raw data with Cortex AI sentiment analysis and Dynamic Tables, then build governed agents on top of it.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

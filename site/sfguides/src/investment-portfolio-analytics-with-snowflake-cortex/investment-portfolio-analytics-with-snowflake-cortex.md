@@ -1,6 +1,6 @@
 author: Constantin Stanca, Craig LeBlanc and Charlie Hammond
 id: investment-portfolio-analytics-with-snowflake-cortex
-summary: This solution provides a comprehensive AI-powered system for asset management, integrating document search, portfolio analytics, and a conversational AI assistant.
+summary: Build portfolio analytics for asset management with Snowflake Cortex: document search, investment analytics and a conversational AI assistant in one app.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 language: en

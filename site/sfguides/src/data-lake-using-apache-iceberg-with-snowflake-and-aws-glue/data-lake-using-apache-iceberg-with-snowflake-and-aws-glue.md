@@ -2,7 +2,7 @@ author: Andries Engelbrecht, James Sun
 id: data-lake-using-apache-iceberg-with-snowflake-and-aws-glue
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/apache-iceberg
 language: en
-summary: Build open table format data lakes with Apache Iceberg using Snowflake Catalog-Linked Databases, Vended Credentials, AWS S3, Lake Formation and Glue Data Catalog.
+summary: Build an Apache Iceberg data lake with Snowflake and AWS Glue, using catalog-linked databases, vended credentials, Amazon S3 and AWS Lake Formation.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

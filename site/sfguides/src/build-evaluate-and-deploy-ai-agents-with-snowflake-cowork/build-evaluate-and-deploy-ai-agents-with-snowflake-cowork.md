@@ -1,7 +1,7 @@
 author: Elliott Botwick
 id: build-evaluate-and-deploy-ai-agents-with-snowflake-cowork
 language: en
-summary: Build a Cortex Agent with skills, code execution and web search, optimize it with CoCo using Agent Evaluations, and deploy it to business users in Snowflake CoWork.
+summary: Build a Cortex Agent with skills, code execution and web search, tune it with CoCo and Agent Evaluations, and deploy it to business users in Snowflake CoWork.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/snowflake-intelligence, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/snowflake-feature/cortex-search
 environments: web
 status: Published

@@ -1,6 +1,6 @@
 author: Jenna Roering, Amit Gupta
 id: getting-started-with-global-interoperable-data-products
-summary: Snowflake zero-ETL data sharing now enables easy and secure open table format sharing, with support for Apache Iceberg and Delta Lake, across regions and clouds.
+summary: Share data across regions and clouds with Snowflake open data sharing, now with zero-ETL support for Apache Iceberg and Delta Lake table formats.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart
 environments: web
 language: en
