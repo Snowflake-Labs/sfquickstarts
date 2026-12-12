@@ -2,7 +2,7 @@ author: Gayatri Ghanakota
 id: modern-data-architecture-for-ai-powered-insurance-claims-insights
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: en
-summary: Lab to demonstrate how to build a modern data architecture on Snowflake and AWS while using Snowflake Features like Catalog Linked Database, Snowpark Connect for Apache Spark, Snowflake Intelligence and Cortex Code CLI
+summary: Build an insurance claims data architecture on Snowflake and AWS with catalog-linked databases, Snowpark Connect for Spark, Snowflake Intelligence and CoCo.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

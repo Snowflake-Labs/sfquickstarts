@@ -2,7 +2,7 @@ author: Kamesh Sampath, Gilberto Hernandez
 id: lakehouse-iceberg-production-pipelines
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/data-engineering,snowflake-site:taxonomy/product/analytics
 language: en
-summary: Stop pipeline sprawl and the cost of data duplication. In this advanced lab, you will learn to perform secure, in-place transformations across your entire data estate. You will connect externally managed Iceberg tables with Catalog Linked Databases to always work on fresh data without ETL, build efficient and declarative pipelines with Dynamic Tables for Iceberg preserving multi-engine access to your data, and implement business continuity to ensure your production data is always available.
+summary: Transform data in place across your lakehouse. Connect external Iceberg tables with catalog-linked databases and build declarative pipelines with no copies.
 environments: web
 status: Published
 duration: 90

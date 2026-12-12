@@ -1,6 +1,6 @@
 author: Rick Cameron, Robert Van 't Hof
 id: build-ai-enabled-enterprise-applications-that-drive-action-from-your-snowflake-data-with-mendix
-summary: Mendix is the low-code leader, helping organizations build better software, faster. Seamless integrations for Snowflake provide simple, direct access to your Snowflake data from within the Mendix developer experience.
+summary: Build AI-enabled enterprise apps on Snowflake data with Mendix, the low-code platform, using its Snowflake integrations to read and act on your data directly.
 categories: snowflake-site:taxonomy/solution-center/certification/partner-solution
 environments: web
 language: en

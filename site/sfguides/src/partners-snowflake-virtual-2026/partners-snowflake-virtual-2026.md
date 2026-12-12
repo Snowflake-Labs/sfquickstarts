@@ -1,7 +1,7 @@
 authors: Shawn Namdar
 id: partners-snowflake-virtual-2026
 language: en
-summary: Discover how Sigma and Snowflake work together to take a business question from discovery to a governed, approved decision using Sigma Assistant powered by Cortex Agents, Snowflake Cortex AI functions, a Sigma Agent, and a Snowpark forecasting model.
+summary: See how Sigma and Snowflake take a business question to a governed decision, with Sigma Assistant on Cortex Agents, Cortex AI functions and a Snowpark forecast.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart
 environments: web
 status: Published

@@ -1,6 +1,6 @@
 author: Yoav Ostrinsky
 id: comprehensive-guide-to-dynamic-tables
-summary: Build declarative, self-refreshing pipelines with Snowflake Dynamic Tables — including refresh modes, SCD Type 1 & 2, custom incremental (MERGE) logic, Dynamic Iceberg Tables, in-pipeline AI, and orchestration.
+summary: Build self-refreshing pipelines with Snowflake Dynamic Tables: refresh modes, SCD Type 1 and 2, custom incremental MERGE logic, Dynamic Iceberg Tables and AI.
 categories: snowflake-site:taxonomy/product/data-engineering,snowflake-site:taxonomy/snowflake-feature/dynamic-tables,snowflake-site:taxonomy/snowflake-feature/transformation
 environments: web
 status: Published

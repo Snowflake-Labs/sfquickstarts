@@ -1,6 +1,6 @@
 author: Snowflake Developer Relations
 id: data-connectivity-with-snowflake-openflow
-summary: Snowflake Openflow is an open, extensible, managed multi-modal data integration service that makes data movement effortless between data sources and destinations, supporting all data types including structured and unstructured, batch and streaming.
+summary: Get started with Snowflake Openflow, the managed data integration service that moves structured and unstructured data, in batch or streaming, into Snowflake.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart
 environments: web
 language: en

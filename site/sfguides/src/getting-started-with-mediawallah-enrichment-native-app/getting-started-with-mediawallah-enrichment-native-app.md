@@ -2,7 +2,7 @@ author: Jeffrey Chen
 id: getting-started-with-mediawallah-enrichment-native-app
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/partner-solution, snowflake-site:taxonomy/industry/advertising-media-and-entertainment, snowflake-site:taxonomy/product/applications-and-collaboration
 language: en
-summary: Install the MediaWallah Enrichment Native App from the Snowflake Marketplace, matchtest hashed emails, phones, addresses or device IDs against MediaWallah's identity graph, and enrich them without your data leaving your Snowflake account.
+summary: Install the MediaWallah Enrichment Native App, match hashed emails, phones or device IDs against its identity graph, and enrich them inside your account.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

@@ -1,7 +1,7 @@
 author: Bharath Suresh, Arun Prakash(Microsoft)
 id: multi-agent-orchestration-with-snowflake-cortex-mcp-and-microsoft-ai-foundry
 language: en
-summary: Build a multi-agent orchestrator that routes natural language queries across Snowflake Cortex MCP and Microsoft Fabric through a unified AI Foundry agent, powered by Cortex Agents, Cortex Analyst, Cortex Search, MCP, and OAuth 2.0.
+summary: Build multi-agent orchestration across Snowflake and Microsoft Fabric in an AI Foundry agent, powered by Cortex Agents, Analyst, Search, MCP and OAuth.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/snowflake-feature/cortex-search, snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 status: Published

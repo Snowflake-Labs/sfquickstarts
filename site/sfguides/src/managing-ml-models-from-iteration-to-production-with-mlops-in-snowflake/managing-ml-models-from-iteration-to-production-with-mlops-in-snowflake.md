@@ -1,5 +1,5 @@
 id: managing-ml-models-from-iteration-to-production-with-mlops-in-snowflake
-summary: This solution architecture shows you how to manage Machine learning models from experimentation to production using Snowflake MLOps features Snowpark ML Modeling for feature engineering and model training with familiar Python frameworks Snowflake Fea
+summary: Manage ML models from experiment to production with Snowflake MLOps: train in Snowpark ML, then use the Feature Store, Model Registry and model monitoring.
 categories: snowflake-site:taxonomy/solution-center/certification/community-solution
 environments: web
 language: en
