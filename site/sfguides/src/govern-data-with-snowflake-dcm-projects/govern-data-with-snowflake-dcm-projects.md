@@ -1,6 +1,6 @@
 author: Yoav Ostrinsky
 id: govern-data-with-snowflake-dcm-projects
-summary: Learn how to manage Snowflake security and governance objects (tags, masking policies, a row access policy, and network and authentication policies) as code with DCM Projects.
+summary: Manage Snowflake governance as code with DCM Projects: tags, masking policies, a row access policy, and network and authentication policies.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/product/data-engineering
 environments: web
 status: Published

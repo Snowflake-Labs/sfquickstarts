@@ -1,7 +1,7 @@
 author: James Cha-Earley
 id: automating-cortex-code-with-agent-sdk
 language: en
-summary: Automate Cortex Code programmatically using the Python Agent SDK -- from one-shot queries to multi-turn sessions with custom MCP tools and hook-based guardrails.
+summary: Automate Cortex Code with the Python Agent SDK, from one-shot queries to multi-turn sessions, with custom MCP tools and hook-based guardrails.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai
 environments: web
 status: Published

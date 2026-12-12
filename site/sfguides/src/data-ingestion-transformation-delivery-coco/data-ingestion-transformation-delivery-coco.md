@@ -2,7 +2,7 @@ author: Gilberto Hernandez, Kevin Nguyen, Snowflake CoCo
 id: data-ingestion-transformation-delivery-coco
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/feature/cortex-analyst, snowflake-site:taxonomy/feature/dynamic-tables, snowflake-site:taxonomy/feature/semantic-views, snowflake-site:taxonomy/use-case/data-engineering
 language: en
-summary: Build a fully prompt-driven I-T-D data pipeline in Snowflake using CoCo and Dynamic Tables, then investigate a regional sales drop with a Cortex Agent accessed through Snowflake CoWork.
+summary: Build a prompt-driven pipeline in Snowflake with CoCo and Dynamic Tables, then investigate a regional sales drop with a Cortex Agent in Snowflake CoWork.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

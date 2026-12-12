@@ -1,7 +1,7 @@
 author: Kranthi Kondapaka
 id: check-ai-answers-against-your-old-report-with-zlens
 language: en
-summary: Install the free ZLens Native App from Snowflake Marketplace, ask a question about TPC-H sample data in plain English, check the AI-generated answer against an old report's CSV export, and certify it.
+summary: Install the free ZLens Native App, ask a plain English question about sample data, check the AI answer against an old report's export, and certify it.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/business-intelligence, snowflake-site:taxonomy/snowflake-feature/native-apps, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 environments: web
 status: Published

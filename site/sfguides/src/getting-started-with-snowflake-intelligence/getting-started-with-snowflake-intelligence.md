@@ -1,7 +1,7 @@
 id:  getting-started-with-snowflake-intelligence
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform
 language: en
-summary: This guide outlines the process for getting started with Snowflake CoWork, the personal work agent that brings deep analysis and automation to every knowledge worker.
+summary: Get started with Snowflake CoWork, the personal work agent that brings deep analysis and automation to every knowledge worker, step by step.
 environments: web
 status: Published
 feedback link: <https://github.com/Snowflake-Labs/sfguides/issues>

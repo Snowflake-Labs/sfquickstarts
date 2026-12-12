@@ -1,7 +1,7 @@
 author: Yoav Ostrinsky
 id: govern-iceberg-tables-for-external-engines-with-snowflake-horizon
 language: en
-summary: Enforce Snowflake masking and row access policies on Apache Iceberg tables that external engines read and write over the open Iceberg REST protocol, with no Snowflake-specific client.
+summary: Enforce Snowflake Horizon masking and row access policies on Apache Iceberg tables that external engines read and write over the Iceberg REST protocol.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/snowflake-feature/apache-iceberg, snowflake-site:taxonomy/snowflake-feature/horizon, snowflake-site:taxonomy/snowflake-feature/compliance-security-discovery-governance
 environments: web
 status: Published

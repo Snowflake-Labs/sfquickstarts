@@ -2,7 +2,7 @@
 author: Ali Alladin
 id: bridging-semantic-models-snowflake-thoughtspot-coco
 language: en
-summary: Bridge a semantic model between a Snowflake Semantic View and a ThoughtSpot Model using Cortex Code (CoCo) and the open-source thoughtspot-agent-skills, then validate equivalence conversationally.
+summary: Bridge a Snowflake semantic view and a ThoughtSpot model with Cortex Code and the open-source ThoughtSpot agent skills, then check they match in chat.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart
 environments: web
 status: Published

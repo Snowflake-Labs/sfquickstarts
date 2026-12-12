@@ -1,7 +1,7 @@
 author: Alexandre Levret
 id: evaluate-and-gate-cortex-agents-for-lending
 language: en
-summary: Evaluate a lending Cortex Agent like a production system, with ground-truth data, pinned versions, custom metrics in your regulator's terms and a release gate built on Snowflake Tasks.
+summary: Run Cortex Agent evaluations on a lending agent with ground-truth data, pinned versions and custom metrics, and gate each release with Snowflake Tasks.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/industry/financial-services, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/snowflake-feature/cortex-search
 environments: web
 status: Published

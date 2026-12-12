@@ -1,6 +1,6 @@
 author: Kamesh Sampath
 id: build-an-ai-retention-app-with-snowflake-app-runtime
-summary: Build and deploy three types of Snowflake App Runtime apps — from an interactive dashboard to a workflow app to an AI-powered agentic experience — using structured prompts in Cortex Code Desktop.
+summary: Build three Snowflake App Runtime apps with Cortex Code Desktop, including an interactive dashboard, a workflow app, and an AI agent app for customer retention.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/applications-and-collaboration,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/snowflake-feature/build
 environments: web
 status: Published

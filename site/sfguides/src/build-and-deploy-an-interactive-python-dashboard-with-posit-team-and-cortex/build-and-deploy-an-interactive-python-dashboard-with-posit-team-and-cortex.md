@@ -1,7 +1,7 @@
 author: Emil Hvitfeldt
 id: build-and-deploy-an-interactive-python-dashboard-with-posit-team-and-cortex
 language: en
-summary: Build and deploy an interactive Shiny for Python dashboard using the Posit Team Native App, exploring the data with Posit Assistant backed by Snowflake Cortex AI
+summary: Build and deploy a Shiny for Python dashboard with the Posit Team Native App, and explore the data with Posit Assistant backed by Snowflake Cortex AI.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/industry/financial-services
 environments: web
 status: Published

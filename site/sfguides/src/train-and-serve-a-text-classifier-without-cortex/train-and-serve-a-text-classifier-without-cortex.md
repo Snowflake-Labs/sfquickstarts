@@ -1,7 +1,7 @@
 author: Yusuf Budunoğlu
 id: train-and-serve-a-text-classifier-without-cortex
 language: en
-summary: Train a scikit-learn text classifier inside Snowflake, serve it as a SQL function, and route only the hard reviews to an LLM. Works on a trial account, no Cortex needed.
+summary: Train a scikit-learn text classifier in Snowflake, serve it as a SQL function, and send only the hard cases to an LLM. Works on a trial account.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/community-sourced, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/snowpark
 environments: web
 status: Published

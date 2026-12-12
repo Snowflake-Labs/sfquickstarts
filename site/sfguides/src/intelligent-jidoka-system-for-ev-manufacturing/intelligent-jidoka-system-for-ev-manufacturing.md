@@ -1,7 +1,7 @@
 author: Tripp Smith, Dureti Shemsi
 id: intelligent-jidoka-system-for-ev-manufacturing
 language: en
-summary: AI-powered Overall Process Efficiency platform for EV Gigafactory manufacturing, built on Snowflake Cortex with predictive maintenance, natural language analytics, and autonomous Jidoka intelligence
+summary: Build a Jidoka system for EV manufacturing on Snowflake Cortex, with predictive maintenance, process efficiency tracking and natural language analytics.
 categories: snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/snowflake-feature/applied-analytics, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/snowflake-feature/cortex-search, snowflake-site:taxonomy/snowflake-feature/snowflake-intelligence, snowflake-site:taxonomy/snowflake-feature/model-development, snowflake-site:taxonomy/snowflake-feature/unstructured-data-analysis, snowflake-site:taxonomy/snowflake-feature/snowpark, snowflake-site:taxonomy/industry/manufacturing, snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 status: Published
