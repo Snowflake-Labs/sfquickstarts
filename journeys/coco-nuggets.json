@@ -1,0 +1,27 @@
+{
+  "categories": [
+    {
+      "id": "coco-nuggets",
+      "label": "CoCo Nuggets",
+      "url": "https://www.snowflake.com/en/developers/guides/coco-nuggets/",
+      "subcategories": [],
+      "topics": [
+        {
+          "id": "fpa-uc1",
+          "label": "Answer finance leadership's revenue questions in a daily flash",
+          "url": "https://www.snowflake.com/en/developers/guides/coco-nuggets/fpa-uc1/"
+        },
+        {
+          "id": "fpa-uc2",
+          "label": "Turn month-end close into explained variances",
+          "url": "https://www.snowflake.com/en/developers/guides/coco-nuggets/fpa-uc2/"
+        },
+        {
+          "id": "fpa-uc3",
+          "label": "Run operating-plan scenarios in minutes, not a week",
+          "url": "https://www.snowflake.com/en/developers/guides/coco-nuggets/fpa-uc3/"
+        }
+      ]
+    }
+  ]
+}
