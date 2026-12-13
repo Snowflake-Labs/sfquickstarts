@@ -59,7 +59,8 @@ Key properties:
 | **Optimized for** | Point lookups, high-concurrency writes | Bulk scans, aggregations | Full Postgres compatibility |
 | **Indexes** | Required PK + optional secondary indexes | Search optimization service | Full Postgres index types |
 | **Constraints** | Enforced (PK, FK, UNIQUE) | Not enforced | Enforced |
-| **Streams / Dynamic Tables** | Not supported | Supported | N/A |
+| **Streams** | Private Preview | Supported | N/A |
+| **Dynamic Tables** | Not supported | Supported | N/A |
 | **Client connectivity** | Snowflake JDBC/ODBC/Python | Snowflake JDBC/ODBC/Python | Postgres wire protocol (psql, PDO, JDBC) |
 | **Best for** | OLTP state inside Snowflake | Analytics, data engineering | Migrating a Postgres app to Snowflake |
 
@@ -76,7 +77,8 @@ Duration: 5
 | Store metadata/state for a workflow with high-concurrency updates | **Hybrid Table** |
 | Run GROUP BY aggregates over millions of rows | **Standard Table** |
 | Bulk ingest and scan large datasets | **Standard Table** |
-| Use Streams or Dynamic Tables for CDC/materialization | **Standard Table** |
+| Use Dynamic Tables for materialization | **Standard Table** |
+| Capture inserts, updates, and deletes from operational data | **Hybrid Table + Stream** |
 | Keep latest operational state AND full analytical history | **Hybrid Table + Standard Table together** |
 | Run a PHP/Python/Java app with a Postgres ORM | **Snowflake Postgres** |
 | Mirror data from an existing Postgres database into Snowflake | **Snowflake Postgres + Data Mirroring** |
@@ -87,7 +89,7 @@ Duration: 5
 Hybrid Tables are not a replacement for Standard Tables. Avoid Hybrid Tables when:
 
 - **Full table scans** are the primary access pattern — GROUP BY, COUNT(*), and aggregate queries over millions of rows perform better on Standard Tables with clustering keys
-- **Streams or Dynamic Tables** are required — neither is supported on Hybrid Tables; use a Standard Table copy as the analytics layer
+- **Dynamic Tables** are required — they can't read from a Hybrid Table; use a Standard Table copy as the analytics layer. (Streams on Hybrid Tables are in Private Preview; to try them, contact your account team. See [Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/).)
 - **Bulk analytical reads** dominate — columnar storage with micro-partition pruning outperforms the row store for this workload
 - **Initial bulk load into a non-empty table** is needed — after a Hybrid Table has data, load throughput drops to ~1M rows/min on the standard insert path
 
@@ -147,6 +149,7 @@ Duration: 2
 | [Getting Started with Hybrid Tables](https://www.snowflake.com/en/developers/guides/getting-started-with-hybrid-tables/) | First schema, CRUD operations and indexes | Beginner |
 | [Analytics Patterns](https://quickstarts.snowflake.com/guide/hybrid-tables-analytics-patterns/) | Task snapshot pipeline, Dynamic Tables, Materialized Views, precomputed KPI serving | Intermediate |
 | [Streaming and Change Detection Patterns](https://quickstarts.snowflake.com/guide/hybrid-tables-streaming-patterns/) | HT ingest buffer, watermark CDC, outbound event notifications | Intermediate |
+| [Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/) | Streams on Hybrid Tables: standard and Iceberg copies, change log | Intermediate |
 | [Operations Patterns](https://quickstarts.snowflake.com/guide/hybrid-tables-operations-patterns/) | Fan-in aggregation, hot/cold tiering, alert-based monitoring | Intermediate |
 | [Serving Layer Patterns](https://quickstarts.snowflake.com/guide/hybrid-tables-serving-layer/) | Precomputed results serving at scale | Intermediate |
 

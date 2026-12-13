@@ -348,7 +348,8 @@ The mirror gives you a continuously refreshed copy of Postgres data in Snowflake
 | **Optimized for** | Point lookups by primary key or index | Columnar scans, aggregates |
 | **Use case here** | Current state: latest reading per sensor | History: full time-series for trend analysis |
 | **Indexes** | Yes (PK + secondary) | Micro-partition pruning + clustering |
-| **Streams / Dynamic Tables** | Not supported | Supported |
+| **Streams** | Private Preview | Supported |
+| **Dynamic Tables** | Not supported | Supported |
 | **Bulk ingest** | Anti-pattern (high WAF) | Optimal |
 
 The key insight: Hybrid Tables shine when the access pattern is "give me one row by a known key." Storing the full history of millions of readings in a HT would trigger write amplification on every MERGE. Instead, put only the **latest state** in the HT and land all history in a Standard Table.

@@ -148,7 +148,7 @@ Not every standard table should be converted to a Hybrid Table. Use this checkli
 | Read:Write ratio? | Mixed (orders created and status-updated frequently) |
 | Row count manageable? | 500K (well within HT capacity) |
 | Needs result cache for repeated queries? | No (operational queries need fresh data) |
-| Has Streams, Dynamic Tables, or MVs? | No downstream dependencies |
+| Has Streams, Dynamic Tables, or MVs? | No downstream Dynamic Tables or MVs (not supported). Streams require Streams on Hybrid Tables |
 | Business rules to enforce in the database? | Yes: amounts must be positive, status must be a known value |
 
 ### Inventory the Business Rules You Want to Enforce
@@ -188,10 +188,11 @@ FROM orders_standard;
 
 Hybrid Tables do not support:
 
-- **Streams** (change tracking)
 - **Dynamic Tables** (cannot be downstream of a HT)
 - **Materialized Views**
 - **Clustering keys** (HT uses indexes instead)
+
+Streams on Hybrid Tables are in Private Preview; to try them, contact your account team. Without Streams on Hybrid Tables enabled, a Hybrid Table can't have a stream. Append-only streams and `SYSTEM$STREAM_HAS_DATA` are not supported on Hybrid Tables. See [Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/).
 
 If your standard table has any of these attached, you will need to re-architect those components before migrating. A common pattern is to keep a Task-based snapshot from the Hybrid Table to a standard table for analytics and change-tracking purposes. For step-by-step implementation of these patterns, see the [Getting Started with Hybrid Tables](https://www.snowflake.com/en/developers/guides/getting-started-with-hybrid-tables/) quickstart.
 
@@ -590,7 +591,8 @@ You have completed the Standard-to-Hybrid Table migration quickstart. You can no
 | Point lookups by ID (PK) | Strong HT candidate |
 | Mixed read/write with status updates | Strong HT candidate |
 | Analytical aggregations, GROUP BY, window functions | Keep as standard table |
-| Downstream Streams or Dynamic Tables required | Keep as standard table (or snapshot pattern) |
+| Downstream Dynamic Tables required | Keep as standard table (or snapshot pattern) |
+| Downstream Streams required | Keep as standard table, or use Streams on Hybrid Tables |
 | Result cache critical for repeated queries | Keep as standard table |
 | Low-latency writes + reads, application backend | Strong HT candidate |
 
@@ -607,6 +609,7 @@ You have completed the Standard-to-Hybrid Table migration quickstart. You can no
 - [Secondary Index Design for Hybrid Tables Quickstart](https://www.snowflake.com/en/developers/guides/hybrid-tables-secondary-index-design/)
 - [Analytics Patterns for Hybrid Tables](https://www.snowflake.com/en/developers/guides/hybrid-tables-analytics-patterns/)
 - [Streaming and Change Detection Patterns for Hybrid Tables](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/)
+- [Change Data Capture on Hybrid Tables with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/)
 - [Data Management and Operations Patterns for Hybrid Tables](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/)
 
 <!-- ------------------------ -->
@@ -649,7 +652,10 @@ If you added the FOREIGN KEY after loading instead of declaring it up front, the
 
 **Q: Can I migrate a table with Streams attached?**
 
-Hybrid Tables do not support Streams. If the standard table has a Stream, you must drop it before migrating. For change-tracking use cases, consider a Task-based snapshot pattern: the Hybrid Table serves live OLTP reads/writes, and a scheduled Task snapshots data to a standard table where Streams or Dynamic Tables can be applied.
+Not as-is. A stream belongs to its source table, so it doesn't follow the data to a new Hybrid Table; drop it before migrating. What comes next depends on your account:
+
+- **With Streams on Hybrid Tables:** after the migration, create a new stream on the Hybrid Table and re-bootstrap downstream consumers with `SHOW_INITIAL_ROWS = TRUE`. Append-only streams and `SYSTEM$STREAM_HAS_DATA` are not supported, so consumers use a standard stream and a scheduled task. See [Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/).
+- **Without Streams on Hybrid Tables:** use a Task-based snapshot pattern. The Hybrid Table serves live OLTP reads and writes, and a scheduled Task snapshots data to a standard table where Streams or Dynamic Tables can be applied.
 
 **Q: Should I create indexes before or after loading data?**
 

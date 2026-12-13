@@ -20,7 +20,7 @@ prerequisite_guides: getting-started-with-hybrid-tables
 
 Hybrid Tables are optimized for low-latency point lookups and transactional writes. Several features commonly used in analytics and data engineering pipelines are not available directly on Hybrid Tables:
 
-- **Streams** (change tracking)
+- **Streams** (change tracking) — Streams on Hybrid Tables are in Private Preview; to try them, contact your account team. See [Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/)
 - **Dynamic Tables** (cannot read from a HT)
 - **Materialized Views** (cannot be created on a HT)
 - **Result cache** (does not apply to HT queries)
@@ -36,6 +36,7 @@ This series is split into three focused quickstarts. Use the decision matrix bel
 |-------|-----------------|
 | [Analytics Patterns](https://www.snowflake.com/en/developers/guides/hybrid-tables-analytics-patterns/) | Task snapshot, Dynamic Tables, Materialized Views, Precomputed KPI serving |
 | [Streaming and Change Detection](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/) | HT ingest buffer + real-time rollup, Watermark CDC, Outbound event notifications |
+| [Change Data Capture with Streams](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/) | Streams on Hybrid Tables: standard and Iceberg copies, change log, scheduled consumers |
 | [Data Management and Operations](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/) | Fan-in aggregation, Hot/cold tiering, Alert-based monitoring |
 
 <!-- ------------------------ -->
@@ -50,7 +51,8 @@ Use this matrix to find the right pattern for your workload.
 | Simple precomputed rollups on one table | Materialized Views on ST copy | [Analytics](https://www.snowflake.com/en/developers/guides/hybrid-tables-analytics-patterns/) | Automatic | Low |
 | Fast dashboard KPI lookups | Precompute aggregations to HT | [Analytics](https://www.snowflake.com/en/developers/guides/hybrid-tables-analytics-patterns/) | Minutes | Medium |
 | High-freq streaming ingest + real-time rollup | HT ingest buffer + 30s Task + Data Share | [Streaming](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/) | 30 seconds | Medium |
-| Incremental change detection (no Streams) | Timestamp watermark polling | [Streaming](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/) | Minutes | Medium |
+| Incremental change detection (any account) | Timestamp watermark polling | [Streaming](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/) | Minutes | Medium |
+| Capture inserts, updates, and deletes | Streams + scheduled Task | [Streams CDC](https://www.snowflake.com/en/developers/guides/hybrid-tables-streams-cdc/) | Task schedule | Medium |
 | Publish events to Kafka/SNS/webhooks | Task + Notification Integration | [Streaming](https://www.snowflake.com/en/developers/guides/hybrid-tables-streaming-patterns/) | ~1 minute | Medium |
 | Cross-domain analytics (multiple HTs) | Fan-in to consolidated Standard Table | [Operations](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/) | Minutes | Medium |
 | Manage HT storage growth | Hot/cold data tiering | [Operations](https://www.snowflake.com/en/developers/guides/hybrid-tables-operations-patterns/) | Daily | Low |
