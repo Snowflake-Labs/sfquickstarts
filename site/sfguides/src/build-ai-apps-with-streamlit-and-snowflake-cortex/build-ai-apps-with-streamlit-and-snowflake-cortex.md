@@ -1,6 +1,6 @@
 author: Chanin Nantasenamat
 id: build-ai-apps-with-streamlit-and-snowflake-cortex
-summary: Learn to build AI-powered Streamlit apps using Snowflake Cortex LLM functions, from basic connections to a complete LinkedIn post generator with caching and theming.
+summary: Build AI apps with Streamlit and Snowflake Cortex: connect to Snowflake, call Cortex LLM functions, and build a LinkedIn post generator with caching and themes.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 language: en
 environments: web

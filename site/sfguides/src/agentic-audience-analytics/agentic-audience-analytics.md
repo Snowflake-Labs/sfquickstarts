@@ -1,6 +1,6 @@
 author: Fredrik Goransson, Joviane Bellegarde
 id: agentic-audience-analytics
-summary: Build an end-to-end Media & Entertainment subscriber analytics solution with audience segmentation, ML scoring, and Snowflake Intelligence for natural language queries
+summary: Build media and entertainment subscriber analytics in Snowflake with audience segmentation, ML scoring and natural language questions in Snowflake Intelligence.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/certified-solution, snowflake-site:taxonomy/industry/advertising-media-and-entertainment, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/snowflake-feature/dynamic-tables, snowflake-site:taxonomy/snowflake-feature/snowpark, snowflake-site:taxonomy/snowflake-feature/snowflake-intelligence, snowflake-site:taxonomy/snowflake-feature/conversational-assistants
 environments: web
 language: en
