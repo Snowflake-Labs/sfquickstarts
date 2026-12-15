@@ -14,9 +14,9 @@ feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 
 ![CoCo for Startups](assets/hero.png)
 
-**Your startup was selected. Now you can apply individually.**
+**Invite only: your startup must be selected by the Snowflake Startup team before you can apply.**
 
-The Snowflake Startup team recommended your startup for a special CoCo offer: **12 months of Snowflake CoCo at no charge** for up to two individuals from each selected startup. CoCo is an AI coding partner that understands Snowflake and Streamlit. It plans the work, writes the code, runs it, and checks the result.
+The Snowflake Startup team selects startups for a special CoCo offer: **12 months of Snowflake CoCo at no charge** for up to two individuals from each selected startup. If your startup hasn't been selected, you can't apply. CoCo is an AI coding partner that understands Snowflake and Streamlit. It plans the work, writes the code, runs it, and checks the result.
 
 This page has two parts:
 
@@ -27,7 +27,7 @@ This page has two parts:
 
 ### Prerequisites
 
-- Your startup was recommended for this offer by the Snowflake Startup team
+- Your startup has already been selected for this offer by the Snowflake Startup team
 - A computer running macOS, Linux, or Windows
 
 ### What You'll Learn
