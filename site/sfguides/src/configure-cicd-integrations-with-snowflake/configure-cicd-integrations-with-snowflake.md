@@ -2,7 +2,7 @@ author: Gilberto Hernandez, Oskar Lorek
 id: configure-cicd-integrations-with-snowflake
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/platform
 language: en
-summary: Configure CI/CD integrations for Snowflake using the Snowflake CLI GitHub Action, the Snowflake CI/CD Component for GitLab, and the Snowflake CLI Azure DevOps Extension with OIDC authentication.
+summary: Set up Snowflake CI/CD with the Snowflake CLI GitHub Action, the GitLab CI/CD Component and the Azure DevOps Extension, using OIDC authentication.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

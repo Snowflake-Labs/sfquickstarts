@@ -1,7 +1,7 @@
 author: Priya Joseph
 id: inference-time-distillation-kl-clipping
 language: en
-summary: Train a Mistral-7B student via on-policy distillation (OPD) and on-policy self-distillation (OPSD) inside a Snowflake GPU-pool Notebook, with paired-statistics evaluation, a calibrated PRM judge over the Cortex REST API, and KL clipping for stability.
+summary: Train a Mistral 7B student with on-policy distillation in a Snowflake GPU notebook, with paired evaluation, a PRM judge on the Cortex REST API and KL clipping.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai
 environments: web
 status: Published

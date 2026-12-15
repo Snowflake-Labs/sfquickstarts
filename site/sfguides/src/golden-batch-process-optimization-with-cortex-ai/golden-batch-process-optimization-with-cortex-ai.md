@@ -1,7 +1,7 @@
 author: Tripp Smith, Dureti Shemsi
 id: golden-batch-process-optimization-with-cortex-ai
 language: en
-summary: AI-powered Golden Batch process optimization for process manufacturing, built on Snowflake with ML yield prediction, SHAP explainability, What-If simulation, and Cortex AI natural language analytics
+summary: Optimize golden batch production in process manufacturing on Snowflake, with ML yield prediction, SHAP explanations, what-if simulation and Cortex AI.
 categories: snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/snowflake-feature/applied-analytics, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/snowflake-feature/cortex-search, snowflake-site:taxonomy/snowflake-feature/model-development, snowflake-site:taxonomy/snowflake-feature/unstructured-data-analysis, snowflake-site:taxonomy/snowflake-feature/snowpark, snowflake-site:taxonomy/snowflake-feature/snowpark-container-services, snowflake-site:taxonomy/industry/manufacturing, snowflake-site:taxonomy/industry/retail-and-cpg, snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 status: Published

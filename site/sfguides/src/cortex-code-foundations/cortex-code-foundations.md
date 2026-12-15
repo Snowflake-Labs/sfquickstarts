@@ -1,7 +1,7 @@
 author: Haley Massa, Chase Ginther
 id: cortex-code-foundations
 language: en
-summary: A hands-on guide to installing, configuring, and using Cortex Code: Snowflake's AI coding agent, including CLI setup and workshop demos for building data pipelines, agents, and semantic views.
+summary: Install, set up and use Cortex Code, Snowflake's AI coding agent, with CLI setup and workshop demos for building pipelines, agents and semantic views.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart
 environments: web
 status: Published

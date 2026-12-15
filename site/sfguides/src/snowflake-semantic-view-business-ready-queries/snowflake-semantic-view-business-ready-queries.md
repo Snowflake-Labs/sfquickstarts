@@ -2,7 +2,7 @@ author: Chanin Nantasenamat
 id: snowflake-semantic-view-business-ready-queries
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/product/ai
 language: en
-summary: Learn how to create Semantic Views in Snowflake to abstract complex SQL, centralize business logic, and expose consistent, reusable data models for analytics and BI.
+summary: Create Snowflake semantic views with SQL to hide complex joins, centralize business logic and expose consistent, reusable metrics for analytics and BI.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

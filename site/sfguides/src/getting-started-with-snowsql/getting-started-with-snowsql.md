@@ -1,4 +1,4 @@
-summary: Getting Started with SnowSQL 
+summary: Install SnowSQL, the Snowflake command line client, then use it to create a database, load data with SQL, and run helpful commands to manage tables and data.
 id:getting-started-with-snowsql
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform
 language: en

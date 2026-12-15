@@ -1,6 +1,6 @@
 author: Qinyi Ding
 id: optimized-batch-ml-inference-with-snowpark
-summary: Build an end-to-end optimized batch ML inference pipeline in Snowflake, ingesting from Postgres with the Snowpark DB-API, engineering features with vectorized UDFs, and scoring with the Snowflake Model Registry using pre-fork model initialization.
+summary: Build a fast batch ML inference pipeline in Snowflake: ingest from Postgres with the Snowpark DB-API, build features with vectorized UDFs and score models.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/snowpark, snowflake-site:taxonomy/snowflake-feature/model-development
 language: en
 environments: web

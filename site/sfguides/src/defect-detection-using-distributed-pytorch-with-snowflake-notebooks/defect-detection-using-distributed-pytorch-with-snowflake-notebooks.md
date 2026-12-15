@@ -1,7 +1,7 @@
 author: Tripp Smith, Dureti Shemsi
 language: en
 id: defect-detection-using-distributed-pytorch-with-snowflake-notebooks
-summary: Train a custom YOLOv12 defect detection model on GPU compute directly inside Snowflake to eliminate PCB quality control silos, reduce false positives, and cut scrap costs.
+summary: Train a YOLOv12 defect detection model on GPUs in Snowflake Notebooks with distributed PyTorch to catch PCB defects, cut false positives and reduce scrap.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/model-development, snowflake-site:taxonomy/snowflake-feature/snowpark-container-services, snowflake-site:taxonomy/snowflake-feature/snowpark, snowflake-site:taxonomy/industry/manufacturing
 environments: web
 status: Published
