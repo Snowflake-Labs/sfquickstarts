@@ -38,7 +38,7 @@ The guide follows the same steps as Part 1 of the blog series *Building a Truste
 - A Snowflake account. A [free trial](https://signup.snowflake.com/) works.
 - A role that can create a database or schema, tables, a stage and a procedure, and a warehouse to run them
 - [Snowflake CoCo](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code), connected to your account
-- Python 3.9 or later with `snowflake-snowpark-python`, only if you want to run the reference scripts yourself
+- Python 3.10 or later with `snowflake-snowpark-python`, only if you want to run the reference scripts yourself
 
 ### What You'll Build
 
