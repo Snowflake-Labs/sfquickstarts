@@ -1,6 +1,6 @@
 author: Nabin Pariyar
 id: abinz-orbit-getting-started
-summary: Learn how to install ABINZ Orbit from the Snowflake Marketplace, connect your data, auto-discover relationships, generate a Cortex Analyst semantic model, and query your data in plain English — all within your Snowflake account.
+summary: Install ABINZ Orbit from Snowflake Marketplace, connect your data, find relationships automatically, generate a semantic model and query it in plain English.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/marketplace-and-integrations
 environments: web
 status: Published

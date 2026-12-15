@@ -2,7 +2,7 @@ author: Chanin Nantasenamat
 id: build-streamlit-apps-with-agent-skills
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai
 language: en
-summary: Use agent skills from the streamlit/agent-skills repository to teach your AI coding assistant how to build Streamlit apps that follow current best practices — with proper caching, modern APIs, and polished design out of the box.
+summary: Teach your AI coding assistant to build Streamlit apps the right way with agent skills: proper caching, current APIs and polished design out of the box.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

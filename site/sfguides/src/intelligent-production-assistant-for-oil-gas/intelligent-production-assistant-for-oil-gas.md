@@ -1,7 +1,7 @@
 author: Jonathan Martindale, Tripp Smith, Dureti Shemsi
 id: intelligent-production-assistant-for-oil-gas
 language: en
-summary: AI-powered operational intelligence platform for upstream oil and gas, built entirely on Snowflake with autonomous agents for production monitoring, HSE compliance, and conversational root cause analysis
+summary: Build an AI production assistant for upstream oil and gas on Snowflake, with agents for production monitoring, HSE compliance and root cause analysis.
 categories: snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/snowflake-feature/applied-analytics, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/snowflake-feature/cortex-search, snowflake-site:taxonomy/snowflake-feature/snowflake-intelligence, snowflake-site:taxonomy/snowflake-feature/unstructured-data-analysis, snowflake-site:taxonomy/industry/manufacturing, snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 status: Published

@@ -1,7 +1,7 @@
 author: Hanna Mykula
 id: snowflake-decision-customer-feedback
 language: en
-summary: Classify customer feedback with Snowflake Decision, route records to the right teams, draft next steps with AI_COMPLETE, and summarize team priorities and cross-channel themes with AI_AGG, all in SQL inside Snowflake Notebooks.
+summary: Classify customer feedback with Snowflake Decision, route it to the right teams, draft next steps with AI_COMPLETE and sum up themes with AI_AGG, all in SQL.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 environments: web
 status: Published

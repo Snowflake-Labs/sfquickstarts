@@ -1,7 +1,7 @@
 author: Reinout Korbee
 id: getting-started-with-apache-osi
 language: en
-summary: Use an open Apache OSI model as the single source of truth for metrics, compile it into a Snowflake semantic view, generate proprietary formats from it, and weigh an interface layer of views as a design option.
+summary: Use an Apache OSI model as the single source of truth for metrics, compile it into a Snowflake semantic view, and generate other BI formats from the same model.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/business-intelligence, snowflake-site:taxonomy/snowflake-feature/cortex-analyst
 environments: web
 status: Published

@@ -1,7 +1,7 @@
 author: Jacob Prall
 id: agentic-snowpark-best-practices
 language: en
-summary: Learn best practices for writing production-grade Snowpark Python with Cortex Code, Snowflake's AI coding agent, using natural language prompts for transformations, UDFs, stored procedures, and performance optimization.
+summary: Best practices for writing production Snowpark Python with Cortex Code, using natural language prompts for transformations, UDFs, procedures and performance.
 categories: snowflake-site:taxonomy/solution-center/ai-ml/quickstart
 environments: web
 status: Published

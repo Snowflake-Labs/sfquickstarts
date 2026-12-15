@@ -1,7 +1,7 @@
 id: getting-started-with-cortex-agents-api-and-streamlit-on-container-runtime
 categories: snowflake-site:taxonomy/solution-center/certification/guide, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/product/ai
 language: en
-summary: Deploy a Streamlit app on the Container Runtime that calls the Cortex Agents API (agent:run) using the Snowflake Documentation Cortex Knowledge Extension (CKE), with multi-turn chat via the Threads API.
+summary: Deploy a Streamlit app on Container Runtime that calls the Cortex Agents API with the Snowflake Documentation knowledge extension, with multi-turn chat.
 environments: web
 status: Published
 feedback link: <https://github.com/Snowflake-Labs/sfguides/issues>
