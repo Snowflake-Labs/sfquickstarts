@@ -1,5 +1,5 @@
 id: build-voice-ai-analytics-pipeline-snowflake-cortex
-summary: Build an end-to-end voice order processing pipeline using Snowflake AI — from audio generation to transcription, structured extraction, semantic views, and conversational analytics with Cortex Agents.
+summary: Build a voice AI pipeline in Snowflake: transcribe order audio, extract structured data, model it in semantic views and analyze it with Cortex Agents.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions,snowflake-site:taxonomy/snowflake-feature/cortex-analyst,snowflake-site:taxonomy/snowflake-feature/conversational-assistants,snowflake-site:taxonomy/snowflake-feature/unstructured-data-analysis
 environments: web
 status: Published

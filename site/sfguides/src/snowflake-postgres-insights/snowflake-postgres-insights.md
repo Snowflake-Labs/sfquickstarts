@@ -1,4 +1,4 @@
-summary: Monitor Snowflake Postgres with Insights
+summary: Monitor Snowflake Postgres with Insights: enable the built-in extension, view performance and health in Snowsight, and query running queries and stats with SQL.
 id: snowflake-postgres-insights
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/snowflake-feature/postgres
 language: en

@@ -1,4 +1,4 @@
-summary: Learn how to manage Snowflake using Terraform 
+summary: Manage Snowflake with Terraform: set up the Snowflake Terraform provider, create databases, warehouses, users and roles as code, and apply changes safely.
 id: terraforming-snowflake
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform
 language: en

@@ -2,7 +2,7 @@ author: Kelsey Hammock
 id: snowflake-build-secure-multitenant-data-applications-snowflake-sigma
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/applications-and-collaboration
 language: en
-summary: Snowflake Summit 2023 HoL with Sigma 
+summary: Secure multi-tenant embedded analytics with Sigma and Snowflake: build a customer facing app and use row level security so each tenant sees only its data.
 environments: web
 status: Published
 feedback link: https://github.com/sigmacomputing/sigmaquickstarts/issues

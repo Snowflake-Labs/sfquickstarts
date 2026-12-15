@@ -1,6 +1,6 @@
 author: Chanin Nantasenamat, Vinay Sridhar, Lucy Zhu, Dureti Shemsi
 id: accelerate-topic-modeling-with-gpus-in-snowflake-ml
-summary: Accelerate topic modeling with GPU acceleration. NVIDIA's cuML and cuDF libraries are now in Snowflake ML for fast text analysis, document clustering, and content classification.
+summary: Speed up topic modeling with GPUs in Snowflake ML, using NVIDIA cuML and cuDF for fast text analysis, document clustering and content classification.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/snowflake-ml-functions, 
 environments: web
 language: en
