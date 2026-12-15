@@ -1,6 +1,6 @@
 author: NVIDIA Staff
 id: build-custom-llm-apps-with-snowpark-container-services-and-nvidia
-summary: This solution architecture helps you understand how to build an LLM app powered by Snowpark Container Services and NVIDIA NeMo Inference Service (NIM) Download an open source foundation model such as Mistral-7b-instruct from HuggingFace Shrink the mo
+summary: Build an LLM app with Snowpark Container Services and NVIDIA NIM: download an open model like Mistral 7B, shrink it and serve it inside Snowflake.
 categories: snowflake-site:taxonomy/solution-center/certification/partner-solution
 environments: web
 language: en
