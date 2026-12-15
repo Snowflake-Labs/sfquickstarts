@@ -1,7 +1,7 @@
 id: getting-started-with-cortex-aisql-ja
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/certified-solution, snowflake-site:taxonomy/solution-center/includes/architecture, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 language: ja
-summary: このガイドは Cortex AI 関数をはじめるうえでのガイドラインを提供します。
+summary: はじめてのCortex AI関数。使い慣れたSQLで、テキスト、画像、音声を扱うAIパイプラインを構築し、AI_FILTERやAI_CLASSIFYなどの関数をSnowflakeで試します。
 environments: web
 status: Published
 feedback link: <https://github.com/Snowflake-Labs/sfguides/issues>

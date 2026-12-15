@@ -1,7 +1,7 @@
 id: getting-started-with-dataengineering-ml-using-snowpark-python-ja
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/ml-functions
 language: ja
-summary: Snowpark for Pythonを使用したデータエンジニアリングとMLの入門
+summary: Snowpark for Pythonでデータエンジニアリングと機械学習を学ぶ入門ガイド。S3のデータを取り込み、変換し、広告予算を最適化するMLモデルとStreamlitアプリを作ります。
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
