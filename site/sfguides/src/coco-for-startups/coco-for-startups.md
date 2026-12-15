@@ -131,7 +131,7 @@ To use the desktop app instead, follow [Get Started with Snowflake CoCo Desktop]
 Ask CoCo your first question:
 
 ```text
-What can I do with Cortex Code?
+What can I do with CoCo?
 ```
 
 <!-- ------------------------ -->
