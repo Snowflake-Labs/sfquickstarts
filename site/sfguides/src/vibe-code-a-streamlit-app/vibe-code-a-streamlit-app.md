@@ -1,6 +1,6 @@
 author: Chanin Nantasenamat
 id: vibe-code-a-streamlit-app
-summary: Build a complete data explorer app through iterative prompting — no manual coding required. Learn the vibe coding workflow, effective prompt patterns, and how to steer AI output using follow-up corrections.
+summary: Vibe code a Streamlit app: build a full data explorer by prompting an AI assistant, with prompt patterns and follow-up fixes to steer the code it writes.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai
 language: en
 environments: web

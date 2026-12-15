@@ -2,7 +2,7 @@ author: Aman Gill
 id: real-time-ticketing-pipeline-aws-snowflake
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/ingestion, snowflake-site:taxonomy/snowflake-feature/snowpipe-streaming, snowflake-site:taxonomy/snowflake-feature/dynamic-tables, snowflake-site:taxonomy/snowflake-feature/unistore
 language: en
-summary: Build a real-time ticketing pipeline where one Amazon Kinesis stream feeds Snowflake two ways, a Hybrid Table for a live seat map and Dynamic Tables for revenue analytics, with a live Streamlit dashboard.
+summary: Stream Amazon Kinesis data into Snowflake two ways: a Hybrid Table for a live seat map and Dynamic Tables for revenue analytics, shown in a Streamlit dashboard.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfquickstarts/issues

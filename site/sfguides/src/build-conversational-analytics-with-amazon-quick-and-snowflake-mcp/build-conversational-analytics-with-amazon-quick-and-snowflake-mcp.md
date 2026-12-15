@@ -2,7 +2,7 @@ author: Ketki Kothe, James Sun, Matt Marzillo
 id: build-conversational-analytics-with-amazon-quick-and-snowflake-mcp
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai
 language: en
-summary: Build an AI-powered conversational analytics pipeline that connects Amazon Quick to Snowflake Cortex AI via the Model Context Protocol (MCP). Load sales data into Snowflake, create a Semantic View and a Cortex Agent, expose the agent through a Snowflake Managed MCP Server with OAuth, and consume it from Amazon Quick chat agents and flows.
+summary: Connect Amazon Quick to Snowflake Cortex through MCP: build a semantic view and Cortex Agent, expose it with a managed MCP server and chat with it in Quick.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

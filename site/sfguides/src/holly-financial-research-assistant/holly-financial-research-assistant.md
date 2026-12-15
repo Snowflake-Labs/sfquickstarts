@@ -1,7 +1,7 @@
 id: holly-financial-research-assistant
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/snowflake-feature/cortex-search, snowflake-site:taxonomy/snowflake-feature/snowflake-intelligence, snowflake-site:taxonomy/snowflake-feature/marketplace-and-integrations, snowflake-site:taxonomy/industry/financial-services
 language: en
-summary: Build Holly, an AI-powered financial research assistant using Snowflake Intelligence with Cortex Agent, Cortex Analyst, and Cortex Search to analyze S&P 500 stocks, SEC filings, and earnings transcripts.
+summary: Build Holly, a financial research assistant in Snowflake Intelligence using Cortex Agents, Analyst and Search over S&P 500 data, SEC filings and earnings calls.
 environments: web
 status: Published
 feedback link: <https://github.com/Snowflake-Labs/sfguides/issues>
