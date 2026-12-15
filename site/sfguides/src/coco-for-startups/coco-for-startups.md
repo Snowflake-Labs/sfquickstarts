@@ -130,7 +130,7 @@ To use the desktop app instead, follow [Get Started with Snowflake CoCo Desktop]
 
 Ask CoCo your first question:
 
-```
+```text
 What can I do with Cortex Code?
 ```
 
@@ -147,7 +147,7 @@ If you use your whole allowance, your account is paused until the allowance rese
 
 Auto Efficient routes each step of a task to a model based on how hard the step is. Routine steps use lower-cost models, and harder steps can use more capable models. To switch models in CoCo CLI, run:
 
-```
+```text
 /model
 ```
 
@@ -176,7 +176,7 @@ Each of these prompts is small enough to finish in one session. They use sample 
 
 ### Prototype a data app
 
-```
+```text
 Plan, then create sample signup data in a new table and build a Streamlit in Snowflake app that charts weekly signups.
 ```
 
@@ -184,7 +184,7 @@ CoCo creates the data, writes a plain Python Streamlit app, runs it, and checks 
 
 ### Write and test code
 
-```
+```text
 Write a Python function that parses CSV event logs, then write tests for its edge cases and run them.
 ```
 
@@ -192,7 +192,7 @@ CoCo writes the function, explains its choices, and writes tests that run.
 
 ### Analyze a sample
 
-```
+```text
 Load a sample of @exports/orders.parquet and summarize which customers ordered less this month than last.
 ```
 
