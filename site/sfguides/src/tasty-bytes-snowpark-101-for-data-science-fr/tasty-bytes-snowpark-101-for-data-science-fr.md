@@ -2,7 +2,7 @@ author: Marie Coolsaet
 id: tasty-bytes-snowpark-101-for-data-science-fr
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: fr
-summary: Tasty Bytes – Snowpark 101 pour la Data Science 
+summary: Snowpark 101 pour la data science avec Tasty Bytes : préparez les données, entraînez et déployez un modèle de recommandation et créez une app Streamlit.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
