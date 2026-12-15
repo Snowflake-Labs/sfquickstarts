@@ -1,0 +1,352 @@
+author: Wondi Wolde
+id: dbt-on-snowflake-ai-agent-human-approvals
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/dbt-projects-on-snowflake, snowflake-site:taxonomy/snowflake-feature/cortex-ai
+language: en
+summary: Build end-to-end dbt pipelines running natively inside Snowflake and automate change requests, pipeline auto-healing, table onboarding, and project bootstrapping using Claude Managed Agents with human-in-the-loop approval gates.
+environments: web
+status: Published
+feedback link: https://github.com/wondisha/sfquickstarts/issues
+
+# dbt on Snowflake, Run by an AI Agent with Human Approvals
+<!-- ------------------------ -->
+## Overview
+
+This repository combines native **dbt Projects on Snowflake** with an autonomous **Claude Managed Agent** operating inside a strictly sandboxed environment with mandatory human-in-the-loop approval gates.
+
+The repository is organized into two core components:
+1. **`projects/` (`tpch_pipeline`, `tpcds_pipeline`)**: End-to-end dbt pipelines that execute entirely inside Snowflake using Snowflake Tasks and native dbt Projects.
+2. **`agent/` + `agents/`**: A Claude Managed Agents integration that handles change requests, diagnoses and fixes failed runs, onboards new `RAW` tables, runs weekly health audits, and bootstraps complete new dbt projects from scratch—stopping for human approval at every infrastructure and production gate.
+
+### Repository Layout
+
+```text
+.claude/skills/dbt-snowflake-conventions/  Rules the agent follows (also useful for humans)
+agents/dbt-agent/                          Agent definition + environment, synced with `ant apply`
+agent/                                     Python orchestrator (runs in GitHub Actions) + tests
+platform/setup/                            Account-level SQL (run by an admin, by hand)
+projects/<name>/                           One dbt project each; setup/NN_*.sql = its Snowflake objects
+.github/                                   CI, gated deploy, agent triggers, issue forms
+
+What You'll Learn
+How to deploy and schedule native dbt Projects on Snowflake (tpch_pipeline and tpcds_pipeline) orchestrated by Snowflake Tasks.
+
+How to configure least-privilege Snowflake service roles, RSA key-pair authentication, and resource monitors to isolate AI agent execution.
+
+How to wire GitHub Actions, GitHub Apps, and environment protection rules to enforce human approvals before any DDL/DML or production deployment executes.
+
+How to trigger and collaborate with the dbt agent using GitHub Issues, PR reviews, and /agent slash commands.
+
+What You'll Build
+An automated, multi-layer dbt analytics pipeline (STAGING, INTERMEDIATE, MARTS, and SNAPSHOTS) processing both historical TPC-H data and a simulated hourly live Parquet feed.
+
+A production-validated (v1.0.0) AI engineering workflow capable of opening tested pull requests, auto-healing failing dbt tests, and scaffolding new projects while capping both Anthropic API spend and Snowflake warehouse credits.
+
+Prerequisites
+A Snowflake account (ACCOUNTADMIN access is required for the initial one-time infrastructure and service user setup).
+
+A GitHub repository (kept private, as issues, pull requests, and agent comments contain table names and data profiles).
+
+An Anthropic Claude Console account (platform.claude.com) with billing enabled and a monthly spend limit configured.
+
+Local workstation tools:
+
+Python virtual environment (.\.venv\Scripts\Activate.ps1) with dbt 1.10 and Snowflake CLI (snow) 3.x.
+
+OpenSSL for generating PKCS#8 RSA key pairs.
+
+Step 1: Configure Snowflake Key-Pair Authentic
+Duration: 5
+
+1.To allow non-interactive execution from both your CLI and GitHub Actions without passwords or browser prompts, configure RSA key-pair authentication (SNOWFLAKE_JWT).
+
+Generate a 2048-bit RSA private and public key pair outside your repository directory (for example, in ~/.snowflake/keys/):
+
+openssl genrsa 2048 | openssl pkcs8 -topk8 -nocrypt -out ~/.snowflake/keys/rsa_key.p8
+openssl rsa -in ~/.snowflake/keys/rsa_key.p8 -pubout
+
+2.In Snowsight, assign the generated public key body (excluding the BEGIN and END header/footer lines) to your Snowflake user:
+ALTER USER <your_username> SET RSA_PUBLIC_KEY='<public_key_body>';
+3.Register a local Snowflake CLI connection using SNOWFLAKE_JWT and your private_key_file:
+Powershell
+snow connection add
+(In the commands below, <conn> represents -c <your_connection_name>.)
+
+aside negative
+Security Warning: Never commit .p8 or .pem private key files into your repository. Always store keys outside the Git working tree and load them via GitHub Secrets.
+
+Step 2: Deploy the TPC-H Pipeline on Snowflake
+Duration: 10
+
+The tpch_pipeline runs natively inside Snowflake using dbt Projects on Snowflake and Snowflake Tasks, combining two data sources:
+
+Historical Data: SNOWFLAKE_SAMPLE_DATA.TPCH_SF1 (1.5M orders and 6M line items).
+
+Live Feed: A simulated upstream generator (RAW.GENERATE_FEED) that drops Parquet files of new orders, line items, and customer updates into an internal stage every hour.
+
+Pipeline Architecture & dbt Layers
+
+:00  RAW.GENERATE_FEED(500)  ──►  @RAW.LANDING/{orders,lineitems,customer_updates}/*.parquet
+                                              │
+ :15  Task LOAD_RAW  ── COPY INTO (only files not loaded yet) ──► RAW.ORDERS / LINEITEMS / CUSTOMER_UPDATES
+        └─ CHECK_SOURCE_FRESHNESS   dbt source freshness (warn 2h, error 6h)
+             └─ RUN_DBT_BUILD       dbt build --target prod
+      finalizer NOTIFY_DBT_RESULT   emails if any task in the run failed
+
+dbt layers
+  STAGING       stg_tpch__*  (history)        stg_feed__*  (feed, carries _loaded_at)
+  INTERMEDIATE  int_orders, int_line_items  = history UNION feed
+                int_customers               = base customer + latest feed update
+                int_order_items_enriched    (ephemeral: joins + amounts)
+  MARTS         fct_order_items  incremental MERGE on _loaded_at (only new rows)
+                fct_orders, dim_customers, dim_parts, fct_revenue_by_region_month
+  SNAPSHOTS     customers_snapshot  SCD2: every feed change becomes a new version
+
+One-Time Pipeline Setup
+Run the following commands in order to provision the infrastructure, seed initial batch data, validate locally, deploy the dbt project, and activate the hourly task graph:
+PowerShell
+# 1. Provision role, warehouse, database, grants, and email notification integration
+snow sql <conn> --role ACCOUNTADMIN -f platform/setup/01_infra.sql
+
+# 2. Provision RAW schema, internal stage, tables, and feed generator/loader procedures
+snow sql <conn> --role DBT_ROLE -f projects/tpch_pipeline/setup/02_raw_feed.sql
+
+# 3. Seed an initial batch of 500 records into RAW
+snow sql <conn> --role DBT_ROLE -q "CALL ANALYTICS.RAW.GENERATE_FEED(500); CALL ANALYTICS.RAW.LOAD_RAW();"
+
+# 4. Validate dbt dependencies and project compilation locally (offline)
+cd projects/tpch_pipeline; dbt deps; dbt parse
+
+# 5. Deploy the dbt project to Snowflake and run the initial full-refresh build
+snow dbt deploy tpch_pipeline --source . <conn> --role DBT_ROLE --database ANALYTICS --schema DBT
+snow sql <conn> --role DBT_ROLE -q "EXECUTE DBT PROJECT ANALYTICS.DBT.TPCH_PIPELINE ARGS='build --full-refresh --target prod';"
+
+# 6. Create and resume the hourly Snowflake Task graph and failure alert
+snow sql <conn> --role DBT_ROLE -f setup/03_schedule.sql -D "alert_email=you@example.com"
+
+Target Environment Routing
+macros/generate_schema_name.sql isolates build outputs across targets while reading from the same RAW tables:
+
+prod: Builds into STAGING, INTERMEDIATE, MARTS, and SNAPSHOTS.
+
+dev (default): Builds into DEV_STAGING, DEV_INTERMEDIATE, DEV_MARTS, and DEV_SNAPSHOTS.
+
+agent & ci: Builds into AGENT_* and CI_* schemas using the agent's capped sandbox role.
+
+aside positive
+Swapping in a Real Data Source: To replace the simulator with production data, point an external stage at your S3, Azure, or GCS bucket (or use a connector), retain LOAD_RAW or switch to Snowpipe auto-ingest while preserving the _loaded_at timestamp column, and union stg_<source>__* models into the int_* layer.
+
+Step 3: Understand the dbt Agent Architecture & Approval Gates
+Duration: 5
+
+The dbt agent (Claude Managed Agents) runs inside GitHub Actions and never holds privileged Snowflake credentials. Snowflake private keys remain stored on the GitHub Actions runner, while the agent interacts with Snowflake through DBT_AGENT_ROLE—which can read RAW and production tables, write only to AGENT_* schemas, and runs on AGENT_WH (capped by a 3-credit/day resource monitor). Each agent session is also bounded by AGENT_SESSION_BUDGET_CENTS (default $5.00).
+
+Plaintext
+GitHub issue / comment / schedule ──► GitHub Actions runs `python -m dbt_agent <mode>` (holds all secrets)
+                                          │  starts a Claude Managed Agents session (repo cloned in a sandbox)
+                                          │  and answers its custom tools:
+                                          │    snowflake_query   read-only SQL as DBT_AGENT_ROLE
+                                          │    dbt_dev           deploy the agent's branch, dbt build into AGENT_*
+                                          │    pipeline_status   task history + dbt logs
+                                          │    open_pull_request / create_issue / ask_human
+                                          ▼
+                          branch agent/<issue>-<slug> + pull request
+                                          ▼
+ ci.yml (required): unit tests + dbt build into CI_* ──► YOU approve the PR (GitHub emails you)
+                                          ▼ merge
+ deploy.yml: setup SQL ──► YOU approve `snowflake-infra` ──► dbt deploy + build ──► YOU approve `production`
+
+Triggers & Modes
+Only users with repository write access can trigger the agent:
+
+
+Human Approval Map
+
+
+aside positive
+Onboarding Externally Owned RAW Tables: When onboarding a table owned by ACCOUNTADMIN (such as ANALYTICS.RAW.DEMO), run GRANT SELECT ON TABLE ANALYTICS.RAW.<TABLE> TO ROLE DBT_INFRA_ROLE WITH GRANT OPTION; once so the approved snowflake-infra deployment job can delegate SELECT to DBT_ROLE without requiring account-wide grant privileges.
+
+Step 4: Set Up the AI Agent & GitHub Workflows
+Duration: 15
+
+Complete these eight steps in order to wire Snowflake service users, GitHub environments, the GitHub App, and repository secrets:
+
+1. Create Snowflake Service Users:
+As ACCOUNTADMIN, run platform/setup/02_agent_access.sql. Generate a separate RSA key pair outside the repository for each service user (DBT_AGENT_SVC, DBT_DEPLOY_SVC, and DBT_INFRA_SVC) and register their public keys:
+
+SQL
+ALTER USER DBT_AGENT_SVC  SET RSA_PUBLIC_KEY='<agent_public_key>';
+ALTER USER DBT_DEPLOY_SVC SET RSA_PUBLIC_KEY='<deploy_public_key>';
+ALTER USER DBT_INFRA_SVC  SET RSA_PUBLIC_KEY='<infra_public_key>';
+
+Verify each login before proceeding:
+
+PowerShell
+snow sql -x ... --user DBT_AGENT_SVC --role DBT_AGENT_ROLE -q "SELECT CURRENT_USER();"
+2. Create Protected GitHub Environments First:
+Navigate to Settings → Environments and create two environments: production and snowflake-infra. Enable Required reviewers (add yourself) and restrict deployment branches to main on both.
+(Do this before adding secrets—GitHub auto-creates missing environments without protection rules if a workflow references them first.)
+3. Create and Install a Custom GitHub App:
+Navigate to GitHub Settings → Developer settings → GitHub Apps → New GitHub App:
+
+Name the app (e.g., dbt-agent-<your-handle>), set Homepage URL to your repository, and uncheck Webhook → Active.
+
+Under Repository permissions, set Contents, Issues, and Pull requests to Read and write. Leave Workflows set to No access so the agent cannot alter CI/CD gates.
+
+Record the App ID and generate a private key (.pem file) under Credentials → Key pairs.
+
+Click Install App → Only select repositories and install it on this repository.
+
+4. Create an Anthropic API Key:
+In the Claude Console (platform.claude.com), go to Settings → API keys → Create key. Ensure billing credits are active and configure a monthly spend c
+5. Configure GitHub Actions Secrets and Variables:
+Navigate to Settings → Secrets and variables → Actions and add the following entries. To copy a .p8 or .pem file cleanly in PowerShell without line-wrapping issues, run Get-Content <file> -Raw | Set-Clipboard and paste the entire file including BEGIN and END headers:
+ Repository secrets:
+
+ANTHROPIC_API_KEY: Claude Console API key
+
+APP_ID: GitHub App ID number
+
+APP_PRIVATE_KEY: Full .pem private key file for the GitHub App
+
+SNOWFLAKE_ACCOUNT: ORGNAME-ACCOUNTNAME
+
+SF_AGENT_KEY: Full dbt_agent_svc .p8 private key file
+
+production environment secret:
+
+SF_DEPLOY_KEY: Full dbt_deploy_svc .p8 private key file
+
+snowflake-infra environment secret:
+
+SF_INFRA_KEY: Full dbt_infra_svc .p8 private key file
+
+Repository variables:
+
+AGENT_BOT_LOGIN: <app-name>[bot]
+
+ALERT_EMAIL: Email address for pipeline failure alerts
+6. Register the Agent Definition:
+Go to Actions → agent-config → Run workflow. This runs ant apply and commits claude-lock.json to your repository.
+7. Initialize Issue Labels:
+Go to Actions → setup-labels → Run workflow to create dbt-agent and new-dbt-project labels (GitHub issue forms silently drop labels that do not already exist).
+
+8. Enable Branch Protection on main:
+Require pull request reviews (at least 1 approval) before merging into main. Once ci.yml has completed on an initial PR, add the dbt status check as a required check.
+Generate a new batch immediately: CALL ANALYTICS.RAW.GENERATE_FEED(500);
+
+Trigger the full task graph now: EXECUTE TASK ANALYTICS.DBT.LOAD_RAW;
+
+Run dbt build only (prod): EXECUTE DBT PROJECT ANALYTICS.DBT.TPCH_PIPELINE ARGS='build --target prod';
+
+Run a development build (DEV_*): EXECUTE DBT PROJECT ANALYTICS.DBT.TPCH_PIPELINE ARGS='build';
+
+Full-refresh the incremental fact table: EXECUTE DBT PROJECT ANALYTICS.DBT.TPCH_PIPELINE ARGS='build --select fct_order_items+ --full-refresh --target prod';
+
+Deploy local model edits: Edit files, run dbt parse, and re-run snow dbt deploy ...
+
+Pause the demo (stop credit burn): ALTER TASK ANALYTICS.RAW.GENERATE_FEED_HOURLY SUSPEND; ALTER TASK ANALYTICS.DBT.LOAD_RAW SUSPEND;
+
+Inspect task run history: SELECT * FROM TABLE(ANALYTICS.INFORMATION_SCHEMA.TASK_HISTORY()) WHERE database_name='ANALYTICS' ORDER BY scheduled_time DESC;
+
+Inspect dbt execution logs: Snowsight → Monitoring → dbt Projects
+Step 5: Day-to-Day Operations & Using the Agent
+Duration: 5
+
+Working with the dbt Agent
+Request a model or test change: Open Issues → New issue → dbt-agent request and specify the desired outcome and acceptance criteria. Vague prompts will cause the agent to ask clarifying questions first.
+
+Bootstrap a brand-new dbt project: Open Issues → New issue → New dbt project (bootstrap) and specify the project name, source DATABASE.SCHEMA, optional table subset, mart goals, and schedule.
+
+Reply to or steer the agent: Post a comment starting with /agent <message> on the same issue thread where the session started (the session ID is tracked in that thread).
+
+Approve and deploy PRs: Review the agent's PR, approve and merge it, then approve the snowflake-infra (if setup/*.sql was modified) and production deployment gates in the Actions tab.
+
+Create new RAW tables as DBT_ROLE: Avoid creating RAW tables as ACCOUNTADMIN, or production builds will lack read access (if needed, transfer ownership with GRANT OWNERSHIP ON TABLE ANALYTICS.RAW.<T> TO ROLE DBT_ROLE COPY CURRENT GRANTS;).
+
+aside negative
+Operational Pitfalls to Avoid:
+
+Do not click "Assign to Copilot" or Copilot's "Watch and fix" on agent issues—that routes the issue to GitHub Copilot's generic agent rather than your configured Claude dbt agent.
+
+Do not manually close an agent issue while its pull request is still open; allow the PR's Closes #N keyword to close the issue automatically upon merge.
+
+Cost Management & Local Testing
+Snowflake Credits: The XS warehouse wakes twice an hour for ~4 minutes total (including the 60-second auto-suspend), consuming roughly 1.5–2 credits/day. Suspend both scheduled tasks when idle. The agent warehouse (AGENT_WH) is hard-capped at 3 credits/day by AGENT_WH_MONITOR.
+
+Anthropic API Spend: Each session is capped by AGENT_SESSION_BUDGET_CENTS (default $5.00) and reports "Session cost so far" in every summary comment.
+
+Local Python Unit Tests:
+
+PowerShell
+cd agent
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\python -m pytest -q
+
+Step 6: Production Validation & Troubleshooting
+Duration: 5
+
+Production Readiness Status (v1.0.0)
+Every agent mode, sandbox boundary, CI check, and two-stage deployment gate has been validated end-to-end against ANALYTICS:
+Change request → PR → CI → approvals → prod (Proven): Issue #4 → PR #6: MARTS.DIM_SUPPLIERS built in prod; totals reconcile with FCT_ORDER_ITEMS.
+
+New RAW table → onboarding PR (Proven): RAW.DEMO → Issue #8 → PR #9; flagged missing SELECT grant and onboarded staging model.
+
+Asking a human and waiting (ask_human) (Proven): Session pauses cleanly until an /agent reply is posted.
+
+Sandbox boundary enforcement (Proven): DBT_AGENT_ROLE blocked from executing CREATE TABLE ANALYTICS.MARTS.*.
+
+Prod deploy gated by production approval (Proven): Deploys pause until production environment reviewer approval.
+
+Auto-fix of a failed pipeline run (agent-watch.yml) (Proven): Failing accepted_values test on stg_tpch__regions.region_name broke RUN_DBT_BUILD; Issue #22 → PR #23 (deploy #10) diagnosed and fixed it (PASS=107 ERROR=0).
+
+Infra job (setup/*.sql after snowflake-infra approval) (Proven): PR #15 (deploy #4): applied 04_raw_demo_grants.sql granting SELECT on RAW.DEMO to DBT_ROLE.
+
+New dbt project from scratch (new-dbt-project) (Proven): Issue #24 → PR #27 (deploy #11): profiled SNOWFLAKE_SAMPLE_DATA.TPCDS_SF10TCL, scaffolded projects/tpcds_pipeline/ + setup/*.sql, and deployed through both gates.
+
+Weekly health report (agent-health.yml) (Proven): Issue #16 → PR #17 (deploy #5): added missing model descriptions and PK/FK data tests.
+
+Resume from a "Request changes" review (Proven): PR #21 (deploy #6): agent resumed on the same PR branch after review feedback.
+
+full-refresh label on prod deploys (Proven): Supported in deploy.yml (--full-refresh flag passed when PR carries full-refresh).
+
+Troubleshooting Guide
+
+Issue created, but no agent-request workflow runs: dbt-agent label is missing. Run the setup-labels workflow, then apply the label to the issue.
+
+Multiple agent-request runs marked skipped: Expected behavior: workflow runs triggered by the bot's own comments are automatically ignored.
+
+"GitHub App ... is not installed on ..." (or 404 /installation): Install your custom GitHub App on this specific repository.
+
+401 error during GitHub App login: Verify APP_ID and ensure APP_PRIVATE_KEY contains the complete .pem file.
+
+agent-config fails with 401 "Invalid bearer token": ANTHROPIC_API_KEY is invalid or revoked; generate a new key in the Claude Console.
+
+"credit balance is too low" in bot comment: Add billing credits in the Claude Console, then comment /agent continue on the issue.
+
+SF_KEY_FILE: unbound variable / "No Snowflake key": SF_*_KEY secret is missing or placed in the wrong GitHub environment (production vs. snowflake-infra).
+
+"JWT token is invalid" in Snowflake: The public key was not registered on the service user, or does not match the private key in GitHub Secrets.
+
+Deploy fails: "Role 'DBT_ROLE' does not exist or is not accessible": Ensure run_project.sh passes --default-target during snow dbt deploy.
+
+Production build cannot read a RAW table: Table was created by ACCOUNTADMIN; transfer ownership to DBT_ROLE.
+
+Workflow listed by file path (e.g., .github/workflows/ci.yml): YAML syntax error in the workflow file; open the Actions tab to view the parser error.
+
+Conclusion And Resources
+You now have a complete guide to running native dbt Projects on Snowflake paired with a sandboxed Claude Managed Agent governed by human approval gates in GitHub Actions.
+
+Key Takeaways
+Native Execution: Running dbt Projects directly inside Snowflake eliminates external orchestrator compute while leveraging Snowflake Tasks, Streams/Stages, and native monitoring.
+
+Zero-Trust Agent Isolation: Separating DBT_AGENT_ROLE, DBT_INFRA_ROLE, and DBT_DEPLOY_ROLE across GitHub protected environments ensures an AI agent can autonomously develop, test, and propose fixes without ever gaining unapproved DDL or production write privileges.
+
+Related Resources
+dbt Projects on Snowflake Documentation
+
+Snowflake Key-Pair Authentication & Rotation
+
+Snowflake Resource Monitors
+
+Snowflake Quickstarts Authoring Template
