@@ -120,7 +120,11 @@ cortex
 
 A setup wizard asks you to pick or create a connection. Choose **More options** to create a new connection, then enter your account identifier and username.
 
-> **Tip:** If the `curl` command fails because of custom options in your `~/.curlrc`, add the `-q` flag so `curl` ignores that file: `curl -qLsS https://ai.snowflake.com/static/cc-scripts/install.sh | sh`
+> **Tip:** If the install command fails because of custom options in your curl config file, add the -q flag so curl ignores that file:
+
+```bash
+curl -qLsS https://ai.snowflake.com/static/cc-scripts/install.sh | sh
+```
 
 ### CoCo Desktop
 
@@ -159,7 +163,11 @@ End your request with "Plan first." CoCo lists the steps before it runs them. Cu
 
 ### Point at files, not folders
 
-Use `@` to reference the files that matter, such as `@app.py`, instead of asking CoCo to read a whole repository.
+Type @ and a file name to point CoCo at the files that matter, instead of asking it to read a whole repository:
+
+```text
+@app.py add a date filter to the signups chart
+```
 
 ### Sample big data
 
@@ -266,7 +274,7 @@ You learned what CoCo for Startups includes, applied, set up CoCo, and ran your 
 
 - What the program includes and who can apply
 - How to install CoCo CLI or CoCo Desktop and connect it to your account
-- How Auto Efficient, plans, and `@` file references make your usage last
+- How Auto Efficient, plans, and @ file references make your usage last
 - Which CoCo skills help startup builders prototype faster
 
 ### Related Resources
