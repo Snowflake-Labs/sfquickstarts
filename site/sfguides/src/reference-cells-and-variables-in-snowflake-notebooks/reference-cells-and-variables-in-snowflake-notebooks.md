@@ -1,6 +1,6 @@
 author: Snowflake Developer Relations
 id: reference-cells-and-variables-in-snowflake-notebooks
-summary: The Reference Cells and Variables notebook in Snowflake showcases how to streamline data workflows by using variables and referencing cells in Python and SQL, within Snowflake.
+summary: Reference cells and variables in Snowflake Notebooks: pass results between SQL and Python cells and use variables to build cleaner, reusable data workflows.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 language: en

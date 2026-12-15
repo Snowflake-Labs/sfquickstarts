@@ -1,6 +1,6 @@
 author: Snowflake Developer Relations
 id: how-to-work-with-files-in-snowflake-notebooks
-summary: Snowflake simplifies working with both permanent and temporary files for seamless data management. Users can upload, download, preview, and query files directly within the platform, supporting a range of data formats.
+summary: Work with files in Snowflake Notebooks: upload, download, preview and query permanent and temporary files in many formats, the same way you would in Jupyter.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 language: en
