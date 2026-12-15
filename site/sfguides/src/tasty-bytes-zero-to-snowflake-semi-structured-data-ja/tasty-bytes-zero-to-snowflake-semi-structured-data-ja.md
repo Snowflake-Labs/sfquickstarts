@@ -2,7 +2,7 @@ author: Jacob Kranzler
 id: tasty-bytes-zero-to-snowflake-semi-structured-data-ja
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: ja
-summary: Tasty Bytes - ゼロからのSnowflake - 半構造化データクックスタート
+summary: Tasty BytesでSnowflakeの半構造化データ処理を学ぶ。VARIANT型、ドット表記、LATERAL FLATTENでJSONを扱い、ビューとSnowsightのチャートを作成します。
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

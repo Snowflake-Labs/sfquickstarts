@@ -2,7 +2,7 @@ author: Jacob Kranzler
 id: tasty-bytes-introduction-ja
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: ja
-summary: これはTasty Bytesの紹介とデータ基盤クイックスタートガイドです。 
+summary: Tasty Bytesの紹介とデータ基盤のセットアップ。架空のキッチンカーブランドについて学び、データモデル、ロール、ウェアハウス、RBACをSnowflakeに設定します。
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
