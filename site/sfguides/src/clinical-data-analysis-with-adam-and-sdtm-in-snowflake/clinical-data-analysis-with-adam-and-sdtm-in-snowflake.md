@@ -61,476 +61,515 @@ The solution walks through how to:
 <!-- ------------------------ -->
 ## Code Example
 
-### Run the setup script
-
-Run this in a SQL worksheet to create the database, schema, warehouse and stage.
-
 ```sql
-/*--
-Using ADaM/SDTM Data in Snowpark - Setup Script
-This script creates all necessary objects for the ADaM/SDTM Data in Snowpark solution
---*/
-
-USE ROLE accountadmin;
-
--- assign Query Tag to Session. This helps with performance monitoring and troubleshooting
-ALTER SESSION SET query_tag = '{"origin":"sf_sit-is","name":"using_adam/sdtm_data_in_snowpark","version":{"major":1,"minor":0},"attributes":{"is_quickstart":1,"source":"sql"}}';
-
-
--- Create custom role for ADaM/SDTM Data in Snowpark
-CREATE OR REPLACE ROLE adam_sdtm_snowpark_role
-    COMMENT = 'Role for ADaM/SDTM Data in Snowpark with Cortex and analytical capabilities';
-
--- Create warehouse for ADaM/SDTM Data in Snowpark
-CREATE OR REPLACE WAREHOUSE adam_sdtm_snowpark_wh
-    WAREHOUSE_SIZE = 'xsmall'
-    WAREHOUSE_TYPE = 'standard'
-    AUTO_SUSPEND = 60
-    AUTO_RESUME = TRUE
-    INITIALLY_SUSPENDED = TRUE
-    COMMENT = 'Warehouse for ADaM/SDTM Data in Snowpark analytics';
-
--- Grant warehouse usage to custom role
-GRANT USAGE ON WAREHOUSE adam_sdtm_snowpark_wh TO ROLE adam_sdtm_snowpark_role;
-GRANT OPERATE ON WAREHOUSE adam_sdtm_snowpark_wh TO ROLE adam_sdtm_snowpark_role;
-
-USE WAREHOUSE adam_sdtm_snowpark_wh;
-
-
--- Create database and schemas
-CREATE DATABASE IF NOT EXISTS adam_sdtm_snowpark_db;
-CREATE OR REPLACE SCHEMA adam_sdtm_snowpark_db.analytics;
-
--- Grant database and schema access to custom role
-GRANT USAGE ON DATABASE adam_sdtm_snowpark_db TO ROLE adam_sdtm_snowpark_role;
-GRANT USAGE ON SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT USAGE ON SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-
--- Grant create privileges on schemas
-GRANT CREATE TABLE ON SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE VIEW ON SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE STAGE ON SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE FILE FORMAT ON SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE FUNCTION ON SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE CORTEX SEARCH SERVICE ON SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE TABLE ON SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE VIEW ON SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE STAGE ON SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE FILE FORMAT ON SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE FUNCTION ON SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE CORTEX SEARCH SERVICE ON SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-GRANT CREATE STREAMLIT ON SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-
--- Grant CORTEX_USER role for Cortex functions access
-GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE adam_sdtm_snowpark_role;
-
--- role hierarchy
-GRANT ROLE adam_sdtm_snowpark_role TO ROLE sysadmin;
-
--- Create stage for ADaM/SDTM raw data files
-CREATE OR REPLACE STAGE adam_sdtm_snowpark_db.analytics.ADAM_STAGE
-    DIRECTORY = (ENABLE = TRUE)
-    ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE')
-    COMMENT = 'Stage for ADaM/SDTM raw data files';
-
--- Grant stage access to custom role
-GRANT READ ON STAGE adam_sdtm_snowpark_db.analytics.ADAM_STAGE TO ROLE adam_sdtm_snowpark_role;
-GRANT WRITE ON STAGE adam_sdtm_snowpark_db.analytics.ADAM_STAGE TO ROLE adam_sdtm_snowpark_role;
-
--- Grant SELECT privileges on all tables for Cortex Analyst semantic models
-GRANT SELECT ON ALL TABLES IN SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT SELECT ON ALL TABLES IN SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-GRANT SELECT ON FUTURE TABLES IN SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT SELECT ON FUTURE TABLES IN SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-
--- Grant SELECT privileges on all views for Cortex Analyst semantic models
-GRANT SELECT ON ALL VIEWS IN SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT SELECT ON ALL VIEWS IN SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-GRANT SELECT ON FUTURE VIEWS IN SCHEMA adam_sdtm_snowpark_db.public TO ROLE adam_sdtm_snowpark_role;
-GRANT SELECT ON FUTURE VIEWS IN SCHEMA adam_sdtm_snowpark_db.analytics TO ROLE adam_sdtm_snowpark_role;
-```
-
-Then download the sample ADaM and SDTM files and upload them to the stage, as described in step 2 of the [repository README](https://github.com/Snowflake-Labs/sfguide-getting-started-with-adam-and-sdtm-in-snowpark#readme).
-
-### Read SAS files
-
-Import `notebooks/READ_SAS_FILES.ipynb` from the [repository](https://github.com/Snowflake-Labs/sfguide-getting-started-with-adam-and-sdtm-in-snowpark) into Snowflake Notebooks and run it.
-
-### Reading ADaM Datasets from SAS files in a Snowflake Stage
-
-#### Data Source
-
-This notebook demonstrates reading SAS format (.sas7bdat) ADaM datasets from a Snowflake stage. 
-
-**Data Source**: [r4csr ADaM datasets](https://github.com/elong0527/r4csr/tree/main/data-adam)
-- Repository containing standardized ADaM datasets in SAS binary format
-- Includes datasets like ADSL (Subject Level), ADAE (Adverse Events), ADVS (Vital Signs), and more
-- Data should be downloaded from the above repository and uploaded to the Snowflake stage as described in the README
-
-**Prerequisites**: 
-- Data files uploaded to `@ADAM_SDTM_SNOWPARK_DB.ANALYTICS.ADAM_STAGE/sas_datasets/` following the setup instructions in the README
-
-```python
-import pandas as pd
-import tempfile, os
-
-# We can also use Snowpark for our analyses!
-from snowflake.snowpark.context import get_active_session
-session = get_active_session()
-
-stage_path = '@adam_sdtm_snowpark_db.analytics.ADAM_STAGE/sas_datasets'
-
-# Add a query tag to the session.This helps with performance monitoring and troubleshooting
-session.query_tag = {"origin":"sf_sit-is", 
-                     "name":"using_adam_sdtm_data_in_snowpark", 
-                     "version":{"major":1, "minor":0},
-                     "attributes":{"is_quickstart":1, "source":"notebook"}}
-```
-
-```python
-def read_sas_from_stage(stage_file_path: str) -> pd.DataFrame:
-    """
-    Reads a SAS file from a stage and returns a Pandas DataFrame of it.
-    """
-    ## Get the file in a local temporary dir
-    temp_dir = tempfile.TemporaryDirectory()
-    session.file.get(
-        stage_location = stage_file_path,
-        target_directory = temp_dir.name
-    )
-
-    ## Read a SAS file using Pandas (and decode bytes)
-    df = pd.read_sas(f'{temp_dir.name}/{os.path.basename(stage_file_path)}') \
-           .map(lambda x: x.decode('utf-8') if isinstance(x, bytes) else x)
-
-    ## Clean up after ourselves
-    temp_dir.cleanup()
-
-    return df
-```
-
-```python
-adae_df = read_sas_from_stage(stage_file_path = f'{stage_path}/adae.sas7bdat')
-
-adae_df
-
-# adsl_df = read_sas_from_stage(stage_file_path = f'{stage_path}/adsl.sas7bdat')
-
-# adsl_df
-```
-
-#### Create ADaM Datasets as Snowflake Tables
-
-```python
-adam_datasets = session.sql(f"LIST {stage_path};").collect()
-
-for dataset in adam_datasets:
-    dataset_name = dataset.name.replace('adam_stage/sas_datasets/', '')
-
-    ## Read in Dataset
-    df = read_sas_from_stage(stage_file_path = f'{stage_path}/{dataset_name}')
-    ## Convert to Snowpark DataFrame
-    snowpark_df = session.create_dataframe(df)
-
-    ## Create Table
-    table_name = f"adam_sdtm_snowpark_db.analytics.{dataset_name.replace('.sas7bdat', '').upper()}"
-    print(f'Creating Table: {table_name}')
-    snowpark_df.write.mode("overwrite").save_as_table(table_name)
-```
-
-#### Create View of the Data
-
-```sql
-USE ADAM_SDTM_SNOWPARK_DB.ANALYTICS;
-
-CREATE OR REPLACE VIEW VW_FLAT_SUBJECT_ANALYSIS AS
-
-WITH
--- ====================================================================
--- CTE 1: Aggregate Adverse Event (ADAE) Data
--- Summarize AEs for each subject: count of total AEs and serious AEs.
--- ====================================================================
-ADAE_agg AS (
-    SELECT
-        STUDYID,
-        USUBJID,
-        COUNT(*) AS TOTAL_AE_COUNT,
-        SUM(CASE WHEN AESER = 'Y' THEN 1 ELSE 0 END) AS SERIOUS_AE_COUNT
-    FROM
-        ADAE
-    GROUP BY
-        STUDYID, USUBJID
-),
-
--- ====================================================================
--- CTE 2: Aggregate Vital Signs (ADVS) Data
--- Pivot to get baseline Systolic/Diastolic blood pressure on one row.
--- ABLFL = 'Y' is the standard ADaM flag for baseline records.
--- ====================================================================
-ADVS_agg AS (
-    SELECT
-        STUDYID,
-        USUBJID,
-        MAX(CASE WHEN PARAMCD = 'SYSBP' THEN AVAL ELSE NULL END) AS BASELINE_SYSBP,
-        MAX(CASE WHEN PARAMCD = 'DIABP' THEN AVAL ELSE NULL END) AS BASELINE_DIABP,
-        MAX(CASE WHEN PARAMCD = 'PULSE' THEN AVAL ELSE NULL END) AS BASELINE_PULSE
-    FROM
-        ADVS
-    WHERE
-        ABLFL = 'Y' -- Filter for baseline records only
-    GROUP BY
-        STUDYID, USUBJID
-),
-
--- ====================================================================
--- CTE 3: Aggregate Lab Chemistry (ADLBC) Data
--- Pivot to get baseline values for key lab parameters.
--- This pattern can be repeated for ADLBH (Hematology) as well.
--- ====================================================================
-ADLBC_agg AS (
-    SELECT
-        STUDYID,
-        USUBJID,
-        MAX(CASE WHEN PARAMCD = 'ALT'  THEN AVAL ELSE NULL END) AS BASELINE_ALT,
-        MAX(CASE WHEN PARAMCD = 'AST'  THEN AVAL ELSE NULL END) AS BASELINE_AST,
-        MAX(CASE WHEN PARAMCD = 'BILI' THEN AVAL ELSE NULL END) AS BASELINE_BILI,
-        MAX(CASE WHEN PARAMCD = 'CREAT'THEN AVAL ELSE NULL END) AS BASELINE_CREAT
-    FROM
-        ADLBC
-    WHERE
-        ABLFL = 'Y'
-    GROUP BY
-        STUDYID, USUBJID
-),
-
--- ====================================================================
--- CTE 4: Aggregate ADAS-Cog Score (ADQSADAS) Data
--- Get baseline score and change from baseline at a key visit (e.g., Week 24)
--- ====================================================================
-ADQSADAS_agg AS (
-    SELECT
-        STUDYID,
-        USUBJID,
-        MAX(CASE WHEN ABLFL = 'Y' THEN AVAL ELSE NULL END) AS BASELINE_ADAS_SCORE,
-        MAX(CASE WHEN AVISIT = 'WEEK 24' THEN CHG ELSE NULL END) AS WEEK_24_ADAS_CHANGE
-    FROM
-        ADQSADAS
-    WHERE
-        PARAMCD = 'ADASTOT' -- Assuming 'ADASTOT' is the total score parameter
-    GROUP BY
-        STUDYID, USUBJID
-),
-
--- ====================================================================
--- CTE 5: Get Time-to-Event (ADTTE) Data
--- Assuming one primary endpoint per subject (e.g., Progression-Free Survival)
--- If a subject has multiple event types, you may need to pivot here as well.
--- ====================================================================
-ADTTE_primary AS (
-    SELECT
-        STUDYID,
-        USUBJID,
-        AVAL AS TIME_TO_EVENT_MONTHS,
-        CNSR AS EVENT_CENSOR_FLAG -- 0=Event, 1=Censored
-    FROM
-        ADTTE
-    WHERE
-        PARAMCD = 'PFS' -- Primary analysis parameter for Progression-Free Survival
-)
-
--- ====================================================================
--- FINAL SELECT: Join all aggregated data to the subject-level (ADSL) table
--- ====================================================================
-SELECT
-    -- Key subject-level data from ADSL
-    adsl.STUDYID,
-    adsl.USUBJID,
-    adsl.ARM,
-    adsl.AGE,
-    adsl.SEX,
-    adsl.RACE,
-    adsl.SAFFL,  -- Safety Population Flag
-    adsl.ITTFL,  -- Intent-to-Treat Population Flag
-    
-    -- Data from Adverse Events (ADAE_agg)
-    COALESCE(ae.TOTAL_AE_COUNT, 0) AS TOTAL_AE_COUNT,
-    COALESCE(ae.SERIOUS_AE_COUNT, 0) AS SERIOUS_AE_COUNT,
-    
-    -- Data from Vital Signs (ADVS_agg)
-    vs.BASELINE_SYSBP,
-    vs.BASELINE_DIABP,
-    vs.BASELINE_PULSE,
-    
-    -- Data from Lab Chemistry (ADLBC_agg)
-    lb.BASELINE_ALT,
-    lb.BASELINE_AST,
-    lb.BASELINE_BILI,
-    lb.BASELINE_CREAT,
-    
-    -- Data from Questionnaire (ADQSADAS_agg)
-    qs.BASELINE_ADAS_SCORE,
-    qs.WEEK_24_ADAS_CHANGE,
-    
-    -- Data from Time-to-Event (ADTTE_primary)
-    tte.TIME_TO_EVENT_MONTHS,
-    tte.EVENT_CENSOR_FLAG
-
-FROM
-    ADSL adsl
-    
-LEFT JOIN ADAE_agg         ae  ON adsl.STUDYID = ae.STUDYID  AND adsl.USUBJID = ae.USUBJID
-LEFT JOIN ADVS_agg         vs  ON adsl.STUDYID = vs.STUDYID  AND adsl.USUBJID = vs.USUBJID
-LEFT JOIN ADLBC_agg        lb  ON adsl.STUDYID = lb.STUDYID  AND adsl.USUBJID = lb.USUBJID
-LEFT JOIN ADQSADAS_agg     qs  ON adsl.STUDYID = qs.STUDYID  AND adsl.USUBJID = qs.USUBJID
-LEFT JOIN ADTTE_primary    tte ON adsl.STUDYID = tte.STUDYID AND adsl.USUBJID = tte.USUBJID;
-```
-
-```sql
--- ====================================================================
--- Adverse Events by Subject, Treatment Arm, & Age with Blood Pressure
--- ====================================================================
-USE ADAM_SDTM_SNOWPARK_DB.ANALYTICS;
-
-SELECT 
-    USUBJID,
-    ARM,
-    AGE,
-    TOTAL_AE_COUNT,
-    BASELINE_SYSBP
-FROM 
-    VW_FLAT_SUBJECT_ANALYSIS
-WHERE
-    SAFFL = 'Y';
-```
-
-```python
-import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
-
-df = example_query.to_pandas()
-
-colors = {
-    'Placebo': 'blue',
-    'Xanomeline High Dose': 'red',
-    'Xanomeline Low Dose': 'orange'
-}
-color_list = [colors[group] for group in df['ARM']]
-
-
-ax = df.plot.scatter('BASELINE_SYSBP',
-                'TOTAL_AE_COUNT',
-                     # c='AGE',
-                c=color_list,
-                grid=True)
-
-
-legend_handles = [
-    mpatches.Patch(color=colors['Placebo'], label='Placebo'),
-    mpatches.Patch(color=colors['Xanomeline High Dose'], label='Xanomeline High Dose'),
-    mpatches.Patch(color=colors['Xanomeline Low Dose'], label='Xanomeline Low Dose'),
-]
-ax.legend(handles=legend_handles,
-          loc='upper left')
-
-plt.show()
-```
-
-### Read XPT files
-
-Import `notebooks/READ_XPT_FILES.ipynb` and run it.
-
-### Reading ADaM Datasets from XPT/JSON files in a Snowflake Stage
-
-#### Data Source
-
-This notebook demonstrates reading ADaM datasets in XPT (SAS Transport) and JSON formats from a Snowflake stage.
-
-**Data Source**: [CDISC Pilot Project](https://github.com/cdisc-org/sdtm-adam-pilot-project/tree/master/updated-pilot-submission-package/900172/m5/datasets/cdiscpilot01/analysis/adam/datasets)
-- Official CDISC pilot submission package containing standardized clinical trial data
-- Datasets available in both SAS Transport (XPT) and JSON formats
-- Follows CDISC standards for clinical data interchange
-- Data should be downloaded from the above repository and uploaded to the Snowflake stage as described in the README
-
-**Prerequisites**: 
-- XPT files uploaded to `@ADAM_SDTM_SNOWPARK_DB.ANALYTICS.ADAM_STAGE/xpt_datasets/`
-- JSON files uploaded to `@ADAM_SDTM_SNOWPARK_DB.ANALYTICS.ADAM_STAGE/json_datasets/`
-- Both should follow the setup instructions in the README
-
-```python
-import pandas as pd
-import tempfile, os, json
-
-# We can also use Snowpark for our analyses!
-from snowflake.snowpark.context import get_active_session
-session = get_active_session()
-
-xpt_stage_path = '@ADAM_SDTM_SNOWPARK_DB.ANALYTICS.ADAM_STAGE/xpt_datasets'
-json_stage_path = '@ADAM_SDTM_SNOWPARK_DB.ANALYTICS.ADAM_STAGE/json_datasets'
-
-# Add a query tag to the session.This helps with performance monitoring and troubleshooting
-session.query_tag = {"origin":"sf_sit-is", 
-                     "name":"using_adam_sdtm_data_in_snowpark", 
-                     "version":{"major":1, "minor":0},
-                     "attributes":{"is_quickstart":1, "source":"notebook"}}
-```
-
-```python
-def read_xpt_from_stage(stage_file_path: str) -> pd.DataFrame:
-    """
-    Reads a SAS file from a stage and returns a Pandas DataFrame of it.
-    """
-    ## Get the file in a local temporary dir
-    temp_dir = tempfile.TemporaryDirectory()
-    session.file.get(
-        stage_location = stage_file_path,
-        target_directory = temp_dir.name
-    )
-
-    ## Read a SAS file using Pandas (and decode bytes)
-    df = pd.read_sas(f'{temp_dir.name}/{os.path.basename(stage_file_path)}') \
-           .map(lambda x: x.decode('utf-8') if isinstance(x, bytes) else x)
-
-    ## Clean up after ourselves
-    temp_dir.cleanup()
-
-    return df
-```
-
-```python
-def read_json_from_stage(stage_file_path: str) -> pd.DataFrame:
-    """
-    Reads a SAS file from a stage and returns a Pandas DataFrame of it.
-    """
-    ## Get the file in a local temporary dir
-    temp_dir = tempfile.TemporaryDirectory()
-    session.file.get(
-        stage_location = stage_file_path,
-        target_directory = temp_dir.name
-    )
-
-    ## Parse unique JSON format for columns and rows
-    data = []
-    with open(f"{temp_dir.name}/{os.path.basename(stage_file_path)}") as json_data:
-        entry = json.load(json_data)
-        data.append(entry)
-    col_names = [x['name'] for x in data[0]['columns']]
-    df = pd.DataFrame(data[0]['rows'], columns=col_names)
-
-    ## Clean up after ourselves
-    temp_dir.cleanup()
-    return df
-```
-
-```python
-adae_xpt_df = read_xpt_from_stage(stage_file_path = f'{xpt_stage_path}/adae.xpt')
-
-adae_xpt_df
-```
-
-```python
-adae_json_df = read_json_from_stage(stage_file_path = f'{json_stage_path}/adae.json')
-
-adae_json_df
+name: app_environment
+channels:
+  - snowflake
+dependencies:
+  - matplotlib=*
+  - modin=0.28.1
+  - seaborn=*
+  - snowflake=*
+
+
+git clone [email protected]:Snowflake-Labs/sfguide-data-engineering-pipelines-with-pandas-on-snowflake.git
+
+
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "id": "1dde02fa-0044-4b20-b7bb-10f1a5b3fabb",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell1"
+      },
+      "source": [
+        "### Data Engineering Pipelines with pandas on Snowflake\n",
+        "\n",
+        "This demo is using the [Snowflake Sample TPC-H dataset](https://docs.snowflake.com/en/user-guide/sample-data-tpch) that should be in a shared database named `SNOWFLAKE_SAMPLE_DATA`. You can run this notebook in a Snowflake Notebook. \n",
+        "\n",
+        "During this demo you will learn how to use [pandas on Snowflake](https://docs.snowflake.com/developer-guide/snowpark/python/snowpark-pandas) to:\n",
+        "* Create datframe from a Snowflake table\n",
+        "* Aggregate and transform data to create new features\n",
+        "* Save the result into a Snowflake table\n",
+        "* Create a serverless task to schedule the feature engineering\n",
+        "\n",
+        "pandas on Snowflake is delivered through the Snowpark pandas API as part of the Snowpark Python library (preinstalled with Snowflake Notebooks), which enables scalable data processing of Python code within the Snowflake platform. \n",
+        "\n",
+        "Start by adding neccessary libraries using the `Packages` dropdown, the additional libraries needed for this notebook is: \n",
+        "* `modin` (select version 0.28.1)\n",
+        "* `snowflake`\n",
+        "* `matplotlib`\n",
+        "* `seaborn`"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "4039104e-54fc-411e-972e-0f5a2d884595",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell2"
+      },
+      "outputs": [],
+      "source": [
+        "import streamlit as st\n",
+        "import matplotlib.pyplot as plt\n",
+        "import seaborn as sns"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "d66adbc4-2b92-4d7d-86a5-217ee78e061f",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell3"
+      },
+      "outputs": [],
+      "source": [
+        "# Snowpark Pandas API\n",
+        "import modin.pandas as spd\n",
+        "# Import the Snowpark pandas plugin for modin\n",
+        "import snowflake.snowpark.modin.plugin\n",
+        "\n",
+        "from snowflake.snowpark.context import get_active_session\n",
+        "# Create a snowpark session\n",
+        "session = get_active_session()"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "811abc04-f6b8-4ec4-8ad4-34af28ff8c31",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell4"
+      },
+      "outputs": [],
+      "source": [
+        "# Name of the sample database and the schema to be used\n",
+        "SOURCE_DATA_PATH = \"SNOWFLAKE_SAMPLE_DATA.TPCH_SF1\"\n",
+        "SAVE_DATA_PATH = \"SNOW_PANDAS_DE_QS.DATA\"\n",
+        "# Make sure we use the created database and schema for temp tables etc\n",
+        "session.use_schema(SAVE_DATA_PATH)"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "0721a789-63a3-4c90-b763-50b8a1e69c92",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell5"
+      },
+      "source": [
+        "We will start by creating a number of features based on the customer orders using the line items.\n",
+        "\n",
+        "Start with the `LINEITEM` table to create these features so we will start by creating a Snowpark Pandas Datframe aginst it, select the columns we are interested in and then show info about the dataframe, the shape and the first rows."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "2a091f1b-505f-4b61-9088-e7fd08e16f83",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell6"
+      },
+      "outputs": [],
+      "source": [
+        "lineitem_keep_cols = ['L_ORDERKEY', 'L_LINENUMBER', 'L_PARTKEY', 'L_RETURNFLAG', 'L_QUANTITY', 'L_DISCOUNT', 'L_EXTENDEDPRICE']\n",
+        "lineitem_df = spd.read_snowflake(f\"{SOURCE_DATA_PATH}.LINEITEM\")[lineitem_keep_cols]"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "f360d4de-21f4-4723-9778-ceb8683c81c8",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell7"
+      },
+      "outputs": [],
+      "source": [
+        "st.dataframe(lineitem_df.head())"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "be5d37e2-e990-4e71-b762-41a64845955f",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell8"
+      },
+      "outputs": [],
+      "source": [
+        "# Get info about the dataframe\n",
+        "lineitem_df.info()"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "618f45b8-a2a8-4d08-967e-945d2329335e",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell9"
+      },
+      "outputs": [],
+      "source": [
+        "print(f\"DataFrame shape: {lineitem_df.shape}\")"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "e53fea0b-2f36-4662-a382-98938a74f2c2",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell10"
+      },
+      "source": [
+        "## Data Cleaning - Filtering and Aggregation\n",
+        "\n",
+        "Taking a look at different values for `L_RETURNFLAG` and include only line items that was delivered (`N`) or returned (`R`)."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "2f326c13-ed4c-4e6f-b40e-7e8338c270c4",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell11"
+      },
+      "outputs": [],
+      "source": [
+        "print(lineitem_df.L_RETURNFLAG.value_counts())"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "122cb06a-3a08-4d32-8864-4c8ff8c046b4",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell12"
+      },
+      "source": [
+        "Add a filter to the dataframe"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "7f9c56b7-b2db-4591-97ce-451876e9b9a6",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell13"
+      },
+      "outputs": [],
+      "source": [
+        "print(f\"Before Filtering: {len(lineitem_df)} rows\")\n",
+        "spd_lineitem = lineitem_df[lineitem_df['L_RETURNFLAG'] != 'A']\n",
+        "print(f\"After Filtering: {len(spd_lineitem)} rows\")\n",
+        "st.dataframe(spd_lineitem.head())"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "1f802173-162f-4dff-8567-ade65b9f57f1",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell14"
+      },
+      "source": [
+        "To track the actual discount a customer gets per order, we need to calculate that in a new column by taking the product of the amount of discount (`L_DISCOUNT`), numbers sold (`L_QUANTITY`), and the price of item (`L_EXTENDEDPRICE`)."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "58f45f3d-3633-424e-b777-467a2ba0b22d",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell15"
+      },
+      "outputs": [],
+      "source": [
+        "spd_lineitem['DISCOUNT_AMOUNT'] = spd_lineitem['L_DISCOUNT'] * spd_lineitem['L_QUANTITY'] * spd_lineitem['L_EXTENDEDPRICE']\n",
+        "st.dataframe(spd_lineitem.head())"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "6ec9d862-e957-42b9-9d86-03f2ad3501f7",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell16"
+      },
+      "source": [
+        "Now we want to compute the aggregate of items and discount amount, grouped by order key and return flag.\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "578cbdf7-a655-416b-87da-417f7edd35bb",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell17"
+      },
+      "outputs": [],
+      "source": [
+        "# Aggregations we want to do\n",
+        "column_agg = {\n",
+        "                'L_QUANTITY':['sum'], # Total Items Ordered  \n",
+        "                'DISCOUNT_AMOUNT': ['sum'] # Total Discount Amount\n",
+        "             }\n",
+        "\n",
+        "# Apply the aggregation\n",
+        "spd_lineitem_agg = spd_lineitem.groupby(by=['L_ORDERKEY', 'L_RETURNFLAG'], as_index=False).agg(column_agg)\n",
+        "\n",
+        "# Rename the columns\n",
+        "spd_lineitem_agg.columns = ['L_ORDERKEY', 'L_RETURNFLAG', 'NBR_OF_ITEMS', 'TOT_DISCOUNT_AMOUNT']\n",
+        "st.dataframe(spd_lineitem_agg.head())"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "00dd1299-9bb2-4aba-9f37-b04ca3639892",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell18"
+      },
+      "source": [
+        "## Data Transformation - Pivot and reshape\n",
+        "\n",
+        "We want to separate the `NBR_OF_ITEMS` and `TOT_DISCOUNT_AMOUNT` by `L_RETURNFLAG` so we have one column for each uinique `L_RETURNFLAG` value.  \n",
+        "Using the **pivot_table** method will give us one column for each unique value in `RETURN_FLAG`"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "7f586e8a-017b-4672-80a1-bcc9430a87c3",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell19"
+      },
+      "outputs": [],
+      "source": [
+        "# This will make L_ORDERKEY the index\n",
+        "spd_lineitem_agg_pivot_df = spd_lineitem_agg.pivot_table(\n",
+        "                                values=['NBR_OF_ITEMS', 'TOT_DISCOUNT_AMOUNT'], \n",
+        "                                index=['L_ORDERKEY'],\n",
+        "                                columns=['L_RETURNFLAG'], \n",
+        "                                aggfunc=\"sum\")"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "38dd144f-b18b-4673-b8c0-7db6d237ae59",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell20"
+      },
+      "source": [
+        "The **pivot_table** method returns subcolumns and by renaming the columns we will get rid of those, and have one unique columns for each value."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "6166f8b0-fc8c-451e-9780-3e1f634ccbdd",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell21"
+      },
+      "outputs": [],
+      "source": [
+        "spd_lineitem_agg_pivot_df.columns = ['NBR_OF_ITEMS_N', 'NBR_OF_ITEMS_R','TOT_DISCOUNT_AMOUNT_N','TOT_DISCOUNT_AMOUNT_R']\n",
+        "# Move L_ORDERKEY back to column\n",
+        "spd_lineitem_agg_pivot = spd_lineitem_agg_pivot_df.reset_index(names=['L_ORDERKEY'])\n",
+        "st.dataframe(spd_lineitem_agg_pivot.head(10))"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "1657bbc7-caf2-461c-9302-6f8d2187e0af",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell22"
+      },
+      "source": [
+        "## Combine lineitem with orders information\n",
+        "\n",
+        "Load `ORDERS` table and join with dataframe with transformed lineitem information."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "c910ac10-38b3-4aa4-a7d2-6321243a4a60",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell23"
+      },
+      "outputs": [],
+      "source": [
+        "spd_order = spd.read_snowflake(f\"{SOURCE_DATA_PATH}.ORDERS\")\n",
+        "# Drop unused columns \n",
+        "spd_order = spd_order.drop(['O_ORDERPRIORITY', 'O_CLERK', 'O_SHIPPRIORITY', 'O_COMMENT'], axis=1)\n",
+        "# Use streamlit to display the dataframe\n",
+        "st.dataframe(spd_order.head())"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "97d52cd4-a71b-4c72-9137-accdf54b571b",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell24"
+      },
+      "source": [
+        "Use **merge** to join the two dataframes"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "6aee6f94-f33b-4492-9f89-2808c05f07d4",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell25"
+      },
+      "outputs": [],
+      "source": [
+        "# Join dataframes\n",
+        "spd_order_items = spd_lineitem_agg_pivot.merge(spd_order,\n",
+        "                                               left_on='L_ORDERKEY', \n",
+        "                                               right_on='O_ORDERKEY', \n",
+        "                                               how='left')"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "3adc0331-1879-452f-9cc6-dd69f6824974",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell26"
+      },
+      "source": [
+        "Drop the `L_ORDERKEY`column, it has the same values as `O_ORDERKEY`"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "8504a44d-d687-4c8d-af78-4b802901a168",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell27"
+      },
+      "outputs": [],
+      "source": [
+        "spd_order_items.drop('L_ORDERKEY', axis=1, inplace=True)\n",
+        "st.write(f\"DataFrame shape: {spd_order_items.shape}\")\n",
+        "st.dataframe(spd_order_items.head())"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "a8b050f9-77a9-460a-853b-888963e6a214",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell28"
+      },
+      "source": [
+        "More aggregations grouped by customer (`O_CUSTKEY`)\n",
+        "* Total items delivered by customer\n",
+        "* Average items delivered by customer\n",
+        "* Total items returned by customer\n",
+        "* Average items returned by customer"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "id": "36e32341-cc93-4b5d-a5f1-15a15d8ddf69",
+      "metadata": {
+        "codeCollapsed": false,
+        "collapsed": false,
+        "language": "python",
+        "name": "cell29"
+      },
+      "outputs": [],
+      "source": [
+        "# Aggregations we want to do\n",
+        "column_agg = {\n",
+        "                'O_ORDERKEY':['count'], \n",
+        "                'O_TOTALPRICE': ['sum' ,'mean', 'median'],\n",
+        "                'NBR_OF_ITEMS_N': ['sum' ,'mean', 'median'],\n",
+        "                'NBR_OF_ITEMS_R': ['sum' ,'mean', 'median'],\n",
+        "                'TOT_DISCOUNT_AMOUNT_N': ['sum'],\n",
+        "                'TOT_DISCOUNT_AMOUNT_R': ['sum']\n",
+        "            }\n",
+        "\n",
+        "# Apply the aggregation\n",
+        "spd_order_profile = spd_order_items.groupby(by='O_CUSTKEY', as_index=False).agg(column_agg)\n",
+        "\n",
+        "# Rename the columns\n",
+        "spd_order_profile.columns = ['O_CUSTKEY', 'NUMBER_OF_ORDERS', 'TOT_ORDER_AMOUNT', 'AVG_ORDER_AMOUNT', 'MEDIAN_ORDER_AMOUNT', \n",
+        "                             'TOT_ITEMS_DELIVERED', 'AVG_ITEMS_DELIVERED', 'MEDIAN_ITEMS_DELIVERED', \n",
+        "                             'TOT_ITEMS_RETURNED', 'AVG_ITEMS_RETURNED', 'MEDIAN_ITEMS_RETURNED',\n",
+        "                             'TOT_DISCOUNT_AMOUNT_N', 'TOT_DISCOUNT_AMOUNT_R']\n",
+        "st.dataframe(spd_order_profile.head())"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "id": "daf0e441-43d1-4729-bc20-aea8f123befa",
+      "metadata": {
+        "collapsed": false,
+        "name": "cell30"
+      },
+      "source": [
+        "Calculate the total and average discount"
+      ]
+    }
 ```
 
 <!-- ------------------------ -->
