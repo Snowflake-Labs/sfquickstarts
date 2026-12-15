@@ -1,6 +1,6 @@
 author: Kai Ni, Constantin Stanca, Charlie Hammond
 id: enterprise-clearing-settlement-data-platform
-summary: Built entirely on Snowflake Dynamic Tables, it provides a modern, scalable architecture to process over 5.1 million transactions while ensuring data quality and delivering instant business intelligence.
+summary: Build a clearing and settlement data platform on Snowflake Dynamic Tables that processes over 5 million transactions with data quality checks and instant BI.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 language: en

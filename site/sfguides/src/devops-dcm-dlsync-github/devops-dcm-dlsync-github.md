@@ -2,7 +2,7 @@ author: Ytbarek Hailu
 id: devops-dcm-dlsync-github
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: en
-summary: Automate Snowflake database change management with DLSync and GitHub Actions by building CI/CD pipelines that leverage declarative and migration-based scripts, unit testing, and multi-environment deployments.
+summary: Automate Snowflake database change management with DLSync and GitHub Actions: declarative and migration scripts, unit tests and deploys to each environment.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/dlsync/issues

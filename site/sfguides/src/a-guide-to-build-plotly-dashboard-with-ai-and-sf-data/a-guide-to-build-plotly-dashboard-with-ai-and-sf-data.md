@@ -1,5 +1,6 @@
 id: a-guide-to-build-plotly-dashboard-with-ai-and-sf-data
 language: en
+summary: Connect Plotly Studio to your Snowflake data and use AI to build an interactive, editable analytics dashboard on your Snowflake tables in about five minutes.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/interactive-analytics
 status: Published
 authors: Adam Schroeder Plotly

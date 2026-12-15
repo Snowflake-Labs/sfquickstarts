@@ -1,6 +1,6 @@
 author: Kala Govindarajan
 id: root-cause-analysis-for-vehicle-product-quality-with-snowflake
-summary: 
+summary: Run root cause analysis for vehicle product quality in Snowflake: join telematics, manufacturing and supplier data across clouds to find the source of defects.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/industry/automotive
 environments: web
 language: en

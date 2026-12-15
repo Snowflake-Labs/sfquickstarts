@@ -1,7 +1,7 @@
 author: Emil Hvitfeldt
 id: build-an-llm-powered-dashboard-with-posit-connect-and-cortex
 language: en
-summary: Build a Shiny for Python dashboard that answers natural language questions with Snowflake Cortex, then deploy it to Posit Connect so each viewer's questions run under their own Snowflake credentials
+summary: Build a Shiny for Python dashboard that answers questions with Snowflake Cortex and deploy it to Posit Connect, running each query as the viewer.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/industry/financial-services
 environments: web
 status: Published
