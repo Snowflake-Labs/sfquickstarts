@@ -1,7 +1,7 @@
 author: Hanna Mykula
 id: document-intelligence-ai-functions
 language: en
-summary: Classify mortgage documents and extract business fields with AI_CLASSIFY and AI_EXTRACT, then parse a greenhouse gas report with AI_PARSE_DOCUMENT in AGENTIC mode and answer a question with Cortex Search and AI_COMPLETE, all in SQL inside Snowflake Notebooks.
+summary: Classify mortgage documents and extract fields with AI_CLASSIFY and AI_EXTRACT, parse a report with AI_PARSE_DOCUMENT, and answer questions with Cortex Search.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 environments: web
 status: Published

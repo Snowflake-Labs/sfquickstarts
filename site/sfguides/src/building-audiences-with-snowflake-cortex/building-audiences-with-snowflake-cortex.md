@@ -1,7 +1,7 @@
 author: Luke Ambrosetti, Dureti Shemsi
 id: building-audiences-with-snowflake-cortex
 language: en
-summary: Build intelligent, industry-specific Cortex Agents for natural language audience building and customer analytics in Retail, Financial Services, and Gaming verticals.
+summary: Build Cortex Agents that let marketers create audiences and analyze customers in natural language, with examples for retail, financial services and gaming.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/applied-analytics, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 status: Published

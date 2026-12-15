@@ -1,6 +1,6 @@
 author: Josh Reini
 id: how-to-build-a-rag-pipeline-with-llamaparse-and-snowflake-cortex
-summary: Quickly build a RAG pipeline to query unstructured documents like PDFs, slide decks, and manuals. Use cases include Q&A over contracts, financial reports, and compliance docs, internal copilots for onboarding and support, and retrieval over technical
+summary: Build a RAG pipeline with LlamaParse and Snowflake Cortex to answer questions over PDFs, slide decks and manuals, such as contracts, reports and support docs.
 categories: snowflake-site:taxonomy/solution-center/certification/partner-solution
 environments: web
 language: en

@@ -2,7 +2,7 @@ author: Adam Timm
 id: hybrid-tables-monitoring-observability
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/hybrid-tables
 language: en
-summary: Learn how to monitor Hybrid Table workloads using AGGREGATE_QUERY_HISTORY, track credits and storage, build latency dashboards, set up multi-signal alerts, export metrics to external observability tools, and build custom monitoring apps.
+summary: Monitor Snowflake Hybrid Tables: track query history, credits and storage, build latency dashboards, set alerts and send metrics to tools like Datadog.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

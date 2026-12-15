@@ -1,7 +1,7 @@
 author: Priya Joseph
 id: snowflake-raco-rlm-demo
 language: en
-summary: Propose, verify, then trust. Repair a network's weights with an AI_COMPLETE writer, build a Miles RL reward for a repair policy, and gate DSPy RLM and RaCo outputs with deterministic checks.
+summary: Repair a network's weights with an AI_COMPLETE writer, build a Miles RL reward for a repair policy, and check DSPy RLM and RaCo outputs before trusting them.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/snowflake-feature/model-development, snowflake-site:taxonomy/snowflake-feature/cortex-search
 tags: Cortex, Cortex AI, Cortex Training, RL, Reinforcement Learning, Miles, Weight-Space Programming, DSPy, RLM, AI_COMPLETE, Cortex Search, Cortex Agents, Notebooks, Container Runtime, Computer Vision, RaCo
 environments: web

@@ -2,7 +2,7 @@ author: James Cha-Earley, Sho Tanaka, Anh Kieu, Emre Oezdamarlar
 id: gain-insights-from-unstructured-data
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/snowflake-feature/unstructured-data-analysis
 language: en
-summary: Build a batch data extraction pipeline across text, images, video, and audio using Cortex AI Functions, then create, evaluate, and optimize a custom AI function with AI Function Studio.
+summary: Extract data from text, images, video and audio with Cortex AI Functions, then build, evaluate and tune a custom AI function in AI Function Studio.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

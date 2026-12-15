@@ -2,7 +2,7 @@ author: Becky O’Connor
 id: using-snowflake-cortex-and-streamlit-with-geospatial-data
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/analytics, snowflake-site:taxonomy/snowflake-feature/unstructured-data-analysis
 language: en
-summary: This is a sample Snowflake Guide 
+summary: Analyze geospatial data with Snowflake Cortex and Streamlit: combine Snowflake Marketplace location data with AI functions and map it in a Streamlit app.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

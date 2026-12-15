@@ -1,7 +1,7 @@
 author: Akhil Ramasagaram
 id: prefect-spcs-fraud-detection-mlops
 language: en
-summary: Run a Prefect worker on Snowpark Container Services — no Kubernetes, no separate infrastructure. Deploy a fraud detection retraining pipeline with drift monitoring and human approval gates, executing where your data lives.
+summary: Run a Prefect worker on Snowpark Container Services with no Kubernetes, and deploy a fraud detection retraining pipeline with drift checks and approval gates.
 categories: snowflake-site:taxonomy/solution-center/certification/partner-solution,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/snowflake-feature/snowpark,snowflake-site:taxonomy/snowflake-feature/snowpark-container-services
 environments: web
 status: Published

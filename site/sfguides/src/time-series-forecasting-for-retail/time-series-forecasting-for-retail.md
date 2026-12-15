@@ -1,6 +1,6 @@
 author: Jim Warner and Charlie Hammond
 id: time-series-forecasting-for-retail
-summary: This solution demonstrates how retailers can leverage Snowflake's native time series functions and ML.FORECAST capability to predict sales using competitor pricing data.
+summary: Forecast retail sales in Snowflake with time series functions and ML.FORECAST, using competitor pricing data to make the sales predictions more accurate.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 language: en
