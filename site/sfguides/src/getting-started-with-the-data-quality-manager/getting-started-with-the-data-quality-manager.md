@@ -1,6 +1,6 @@
 author: Hartland Brown
 id: getting-started-with-the-data-quality-manager
-summary: This application allows you to manage and run different Data Quality checks: Run native snowflake DMFs (or a few included custom ones) as a Job that can be triggered manually, or apply DMFs directly to a table View the results of these jobs Be alerte
+summary: Manage Snowflake data quality checks in one app: run native and custom DMFs as jobs or on tables, review the results, and get alerted when checks fail.
 categories: snowflake-site:taxonomy/solution-center/certification/community-solution
 environments: web
 language: en

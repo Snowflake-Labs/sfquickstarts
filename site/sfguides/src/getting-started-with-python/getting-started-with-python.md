@@ -1,4 +1,4 @@
-summary: Getting Started with Python 
+summary: Connect to Snowflake with Python: install and test the Snowflake Connector for Python, run queries, load data and work with results as pandas DataFrames.
 id: getting-started-with-python
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform
 language: en

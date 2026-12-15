@@ -1,7 +1,7 @@
 author: James Cha-Earley
 id: merge-two-order-systems-with-cortex-code
 language: en
-summary: A coffee chain just bought a rival, and the two order systems disagree on everything. Use CoCo in Snowsight to reconcile them, build a Dynamic Table pipeline, fix it live when an upstream change breaks it, and ship a Streamlit revenue dashboard.
+summary: Reconcile two coffee chain order systems with CoCo in Snowsight, build a Dynamic Table pipeline, fix it when an upstream change breaks it, and ship a dashboard.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/dynamic-tables, snowflake-site:taxonomy/snowflake-feature/transformation, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/industry/retail-and-cpg
 environments: web
 status: Published

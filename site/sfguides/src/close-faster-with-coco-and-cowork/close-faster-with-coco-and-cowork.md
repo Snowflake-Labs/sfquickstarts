@@ -2,7 +2,7 @@ author: Kevin Nguyen, Snowflake CoCo
 id: close-faster-with-coco-and-cowork
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/feature/cortex-analyst, snowflake-site:taxonomy/feature/semantic-views, snowflake-site:taxonomy/industry/financial-services
 language: en
-summary: Every close cycle, finance teams burn days manually reconciling numbers across disconnected systems — payroll registers, general-ledger exports, bank statements — hunting for the one line that doesn't tie out. In this hands-on lab, you'll land three messy financial exports in Snowflake-managed Apache Iceberg tables, use CoCo to clean, standardize, and match transactions across systems, and surface every discrepancy on a live Streamlit reconciliation dashboard. Then you'll create a Semantic View and Cortex Agent so anyone on the team can ask plain-language questions like "what's out of balance this month and why?" in Snowflake CoWork and get a trustworthy, instant answer. Leave with a repeatable pattern for turning your most painful manual close task into continuous, self-service assurance.
+summary: Close the books faster: land payroll, ledger and bank exports in Iceberg tables, reconcile them with CoCo, and find what does not tie out with Snowflake CoWork.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

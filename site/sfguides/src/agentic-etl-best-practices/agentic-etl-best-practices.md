@@ -1,7 +1,7 @@
 author: Jacob Prall
 id: agentic-etl-best-practices
 language: en
-summary: Learn best practices for building production-ready ETL pipelines with Cortex Code, Snowflake's AI coding agent, using natural language prompts for ingestion, transformation, orchestration, and monitoring.
+summary: Best practices for building Snowflake ETL pipelines with Cortex Code, using natural language prompts for ingestion, transformation, orchestration and alerts.
 categories: snowflake-site:taxonomy/solution-center/ai-ml/quickstart
 environments: web
 status: Published

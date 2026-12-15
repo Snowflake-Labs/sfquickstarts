@@ -1,7 +1,7 @@
 author: Vino Duraisamy
 id: pyspark-iceberg-churn-snowpark-connect
 language: en
-summary: Run an existing PySpark churn pipeline on Snowflake with Snowpark Connect for Spark, writing Apache Iceberg tables with partitions, tags, incremental reads, time travel and Write-Audit-Publish branches.
+summary: Run a PySpark churn pipeline on Snowflake with Snowpark Connect for Spark, writing Iceberg tables with partitions, incremental reads and time travel.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/apache-iceberg, snowflake-site:taxonomy/snowflake-feature/snowpark
 environments: web
 status: Published

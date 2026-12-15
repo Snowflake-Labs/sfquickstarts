@@ -2,7 +2,7 @@ author: Chanin Nantasenamat, Abhinav Vadrevu
 id: semantic-view-eval-cicd
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai,snowflake-site:taxonomy/product/data-engineering
 language: en
-summary: Build a GitHub Actions pipeline that validates, deploys, evaluates, and promotes Snowflake Semantic Views and Cortex Agents using eval-gated versioning with Apache Ossie and Cortex evaluations.
+summary: Build a GitHub Actions pipeline that validates, deploys, evaluates and promotes Snowflake semantic views and Cortex Agents, gated on evaluation results.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

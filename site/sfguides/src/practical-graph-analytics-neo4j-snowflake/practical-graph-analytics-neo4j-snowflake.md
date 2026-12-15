@@ -5,7 +5,7 @@ environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfquickstarts/issues
 language: en
-summary: Learn how to apply Neo4j Graph Analytics algorithms directly in Snowflake to model a manufacturing workflow, identify structural risks, detect operational bottlenecks and surface machine similarity -- all without leaving Snowflake.
+summary: Run Neo4j graph analytics in Snowflake to model a manufacturing workflow, find structural risks and bottlenecks, and spot similar machines, without moving data.
 
 # Integrating Snowflake and Neo4j: Practical Graph Analytics for your Data
 
