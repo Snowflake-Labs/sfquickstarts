@@ -1,6 +1,6 @@
 author: Jason Summer
 id: create-an-llm-generated-data-catalog-using-data-crawler
-summary: The Data Crawler is an LLM-powered utility that prompts a Cortex Large Language Model (LLM) to generate a natural language description of each table and view contained in a Snowflake database and/or schema.
+summary: Build a data catalog with Data Crawler, a utility that prompts a Cortex LLM to write a plain language description of every table and view in a schema.
 categories: snowflake-site:taxonomy/solution-center/certification/community-solution
 environments: web
 language: en

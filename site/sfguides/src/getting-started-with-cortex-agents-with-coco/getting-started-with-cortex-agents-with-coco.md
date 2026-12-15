@@ -2,7 +2,7 @@ author: James Cha-Earley
 id: getting-started-with-cortex-agents-with-coco
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/snowflake-feature/ingestion/conversational-assistants, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 language: en
-summary: Build an intelligent sales assistant for Summit Gear Co. using Snowflake Cortex Agents with Snowflake CoCo CLI, combining Cortex Search and Analyst for both structured and unstructured data.
+summary: Build a sales assistant with Snowflake Cortex Agents and the CoCo CLI, combining Cortex Search and Cortex Analyst over structured and unstructured data.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
