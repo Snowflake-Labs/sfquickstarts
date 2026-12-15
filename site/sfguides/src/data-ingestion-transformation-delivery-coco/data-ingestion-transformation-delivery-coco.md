@@ -1,6 +1,6 @@
 author: Gilberto Hernandez, Kevin Nguyen, Snowflake CoCo
 id: data-ingestion-transformation-delivery-coco
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/feature/cortex-analyst, snowflake-site:taxonomy/feature/dynamic-tables, snowflake-site:taxonomy/feature/semantic-views, snowflake-site:taxonomy/use-case/data-engineering
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/feature/cortex-analyst, snowflake-site:taxonomy/feature/dynamic-tables, snowflake-site:taxonomy/feature/semantic-views, snowflake-site:taxonomy/use-case/data-transformation
 language: en
 summary: Build a fully prompt-driven I-T-D data pipeline in Snowflake using CoCo and Dynamic Tables, then investigate a regional sales drop with a Cortex Agent accessed through Snowflake CoWork.
 environments: web
@@ -48,7 +48,7 @@ We'll deliver a final data product using:
 - How to load data from Snowflake Marketplace and AWS S3
 - How to create **Dynamic Tables** that automatically refresh as source data changes
 - How to write SQL UDFs and invoke them inside Dynamic Tables
-- How to define a **Semantic View** with dimensions, metrics, and verified queries
+- How to define a **Semantic View** with dimensions, facts, and a table relationship
 - How to create a **Cortex Agent** backed by a Semantic View
 - How to access the agent through **Snowflake CoWork** to answer business questions in natural language
 
@@ -262,7 +262,7 @@ Send this prompt to CoCo. Compare the output against the expected output in the 
 
 Send this prompt to CoCo. Compare the output against the expected output in the notebook — if they match, click **Allow** to run it.
 
-> *"Write a COPY INTO statement that loads data from @tasty_bytes.public.s3load/raw_pos/country/ into TASTY_BYTES.RAW_POS.COUNTRY. Use FILE_FORMAT = (FORMAT_NAME = TASTY_BYTES.PUBLIC.CSV_FF ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE) to handle extra columns in the source file."*
+> *"Write a COPY INTO statement that loads data from @tasty_bytes.public.s3load/raw_pos/country/ into TASTY_BYTES.RAW_POS.COUNTRY. Use FILE_FORMAT = (FORMAT_NAME = TASTY_BYTES.PUBLIC.CSV_FF)."*
 
 **What this prompt asks for**
 
@@ -272,7 +272,6 @@ Send this prompt to CoCo. Compare the output against the expected output in the 
 | "from `@tasty_bytes.public.s3load/raw_pos/country/`" | Targets the COUNTRY files, not every CSV under the stage |
 | "into `TASTY_BYTES.RAW_POS.COUNTRY`" | Names the existing destination table in the Ingestion layer |
 | "`FORMAT_NAME = TASTY_BYTES.PUBLIC.CSV_FF`" | Reuses the same CSV parsing definition as the stage |
-| "`ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE`" | Explicitly allows the column-count difference described in the prompt. It does not ask CoCo to ignore every kind of loading error. |
 
 You should see about 30 rows loaded successfully. Optionally, copy the SQL into the notebook cell for future reference.
 
@@ -294,7 +293,7 @@ Send this prompt to CoCo. Compare the output against the expected output in the 
 | "from the S3 stage `@tasty_bytes.public.s3load` … in `TASTY_BYTES.RAW_POS`" | Keeps the loads on the stage you created and in the raw Ingestion layer |
 | "First create a dedicated LARGE warehouse named `LOAD_WH` … switch to it" | Requests separate compute for the larger load and makes the execution order explicit |
 | "`AUTO_SUSPEND = 60` and `AUTO_RESUME = TRUE`" | Specifies the idle-suspension and restart settings for the temporary warehouse |
-| "run the `COPY INTO`s using `FILE_FORMAT = ...`" | Applies the same CSV format and column-count option to all six loads |
+| "run the `COPY INTO`s using `FILE_FORMAT = ...`" | Applies the CSV format to all six loads. `ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE` tolerates column-count differences without failing the load, so confirm row counts afterward. |
 | "then drop `LOAD_WH` and switch back to `COMPUTE_WH`" | Makes cleanup and restoring the notebook's usual warehouse part of the task, not something the reader has to remember later |
 
 CoCo will generate SQL that creates a LARGE warehouse (`LOAD_WH`), runs six `COPY INTO` statements, then drops `LOAD_WH` and restores `COMPUTE_WH`. Optionally, copy the SQL into the notebook cell for future reference.
@@ -360,7 +359,7 @@ The four Dynamic Tables in this pipeline build on each other in layers: `DAILY_W
 
 ### STEP 3 — DAILY_WEATHER_DT (full-refresh Dynamic Table)
 
-This is the base weather Dynamic Table. It joins the live Pelmorex share with Hamburg postal codes to produce one row per postal code per day with city and country labels.
+This is the base weather Dynamic Table. It joins the live Pelmorex share with Hamburg, Germany postal codes to produce one row per postal code per day with city and country labels.
 
 > **Key concept — why `REFRESH_MODE = FULL`?** The source here is the `FROSTBYTE_WEATHERSOURCE` share — a database we don't own. Snowflake can only enable the change tracking that powers *incremental* refresh on objects you own. For third-party shares, incremental refresh isn't possible, so we use `REFRESH_MODE = FULL` (Snowflake recomputes the whole table each cycle).
 
@@ -372,7 +371,7 @@ Run the **`daily_weather_dt`** cell in the notebook.
 
 ### STEP 4 — WINDSPEED_HAMBURG_DT
 
-This Dynamic Table filters `DAILY_WEATHER_DT` to Hamburg specifically, tracking daily maximum wind speed. It's the intermediate table that isolates Hamburg's weather pattern — critical context for understanding why sales dropped on specific days.
+This Dynamic Table rolls `DAILY_WEATHER_DT` up to one row per day, tracking Hamburg's daily maximum wind speed — a quick way to inspect the wind pattern around the sales gap.
 
 Run the **`windspeed_dt`** cell in the notebook.
 
@@ -394,7 +393,7 @@ Run the **`weather_dt`** cell in the notebook.
 
 ### STEP 6 — SALES_HAMBURG_DT (Hamburg sales with date spine)
 
-This is the sales-side counterpart to `WEATHER_HAMBURG_DT`. It filters sales to Hamburg and adds a **date spine** — a generated sequence of every calendar day — so that days with no orders still appear as rows in the data. Without the date spine, days with no activity would be absent entirely, making it impossible for the Semantic View to detect gaps in the sales record.
+This is the sales-side counterpart to `WEATHER_HAMBURG_DT`. It filters sales to Hamburg and adds a **date spine** — a generated sequence of every calendar day — so that days with no orders still appear as rows in the data. The spine is limited to the range of the order data, so it doesn't add empty days after the data ends. Without the date spine, days with no activity would be absent entirely, making it impossible for the Semantic View to detect gaps in the sales record.
 
 Run the **`sales_dt`** cell in the notebook.
 
@@ -440,31 +439,30 @@ A Semantic View describes the tables in **business terms**: dates to group by, s
 
    | Part of the prompt | Why it's there |
    |---|---|
-   | "Name: `HAMBURG_INSIGHTS_SV`" and "Location: `TASTY_BYTES.ANALYTICS`" | Names the semantic view and where it belongs. The Cortex Agent will reference this published object. |
+   | "Name: `HAMBURG_INSIGHTS_SV`" and "Location: `TASTY_BYTES.ANALYTICS`" | Names the semantic view and where it belongs. The Cortex Agent will reference this deployed object. |
    | "Source tables: `TASTY_BYTES.HARMONIZED.SALES_HAMBURG_DT` and `TASTY_BYTES.HARMONIZED.WEATHER_HAMBURG_DT`" | Points CoCo at the final transformed tables, rather than the raw sales tables or postal-level weather data |
    | "Include daily Hamburg sales, order counts, temperature, precipitation, and wind speed" | Identifies the sales and weather values analysts need for the investigation |
    | "with clear descriptions" | Asks CoCo to explain the fields in business terms, so their meaning is part of the model |
    | "Use `DATE_VALID_STD` as the unique key for `WEATHER_HAMBURG_DT`" | Identifies the weather date as the key on the one side of the relationship |
    | "Do not set a unique key on `SALES_HAMBURG_DT`" | Makes the intended sales-side configuration explicit, so CoCo doesn't infer a different key setup |
-   | "many-to-one from `ORDER_DATE` to `DATE_VALID_STD`" | Defines which date columns connect sales to weather and the relationship direction. Review both in the draft before publishing. |
+   | "many-to-one from `ORDER_DATE` to `DATE_VALID_STD`" | Defines which date columns connect sales to weather and the relationship direction. Review both in the draft before deploying. |
 
-5. Allow CoCo to create the Semantic View draft in the Workspace. This creates an editable draft; it does not publish the view yet.
+4. Allow CoCo to create the Semantic View draft in the Workspace. This creates an editable draft; it does not deploy the view yet.
 
 ![semanticcreated](./assets/semanticcreated.png)
 
-6. Review the draft in the Semantic View editor. Confirm it contains:
-   - Both `SALES_HAMBURG_DT` and `WEATHER_HAMBURG_DT`, with `DAILY_SALES` and `NUM_ORDERS` under **Facts** for sales
+5. Review the draft in the Semantic View editor. To inspect a table's unique key and dimensions, hover over the table name and click the pencil icon. Confirm the draft contains:
+   - **`SALES_HAMBURG_DT`**: `DAILY_SALES` and `NUM_ORDERS` under **Facts**, and **no unique key** on `ORDER_DATE`
      ![tables](./assets/tables.png)
-   - `DATE_VALID_STD` as the unique key for `WEATHER_HAMBURG_DT`, and no unique key on `SALES_HAMBURG_DT.ORDER_DATE`. To find this, hover over the name of the table and click on the pencil to view the dimensions. 
      ![saleshamburg](./assets/saleshamburg.png)
+   - **`WEATHER_HAMBURG_DT`**: `AVG_TEMPERATURE_CELSIUS`, `AVG_PRECIPITATION_MM`, and `MAX_WIND_SPEED_MPH` under **Facts**, and `DATE_VALID_STD` set as the **unique key**
      ![weatherhamburg](./assets/weatherhamburg.png)
-   - A **many-to-one relationship** from `SALES_HAMBURG_DT.ORDER_DATE` to `WEATHER_HAMBURG_DT.DATE_VALID_STD`
+   - **Relationship**: a **many-to-one relationship** from `SALES_HAMBURG_DT.ORDER_DATE` to `WEATHER_HAMBURG_DT.DATE_VALID_STD`
      ![relationships](./assets/relationships.png)
-   - `AVG_TEMPERATURE_CELSIUS`, `AVG_PRECIPITATION_MM`, and `MAX_WIND_SPEED_MPH` under **Facts** for `WEATHER_HAMBURG_DT`
 
-   CoCo may also add time dimensions or metrics. You do not need to find a category named "measures" or require extra SUM metrics for this lab. If one of the items above differs, correct the draft before publishing.
+   CoCo may also add time dimensions or metrics. You do not need to find a category named "measures" or require extra SUM metrics for this lab. If one of the items above differs, correct the draft before deploying.
 
-7. Click **Publish**. If Snowsight asks for a name and location, confirm **Name** `HAMBURG_INSIGHTS_SV`, **Database** `TASTY_BYTES`, and **Schema** `ANALYTICS`. Confirm the published view appears under `TASTY_BYTES.ANALYTICS` before adding it to the agent.
+6. Click **Deploy**. If Snowsight asks for a name and location, confirm **Name** `HAMBURG_INSIGHTS_SV`, **Database** `TASTY_BYTES`, and **Schema** `ANALYTICS`. Confirm the deployed view appears under `TASTY_BYTES.ANALYTICS` before adding it to the agent.
 
 ### STEP 2 — Create the Cortex Agent
 
@@ -604,17 +602,17 @@ Congratulations! You've successfully built a fully prompt-driven, end-to-end dat
 - Wrote SQL UDFs that convert imperial weather measurements to metric
 - Created four **Dynamic Tables** that refresh automatically:
   - `DAILY_WEATHER_DT` with `REFRESH_MODE = FULL` (required for third-party shares)
-  - `WINDSPEED_HAMBURG_DT` filtering to Hamburg
+  - `WINDSPEED_HAMBURG_DT` tracking Hamburg's daily maximum wind speed
   - `WEATHER_HAMBURG_DT` with metric conversions via UDFs
   - `SALES_HAMBURG_DT` with a date spine to expose zero-sales days
 
 **Delivery**
 
 - Defined a **Semantic View** with business-friendly dimensions and metrics using CoCo
-- Created a **Cortex Agent** backed by Cortex Analyst using the Agents UI
-- Accessed the agent through **Snowflake CoWork** and asked a natural-language question that produced a chart revealing the windspeed-sales correlation
+- Created a **Cortex Agent** backed by Cortex Analyst using Agent Studio
+- Accessed the agent through **Snowflake CoWork** and investigated the sales gap with natural-language questions
 
-**The pipeline surfaced the answer**: an analysis of Hamburg sales and weather data in February 2022 reveals a 6-day gap in sales that correlates with a significant windspeed event.
+**What the pipeline surfaced**: Hamburg sales and weather data for February 2022 show a 6-day gap in sales that coincides with a period of very high wind speeds. That's a strong lead, but correlation alone doesn't prove the cause — confirming it would take additional data, such as operational or closure records.
 
 ### Related Resources
 
