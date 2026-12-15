@@ -215,17 +215,17 @@ CoCo skills are packaged workflows for common Snowflake tasks. CoCo loads the ri
 
 | Skill | What it helps you do | Learn more |
 | --- | --- | --- |
-| `developing-with-streamlit-in-snowflake` | Build a data app, connect it to Snowflake data, and add filters and charts | [Streamlit in Snowflake](https://docs.snowflake.com/en/developer-guide/streamlit/getting-started/overview) |
-| `sql-author` | Write or fix SQL grounded in your real tables and columns | [Bundled skills](https://docs.snowflake.com/en/user-guide/cortex-code/bundled-skills) |
-| `agent-studio` | Build a Cortex Agent grounded in your data, with Cortex Analyst and Cortex Search tools | [Cortex Agents tutorials](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-tutorials) |
-| `search-optimization` | Build a searchable document corpus and prototype document Q&A | [Cortex Search tutorial](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/tutorials/cortex-search-tutorial-1-search) |
-| `snowflake-apps` | Scaffold, test, and deploy an app on Snowflake App Runtime | [Snowflake App Runtime](https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/about-snowflake-app-runtime) |
-| `deploy-to-spcs` | Package a container image and deploy it to Snowpark Container Services | [Bundled skills](https://docs.snowflake.com/en/user-guide/cortex-code/bundled-skills) |
-| `data-cleanrooms` | Set up privacy-preserving collaborations and audience-overlap analysis | [Data Clean Rooms](https://docs.snowflake.com/en/user-guide/cleanrooms/introduction) |
-| `marketplace-search` | Find data products and apps on Snowflake Marketplace before you build | [About listings](https://docs.snowflake.com/en/collaboration/collaboration-listings-about) |
-| `marketplace-provider` | Create, price, and submit a Marketplace listing | [Provider workflows](https://docs.snowflake.com/en/collaboration/provider-listings-workflows) |
-| `data-sharing` | Create Secure Data Shares and listings from your data | [Secure Data Sharing](https://docs.snowflake.com/en/user-guide/data-sharing-intro) |
-| `ai-data-share` | Make a listing AI-ready with a semantic view and a Cortex Agent | [Cortex Agents for Marketplace data](https://www.snowflake.com/en/developers/guides/creating-cortex-agents-for-marketplace-data-providers/) |
+| **developing-with-streamlit-in-snowflake** | Build a data app, connect it to Snowflake data, and add filters and charts | [Streamlit in Snowflake](https://docs.snowflake.com/en/developer-guide/streamlit/getting-started/overview) |
+| **sql-author** | Write or fix SQL grounded in your real tables and columns | [Bundled skills](https://docs.snowflake.com/en/user-guide/cortex-code/bundled-skills) |
+| **agent-studio** | Build a Cortex Agent grounded in your data, with Cortex Analyst and Cortex Search tools | [Cortex Agents tutorials](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-tutorials) |
+| **search-optimization** | Build a searchable document corpus and prototype document Q&A | [Cortex Search tutorial](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/tutorials/cortex-search-tutorial-1-search) |
+| **snowflake-apps** | Scaffold, test, and deploy an app on Snowflake App Runtime | [Snowflake App Runtime](https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/about-snowflake-app-runtime) |
+| **deploy-to-spcs** | Package a container image and deploy it to Snowpark Container Services | [Bundled skills](https://docs.snowflake.com/en/user-guide/cortex-code/bundled-skills) |
+| **data-cleanrooms** | Set up privacy-preserving collaborations and audience-overlap analysis | [Data Clean Rooms](https://docs.snowflake.com/en/user-guide/cleanrooms/introduction) |
+| **marketplace-search** | Find data products and apps on Snowflake Marketplace before you build | [About listings](https://docs.snowflake.com/en/collaboration/collaboration-listings-about) |
+| **marketplace-provider** | Create, price, and submit a Marketplace listing | [Provider workflows](https://docs.snowflake.com/en/collaboration/provider-listings-workflows) |
+| **data-sharing** | Create Secure Data Shares and listings from your data | [Secure Data Sharing](https://docs.snowflake.com/en/user-guide/data-sharing-intro) |
+| **ai-data-share** | Make a listing AI-ready with a semantic view and a Cortex Agent | [Cortex Agents for Marketplace data](https://www.snowflake.com/en/developers/guides/creating-cortex-agents-for-marketplace-data-providers/) |
 
 For more, see [Skills in CoCo Desktop](https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-desktop/skills), the [Cortex AI functions with Ibis guide](https://www.snowflake.com/en/developers/guides/cortex-inference-ibis-integration-skills/), and the community-contributed [Snowflake-Labs CoCo skills](https://github.com/Snowflake-Labs/coco-skills). Review each community skill before you install it.
 
