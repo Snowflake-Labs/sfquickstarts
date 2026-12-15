@@ -2,7 +2,7 @@ author: Kevin Nguyen
 id: messy-data-to-instant-answers
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-analyst, snowflake-site:taxonomy/snowflake-feature/cortex-search, snowflake-site:taxonomy/snowflake-feature/snowflake-intelligence, snowflake-site:taxonomy/snowflake-feature/unstructured-data-analysis
 language: en
-summary: Watch an AI agent give a confident wrong answer over messy online-store return data, then fix the data with Snowflake CoCo, translate and tag multilingual customer comments with AI functions, and ask again in Snowflake CoWork to get numbers backed by customer quotes.
+summary: See an AI agent give a wrong answer over messy returns data, then fix the data with CoCo and AI functions and ask again in Snowflake CoWork for trusted numbers.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

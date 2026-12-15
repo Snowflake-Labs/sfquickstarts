@@ -2,7 +2,7 @@ author:
 id: insights-to-action-with-snowflake-and-servicenow
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/applications-and-collaboration
 language: en
-summary: insights-to-action-with-snowflake-and-servicenow 
+summary: Integrate Snowflake with ServiceNow and turn insights from your data into action by automatically triggering ServiceNow workflows from Snowflake.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

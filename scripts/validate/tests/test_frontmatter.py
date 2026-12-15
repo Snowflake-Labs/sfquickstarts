@@ -78,6 +78,22 @@ class FrontmatterTest(unittest.TestCase):
         md = self.guide_file("intro", status="published")
         self.assertTrue(self.errors(changed=[md], downloaded=[md]))
 
+    def test_hidden_status_fails_with_supported_alternatives(self) -> None:
+        md = self.guide_file("intro", status="Hidden")
+
+        errors = self.errors(changed=[md], downloaded=[md])
+
+        self.assertIn(
+            "status 'Hidden' is not recognised (allowed: Published, Draft, Archived)",
+            errors,
+        )
+
+    def test_supported_statuses_pass(self) -> None:
+        for status in ("Published", "Draft", "Archived"):
+            with self.subTest(status=status):
+                md = self.guide_file("intro", status=status)
+                self.assertEqual(self.errors(changed=[md], downloaded=[md]), [])
+
     def test_missing_status_is_unchanged(self) -> None:
         md = self.guide_file("intro", status="")
         self.assertEqual(self.errors(changed=[md], downloaded=[md]), [])

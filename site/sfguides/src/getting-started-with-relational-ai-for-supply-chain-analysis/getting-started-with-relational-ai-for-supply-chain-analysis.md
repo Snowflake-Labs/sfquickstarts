@@ -2,7 +2,7 @@ author: Reinout Korbee
 id: getting-started-with-relational-ai-for-supply-chain-analysis
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/product/ai
 language: en
-summary: Use RelationalAI PyRel on Snowflake tables to find a hidden multi-tier supplier risk that is awkward in SQL, then turn the result into a mitigation plan with Cortex AI_COMPLETE.
+summary: Use RelationalAI on Snowflake to find hidden multi-tier supplier risk that is hard to spot in SQL, then turn it into a plan with Cortex AI_COMPLETE.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

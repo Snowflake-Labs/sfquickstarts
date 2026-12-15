@@ -1,7 +1,7 @@
 
 id: best-practices-for-evaluating-cortex-agents
 language: en
-summary: Learn how to evaluate, version, deploy, and monitor Cortex Agents in production using Snowflake's built-in evaluation framework, CI/CD pipelines, and observability tools.
+summary: Best practices for Cortex Agent evaluation in production: evaluate, version, deploy and monitor agents with Snowflake's evaluation framework and CI/CD.
 author: Josh Reini, Elliott Botwick, Larry Orimoloye
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart
 environments: web

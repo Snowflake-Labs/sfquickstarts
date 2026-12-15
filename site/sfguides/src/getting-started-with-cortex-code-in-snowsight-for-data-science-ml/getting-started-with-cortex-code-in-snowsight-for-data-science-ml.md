@@ -1,6 +1,6 @@
 author: Sho Tanaka, Caleb Baechtold, Lucy Zhu
 id: getting-started-with-cortex-code-in-snowsight-for-data-science-ml
-summary: Learn how to build an end-to-end customer LTV prediction model — from EDA to batch or real-time inference — using Cortex Code and natural language prompts in Snowflake ML
+summary: Build a customer LTV prediction model with Cortex Code in Snowsight, from EDA to batch or online inference, using natural language prompts in Snowflake ML.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai
 language: en
 environments: web

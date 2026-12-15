@@ -2,7 +2,7 @@ author: Vino Duraisamy
 id: summit-hol-lakehouse-analytics
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/apache-iceberg, snowflake-site:taxonomy/industry/financial-services
 language: en
-summary: Hands-on lab for Snowflake Summit 2026 — connect Snowflake to an Apache Iceberg dataset in AWS Glue via a Catalog-Linked Database and query it without moving a single byte.
+summary: Snowflake Summit 2026 lab: connect Snowflake to an Apache Iceberg dataset in AWS Glue with a catalog-linked database and query it without moving data.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

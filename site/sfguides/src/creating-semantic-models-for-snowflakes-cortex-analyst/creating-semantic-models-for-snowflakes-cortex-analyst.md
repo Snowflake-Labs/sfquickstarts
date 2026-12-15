@@ -1,6 +1,6 @@
 author: Julian Forero, Rachel Blum, Chris Nivera, Jason Summer
 id: creating-semantic-models-for-snowflakes-cortex-analyst
-summary: Through this guide, you will explore how to get started with Cortex Analyst, which is a fully managed service in Snowflake that provides a conversational interface to interact with structured data in Snowflake.
+summary: Get started with Cortex Analyst: create a semantic model in Snowflake and give business users a natural language BI interface to ask questions of their data.
 categories: snowflake-site:taxonomy/solution-center/certification/certified-solution
 environments: web
 language: en

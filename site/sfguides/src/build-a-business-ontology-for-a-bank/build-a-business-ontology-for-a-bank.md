@@ -1,7 +1,7 @@
 author: Alexandre Levret
 id: build-a-business-ontology-for-a-bank
 language: en
-summary: Build a Business Ontology for a synthetic retail bank on Snowflake, bind it to a Semantic View, control who can change it, and give a Cortex Agent approved definitions to answer from.
+summary: Build a business ontology in Snowflake for a sample bank, bind it to a semantic view, control who can change it, and let a Cortex Agent answer from it.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/industry/financial-services, snowflake-site:taxonomy/snowflake-feature/horizon, snowflake-site:taxonomy/snowflake-feature/compliance-security-discovery-governance, snowflake-site:taxonomy/snowflake-feature/snowflake-intelligence
 environments: web
 status: Published

@@ -659,7 +659,10 @@ for the correct agent definition format and frontmatter schema.
 Create a dbt-review subagent at .cortex/plugins/coco-de-guide/agents/dbt-review.md.
 The subagent should:
 - Find all changed dbt model files compared to origin/main
-- For each changed model, run dbt build --select <model> --project-dir dbt/
+- For each changed model, run dbt build --select <model> --project-dir dbt/.
+  If dbt isn't available (for example, in CI), don't try to install it: mark
+  the build convention "NOT RUN (dbt unavailable)", check the remaining
+  conventions, and base the overall result on those.
 - Verify that each convention from the new-dbt-model skill is met
 - Produce a concise PASS/FAIL report per convention with specific remediation steps for any failures
 
@@ -810,29 +813,32 @@ For the CoCo steps:
   permissions to 600.
 - Install the CoCo CLI:
     curl -LsS https://ai.snowflake.com/static/cc-scripts/install.sh | sh
-  and add $HOME/.local/bin to PATH. No plugin install step is needed — the plugin
-  in .cortex/plugins/ is auto-discovered.
-- Run the dbt-review agent:
+  and add $HOME/.local/bin to PATH.
+- Run the dbt-review agent, loading the project plugin explicitly and allowing
+  the tools the agent needs (a fresh CI runner doesn't trust the repo, so
+  project plugins aren't auto-loaded):
     cortex --print "Use the dbt-review agent to review the changes in this PR" \
-      > review.md 2>/dev/null || true
+      --plugin-dir .cortex/plugins/coco-de-guide \
+      --allowed-tools bash,read,grep,glob,task \
+      > review.md 2> cortex-stderr.log || true
+  Then print cortex-stderr.log in a collapsible log group.
 
-Post the contents of review.md as a comment on the pull request.
+Post the contents of review.md as a comment on the pull request. Skip the
+comment step on manual dispatch runs, and if review.md is empty, post a short
+note saying the review produced no output and to check the workflow logs.
 ```
 
 Review the generated workflow and click "Keep" to accept/save the changes. Your workflow may be slightly different, and that's OK, but it should look something like this:
 
 
 ```yaml
-name: dbt-review Agent PR Review
+name: dbt PR Review
 
 on:
   pull_request:
     paths:
-      - 'dbt/models/**'
-
-  # Allows you to run this workflow manually from the Actions tab
+      - "dbt/models/**"
   workflow_dispatch:
-
 
 permissions:
   contents: read
@@ -842,53 +848,51 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # need base branch to diff changed files
+          fetch-depth: 0
 
-      - name: Configure Snowflake connection for Cortex Code
+      - name: Configure Snowflake connection
+        env:
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD }}
         run: |
           mkdir -p ~/.snowflake
           cat > ~/.snowflake/connections.toml <<EOF
           [default]
-          account = "${{ secrets.SNOWFLAKE_ACCOUNT }}"
-          user = "${{ secrets.SNOWFLAKE_USER }}"
-          password = "${{ secrets.SNOWFLAKE_PASSWORD }}"
+          account = "${SNOWFLAKE_ACCOUNT}"
+          user = "${SNOWFLAKE_USER}"
+          password = "${SNOWFLAKE_PASSWORD}"
           EOF
           chmod 600 ~/.snowflake/connections.toml
 
-      - name: Install Cortex Code CLI
+      - name: Install CoCo CLI
         run: |
           curl -LsS https://ai.snowflake.com/static/cc-scripts/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Run Cortex Code and the dbt-review agent
+      - name: Show CoCo CLI version and options
+        run: |
+          cortex --version || true
+          cortex --help || true
+
+      - name: Run dbt-review agent
         run: |
           cortex --print "Use the dbt-review agent to review the changes in this PR" \
-            > review.md 2>/dev/null || true
-          echo "----- review.md -----"; cat review.md
+            --plugin-dir .cortex/plugins/coco-de-guide \
+            --allowed-tools bash,read,grep,glob,task \
+            > review.md 2> cortex-stderr.log || true
+          echo "::group::cortex stderr"
+          cat cortex-stderr.log
+          echo "::endgroup::"
 
-      - name: Post review as PR comment
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const fs = require('fs');
-            let body = '## dbt-review Agent (Cortex Code)\n\n';
-            try { body += fs.readFileSync('review.md', 'utf8'); }
-            catch (e) { body += '_No review output produced._'; }
-            const issue_number = context.payload.pull_request?.number ?? context.issue.number;
-            if (!issue_number) {
-              console.log('No PR number found (workflow_dispatch run). Skipping comment.');
-              console.log(body);
-              return;
-            }
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number,
-              body,
-            });
+      - name: Post review comment
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "${{ github.event.pull_request.number }}" --body-file review.md
 ```
 
 A few things worth noting. `fetch-depth: 0` is essential — the dbt-review agent uses `git diff origin/main...HEAD` to find changed files, which requires full history. The Snowflake connection is configured as a `connections.toml` file rather than environment variables — this is how the CoCo CLI picks up credentials. The plugin in `.cortex/plugins/` is auto-discovered by the CLI the same way it is by Desktop, so no install step is needed. And the intelligence lives entirely in the subagent definition, not in this workflow — the workflow is just infrastructure.
