@@ -110,7 +110,7 @@ The key is the table, the hop from the customer, and the column. `COUNT(*)` is t
 | 3 to 4 | 0.075 | 0.266 |
 | 4 or more | 0.075 | 0.485 |
 
-A customer with four or more orders is predicted to reorder at 0.485. A customer with one or two is predicted at 0.024. That is the model agreeing with the obvious reading of the data, which is what you want to see before you trust it on a less obvious column. A cohort this small, or this far from the rest, is worth checking against the source data before you treat the column as a reason. `SalesOrderHeader` in this dataset has no `CreditCardID`, so the orders count is the cohort to show.
+A customer with four or more orders is predicted to reorder at 0.485. A customer with one or two is predicted at 0.024. That is the model agreeing with the obvious reading of the data, which is what you want to see before you trust it on a less obvious column. The less obvious one is `CreditCardID`. Five cards, 9006, 11334, 10087, 18642, and 13889, average between 0.80 and 0.87, and the remaining 95 percent of rows average 0.06. Each of those cards belongs to a single customer who placed between 16 and 28 orders, so the cohort is the order count showing up again under another name. Check a cohort like that against the source data before you treat the card as a reason of its own.
 
 Both numbers are averages over the customers in the explanation sample, and a cohort at hop 1 is counted over orders rather than over distinct customers. Read the population share before you generalize from a bin.
 
