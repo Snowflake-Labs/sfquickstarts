@@ -1,7 +1,7 @@
 ---
 author: Akhil Ramasagaram
 id: productionize-graph-ml-ml-jobs
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/model-development
 language: en
 summary: Take a Kumo.Engine graph model to production on Snowflake with ML Jobs. Log the experiment, register the version, retrain on a schedule, and score a batch.
 environments: web
@@ -31,13 +31,54 @@ If you already run training as Databricks Jobs with MLflow, the parts map closel
 - A scheduled retrain that adds the next version next to the current one
 - A batch inference job that writes predictions to a stage
 
-### Prerequisites
+### What You'll Need
 
 - A Snowflake account with `SNOWFLAKE_SAMPLE_DATA` available (TPC-H `TPCH_SF1`)
 - A GPU compute pool that can place one Container Runtime job, such as `SYSTEM_COMPUTE_POOL_GPU`
-- A role that can create views, stages, experiments, and models in a writable schema, and use the warehouse and pool
+- A role that can create a database, views, a stage, experiments, and models, and use the warehouse and pool
 - Python 3.12 locally with `snowflake-ml-python` 2.12.0 or later to submit jobs
-- `kumo-engine[snowflake]==1.2.0` installed in the job from `SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY`. No external access integration is needed.
+- `kumo-engine[snowflake]==1.2.0` installed in the job from `SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY`. No external access integration is needed
+
+The earlier Kumo notebook guide reads `SNOWFLAKE_SAMPLE_DATA` directly. This one creates its own objects, so it stands on its own.
+
+## Setup
+
+Run this once, as a role that can create a database. The job and the local submits both use these names.
+
+```sql
+CREATE DATABASE IF NOT EXISTS KUMO_DB;
+CREATE SCHEMA IF NOT EXISTS KUMO_DB.ENABLEMENT;
+CREATE WAREHOUSE IF NOT EXISTS KUMO_WH
+  WAREHOUSE_SIZE = 'XSMALL'
+  AUTO_SUSPEND = 60
+  AUTO_RESUME = TRUE
+  INITIALLY_SUSPENDED = TRUE;
+CREATE STAGE IF NOT EXISTS KUMO_DB.ENABLEMENT.KUMO_ARTIFACTS
+  DIRECTORY = (ENABLE = TRUE);
+
+USE DATABASE KUMO_DB;
+USE SCHEMA ENABLEMENT;
+USE WAREHOUSE KUMO_WH;
+
+CREATE OR REPLACE VIEW KUMO_DB.ENABLEMENT.CUSTOMER AS
+  SELECT * FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.CUSTOMER;
+
+CREATE OR REPLACE VIEW KUMO_DB.ENABLEMENT.ORDERS AS
+  SELECT * FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.ORDERS;
+
+CREATE OR REPLACE VIEW KUMO_DB.ENABLEMENT.PART AS
+  SELECT * FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.PART;
+
+-- TPC-H LINEITEM has no primary key. (L_ORDERKEY, L_LINENUMBER) is unique.
+-- Kumo.Engine wants one column, so the view builds it.
+CREATE OR REPLACE VIEW KUMO_DB.ENABLEMENT.LINEITEM AS
+  SELECT
+    L_ORDERKEY::VARCHAR || '-' || L_LINENUMBER::VARCHAR AS LINEITEM_ID,
+    *
+  FROM SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.LINEITEM;
+```
+
+`KUMO_WH` only runs the SQL. The GPU pool does the fit and the score.
 
 ## Architecture
 
@@ -116,6 +157,17 @@ with kumo.mlops(settings):
 
 Leave `version` unset. The registry assigns the next one and does not move the default.
 
+The submits below need a Snowpark session. From a laptop, build one from the connection you already use for SnowSQL. In a Snowflake notebook, `get_active_session()` returns the one that is already open.
+
+```python
+from snowflake.snowpark import Session
+
+session = Session.builder.configs({"connection_name": "my_connection"}).create()
+session.use_warehouse("KUMO_WH")
+session.use_database("KUMO_DB")
+session.use_schema("ENABLEMENT")
+```
+
 The first submit:
 
 ```python
@@ -127,6 +179,7 @@ submit_file(
     stage_name="KUMO_DB.ENABLEMENT.KUMO_ARTIFACTS",
     pip_requirements=["kumo-engine[snowflake]==1.2.0"],
     artifact_repositories=["SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY"],
+    session=session,
 )
 ```
 
@@ -172,20 +225,28 @@ definition = MLJobDefinition.register(
 )
 ```
 
+`MLJobDefinition.to_sql()` returns the statement a task should run. It calls `SYSTEM$EXECUTE_ML_JOB` with the definition id, the pool, and the spec the register step just wrote. Do not hand-write an `EXECUTE JOB SERVICE` spec. Print `to_sql()`, then paste that statement into the task.
+
+```python
+print(definition.to_sql())
+```
+
 ```sql
-CREATE OR REPLACE TASK KUMO_DB.ENABLEMENT.TPCH_ORDERS_RETRAIN
+CREATE OR REPLACE TASK KUMO_DB.ENABLEMENT.TPCH_ORDERS_RETRAIN_WEEKLY
   WAREHOUSE = KUMO_WH
   SCHEDULE = 'USING CRON 0 4 * * 1 America/Los_Angeles'
 AS
-  EXECUTE JOB SERVICE
-    IN COMPUTE POOL SYSTEM_COMPUTE_POOL_GPU
-    FROM SPECIFICATION $$
-      version: v1
-      job_name: TPCH_ORDERS_RETRAIN
-    $$;
+  CALL SYSTEM$EXECUTE_ML_JOB(
+    'KUMO_DB.ENABLEMENT.TPCH_ORDERS_RETRAIN',
+    'SYSTEM_COMPUTE_POOL_GPU',
+    '<spec options JSON from definition.to_sql()>',
+    '<job options JSON from definition.to_sql()>'
+  );
+
+ALTER TASK KUMO_DB.ENABLEMENT.TPCH_ORDERS_RETRAIN_WEEKLY RESUME;
 ```
 
-Check the registered definition's spec before you depend on that task body. `MLJobDefinition.register` writes the spec. The cron above is the weekly Monday 4am case, not a spec this guide has executed.
+A new task is suspended until you resume it. The cron is Monday 4am Pacific. Use the JSON from `to_sql()` for the two string arguments. Those objects include the stage path register just uploaded, so copying them from an older run points the task at a payload that is no longer there.
 
 ## Batch prediction
 
@@ -234,7 +295,7 @@ mv.run_batch(
         stage_location="@KUMO_DB.ENABLEMENT.KUMO_ARTIFACTS/score_out/",
     ),
     input_spec=InputSpec(params={
-        "snapshot": "@KUMO_DB.ENABLEMENT.KUMO_ARTIFACTS/snapshots/<graph>/<snapshot>",
+        "snapshot": location,
         "prediction_time": "1998-05-04T00:00:00",
     }),
     function_name="PREDICT",
@@ -253,7 +314,23 @@ ALTER MODEL KUMO_DB.ENABLEMENT.TPCH_ORDERS_90D SET DEFAULT_VERSION = V2;
 
 Have the scheduled job set the default itself when a weekly retrain should replace production with no review. Or create a service for each version, put both behind a gateway, send a slice of traffic to the new one, and move the rest across once you trust it.
 
-## Conclusion and Resources
+## Clean Up
+
+A resumed task keeps submitting a GPU job every Monday. Suspend it before you drop anything else.
+
+```sql
+ALTER TASK IF EXISTS KUMO_DB.ENABLEMENT.TPCH_ORDERS_RETRAIN_WEEKLY SUSPEND;
+DROP TASK IF EXISTS KUMO_DB.ENABLEMENT.TPCH_ORDERS_RETRAIN_WEEKLY;
+DROP MODEL IF EXISTS KUMO_DB.ENABLEMENT.TPCH_ORDERS_90D;
+DROP EXPERIMENT IF EXISTS KUMO_DB.ENABLEMENT.TPCH_ORDERS_90D;
+DROP STAGE IF EXISTS KUMO_DB.ENABLEMENT.KUMO_ARTIFACTS;
+DROP DATABASE IF EXISTS KUMO_DB;
+DROP WAREHOUSE IF EXISTS KUMO_WH;
+```
+
+Dropping the stage removes the fit script, the exported snapshots, and the score files. Dropping the database removes the views and the registered job definition.
+
+## Conclusion And Resources
 
 You trained a graph model with an ML Job, logged its experiment, and registered a version. Then you retrained it on a schedule without touching production, and scored a batch from a snapshot rebuilt from the latest rows. The model stays fixed between retrains. The snapshot carries each day's new data.
 
