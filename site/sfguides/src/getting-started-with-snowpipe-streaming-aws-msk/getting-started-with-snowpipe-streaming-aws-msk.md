@@ -1,7 +1,7 @@
 id: getting-started-with-snowpipe-streaming-aws-msk
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform
 language: en
-summary: This guide will walk you through how to ingest real-time data into Snowflake using the High Performance (HP) Kafka Connector (v4.x) with Snowpipe Streaming and Amazon Managed Streaming for Apache Kafka (MSK).
+summary: Stream data into Snowflake from Amazon MSK with the high-performance Kafka connector and Snowpipe Streaming, from AWS setup to querying the data.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

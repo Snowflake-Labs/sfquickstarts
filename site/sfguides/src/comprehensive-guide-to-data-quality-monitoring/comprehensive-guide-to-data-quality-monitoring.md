@@ -1,6 +1,6 @@
 author: Yoav Ostrinsky
 id: comprehensive-guide-to-data-quality-monitoring
-summary: A cookbook of runnable examples for Snowflake data quality: system and custom DMFs, expectations, scoping, AI-suggested checks, anomaly detection, notifications, and quality as code.
+summary: Monitor data quality in Snowflake with runnable examples: system and custom DMFs, expectations, AI-suggested checks, anomaly detection and alerts.
 categories: snowflake-site:taxonomy/product/data-engineering,snowflake-site:taxonomy/snowflake-feature/transformation
 environments: web
 status: Published

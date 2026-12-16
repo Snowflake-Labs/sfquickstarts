@@ -2,7 +2,7 @@ author: Vino Duraisamy, Praveen Gattu
 id: build-streaming-kafka-pipeline-snowflake-java
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/ai
 language: en
-summary: Build a production-grade Kafka-to-Snowflake streaming pipeline using the Snowpipe Streaming Java SDK, then layer on ML forecasting and natural language analytics with Cortex Analyst.
+summary: Stream from Kafka to Snowflake with the Snowpipe Streaming Java SDK, then add ML forecasting and natural language analytics with Cortex Analyst.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfquickstarts/issues

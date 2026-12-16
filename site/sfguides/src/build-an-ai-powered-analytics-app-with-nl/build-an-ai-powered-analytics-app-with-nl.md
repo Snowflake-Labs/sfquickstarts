@@ -2,7 +2,7 @@ author: Chanin Nantasenamat
 id: build-an-ai-powered-analytics-app-with-nl
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart,snowflake-site:taxonomy/product/ai
 language: en
-summary: Build an AI-powered analytics app using natural language prompts in Cortex Code to create Semantic Views, Cortex Analyst queries, and a Streamlit chatbot over TPC-DS retail data.
+summary: Build an AI analytics app with natural language prompts in Cortex Code: create semantic views, query them with Cortex Analyst and add a Streamlit chatbot.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

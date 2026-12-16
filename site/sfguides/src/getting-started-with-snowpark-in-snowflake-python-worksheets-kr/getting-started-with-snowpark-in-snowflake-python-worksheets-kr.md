@@ -1,7 +1,7 @@
 id: getting-started-with-snowpark-in-snowflake-python-worksheets-kr
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/platform
 language: ko
-summary: Snowflake Python 워크시트에서 Snowpark 시작하기 
+summary: Snowflake Python 워크시트에서 Snowpark for Python으로 데이터 로드, 변환, 저장 등 핵심 데이터 엔지니어링 작업을 Snowflake UI에서 실습하는 입문 가이드입니다.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

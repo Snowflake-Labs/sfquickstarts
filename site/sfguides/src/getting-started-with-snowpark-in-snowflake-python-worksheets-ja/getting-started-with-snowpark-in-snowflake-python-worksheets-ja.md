@@ -1,7 +1,7 @@
 id: getting-started-with-snowpark-in-snowflake-python-worksheets-ja
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/snowflake-feature/snowpark
 language: ja
-summary: Snowflake PythonワークシートによるSnowpark入門 
+summary: SnowflakeのPythonワークシートでSnowparkを始める入門ガイド。Snowflake UIの中でSnowpark for Pythonを使い、データの読み込み、変換、保存を体験します。
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

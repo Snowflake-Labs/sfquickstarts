@@ -2,7 +2,7 @@ author: Jacob Kranzler
 id: tasty-bytes-zero-to-snowflake-transformation-ja
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/product/data-engineering
 language: ja
-summary: Tasty Bytes - ゼロからのSnowflake - 変換クイックスタート
+summary: Tasty BytesのデータでSnowflakeの変換機能を学ぶクイックスタート。ゼロコピークローン、タイムトラベル、テーブルの入れ替えや復元などを実際の手順で試します。
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

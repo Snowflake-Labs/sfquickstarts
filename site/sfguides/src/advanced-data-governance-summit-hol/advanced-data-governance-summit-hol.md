@@ -2,7 +2,7 @@ authors: Ankit Gupta (sfc-gh-ankgupta)
 id: advanced-data-governance-summit-hol
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/solution-center/certification/community-sourced, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/compliance-security-discovery-governance, snowflake-site:taxonomy/snowflake-feature/horizon
 language: en
-summary: Master automated sensitive data discovery and protection at scale — AI-powered classification, Trust Center Data Security UI, AI_REDACT for unstructured PII, and Cortex Code governance skills. 90-minute Snowflake Summit hands-on lab.
+summary: Find and protect sensitive data at scale in Snowflake with AI classification, the Trust Center, AI_REDACT for PII and Cortex Code governance skills.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

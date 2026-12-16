@@ -1,7 +1,7 @@
 author: Abhinav Vadrevu, Nick El-Rayess
 id: how-to-ingest-power-bi-semantic-models
 language: en
-summary: Bring your Power BI semantic layer (relationships + measures) into Snowflake Semantic Views so the same governed business definitions power Cortex Analyst / Snowflake Intelligence and Power BI.
+summary: Bring a Power BI semantic model into Snowflake semantic views, so the same business definitions power Cortex Analyst, Snowflake Intelligence and Power BI.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

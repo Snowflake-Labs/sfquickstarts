@@ -1,7 +1,7 @@
 author: Anthony Melatti
 id: ai-function-optimization
 language: en
-summary: Build a custom AI function with CREATE AI FUNCTION, measure it with an AI function evaluation experiment, and automatically tune its prompt and model for cost and quality with an AI function optimization experiment — all in SQL inside a Snowflake Notebook.
+summary: Build a custom AI function in SQL, evaluate it with an experiment, then let Snowflake tune its prompt and model for cost and quality in a Snowflake Notebook.
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 environments: web
 status: Published
