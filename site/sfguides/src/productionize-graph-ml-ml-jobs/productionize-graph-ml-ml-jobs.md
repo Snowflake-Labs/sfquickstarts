@@ -35,13 +35,28 @@ The four tables, the graph, and the 30-day reorder query are the same ones as th
 - The four tables from the getting-started guide, loaded in a database and schema you can write to. Below they are `NVIDIA.STARTERGUIDES`: `Customer`, `SalesOrderHeader`, `SalesOrderDetail`, and `Product`.
 - A registered model of the 30-day reorder query, `NVIDIA.STARTERGUIDES.REORDER_30D`, with `V1` as the default. The [model](#the-model-you-start-from) section shows the fit that produced it.
 - A GPU compute pool that can place one Container Runtime job, such as `NVIDIA_KUMO_POOL` (`GPU_NV_S`)
-- A role that can use the warehouse and the pool, and can create a stage, an experiment, and a model in that schema
+- `NVIDIA_ROLE` and `NVIDIA_WH`, the role and the warehouse the getting-started guide creates, with access to the pool and to creating a stage, an experiment, and a model in that schema
 - Python 3.12 locally with `snowflake-ml-python` 2.12.0 or later, to submit jobs
 - `kumo-engine[snowflake]==1.2.0`, installed in the job from `SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY`. No external access integration is needed.
 
 ## The model you start from
 
-`REORDER_30D` is the model the getting-started guide trains, logged so this guide does not start from an empty registry. The query is the same one:
+The getting-started guide trains the model and writes a prediction table. It does not register it. Run the same fit here first, so `REORDER_30D` V1 exists before you retrain. The script is the one in [Retrain](#retrain), saved as `reorder_fit.py`, with `RunMode.FAST` left in. Submit it the same way:
+
+```python
+from snowflake.ml.jobs import submit_file
+
+submit_file(
+    "reorder_fit.py",
+    compute_pool="NVIDIA_KUMO_POOL",
+    stage_name="NVIDIA.STARTERGUIDES.KUMO_ARTIFACTS",
+    pip_requirements=["kumo-engine[snowflake]==1.2.0"],
+    artifact_repositories=["SNOWFLAKE.SNOWPARK.PYPI_SHARED_REPOSITORY"],
+    session=session,
+)
+```
+
+The query is the same one:
 
 ```text
 PREDICT COUNT(SalesOrderHeader.*, 0, 30, days) > 0
@@ -57,7 +72,7 @@ SHOW MODELS LIKE 'REORDER_30D' IN SCHEMA NVIDIA.STARTERGUIDES;
 
 You score `V1`. A later fit adds `V2` beside it and does not move the default.
 
-## Connect and set up the stage
+## Set Up the Stage
 
 The submits below need a Snowpark session. From a laptop, build one from a connection. In a Snowflake notebook, `get_active_session()` returns the one that is already open.
 
@@ -192,7 +207,7 @@ definition = MLJobDefinition.register(
 )
 ```
 
-`definition.to_sql()` returns the statement the task should run. It calls `SYSTEM$EXECUTE_ML_JOB` with the definition id, the pool, and the spec the register step just wrote. Print it and paste that statement into the task. Do not hand-write an `EXECUTE JOB SERVICE` spec.
+`definition.to_sql()` returns the statement the task should run. It is a `CALL SYSTEM$EXECUTE_ML_JOB`, with the definition id, the pool, and the spec the register step just wrote. That statement is not documented on its own. Print it and paste that statement into the task. Do not hand-write an `EXECUTE JOB SERVICE` spec.
 
 ```python
 print(definition.to_sql())
@@ -219,16 +234,20 @@ A new task is suspended until you resume it. The cron is Monday 4am Pacific. Use
 
 Score the default version on the GPU pool. A logged Kumo model runs in Snowpark Container Services, not on a warehouse. The call is [Snowflake ML batch inference](https://docs.snowflake.com/en/developer-guide/snowflake-ml/inference/batch-inference-jobs). NVIDIA documents the same path for a registered Engine model in [Score in Batch](https://docs.nvidia.com/sdgm/kumo-engine/user-code-guide/operate-models/score). Their production setup is [Deploy Production Jobs on Snowflake](https://docs.nvidia.com/sdgm/kumo-engine/user-code-guide/deploy-a-model/production-on-snowflake).
 
-The snapshot is what changes every day, not the model. Train once. Each morning a job reads the four tables again and calls `graph.snapshot()`. `GraphSnapshot.export` copies that index to a stage and returns the directory. `kumo_snapshot.json` is in that directory. Pass the returned location, not the generation folder underneath it.
+The snapshot is what changes every day, not the model. Train once. The export cannot run in the local session, because `graph` and `connector` only exist inside the job. Save this as `export_snapshot.py` and submit it the same way as the retrain. It reads the four tables again, calls `graph.snapshot()`, and copies the index to the score stage.
 
 ```python
 from kumo.engine.trainer.output_config import SnapshotOutputConfig
 
+snapshot = graph.snapshot()
 location = snapshot.export(SnapshotOutputConfig(
     connector=connector,
     path="@NVIDIA.STARTERGUIDES.KUMO_SCORE/snapshots",
 ))
+print(location)
 ```
+
+`graph.snapshot()` reuses the previous index only when every table's data version is unchanged. A new day of orders is a new snapshot. `GraphSnapshot.export` returns the directory, and `kumo_snapshot.json` is in that directory. Pass the printed location to the score, not the generation folder underneath it.
 
 The registered `predict` takes one input column, `ENTITY`. Everything else is a signature param, passed through `InputSpec`.
 
@@ -285,13 +304,14 @@ A resumed task keeps submitting a GPU job every Monday. Suspend it before you dr
 ```sql
 ALTER TASK IF EXISTS NVIDIA.STARTERGUIDES.REORDER_RETRAIN_WEEKLY SUSPEND;
 DROP TASK IF EXISTS NVIDIA.STARTERGUIDES.REORDER_RETRAIN_WEEKLY;
+DROP EXPERIMENT IF EXISTS NVIDIA.STARTERGUIDES.REORDER_30D;
 DROP MODEL IF EXISTS NVIDIA.STARTERGUIDES.REORDER_30D;
 DROP STAGE IF EXISTS NVIDIA.STARTERGUIDES.KUMO_ARTIFACTS;
 DROP STAGE IF EXISTS NVIDIA.STARTERGUIDES.KUMO_SCORE;
 ALTER COMPUTE POOL NVIDIA_KUMO_POOL SUSPEND;
 ```
 
-Drop the model only when you are done with the series. The getting-started guide reads the same four tables, so leave `Customer`, `SalesOrderHeader`, `SalesOrderDetail`, and `Product` in place.
+The getting-started guide reads the same four tables, so leave `Customer`, `SalesOrderHeader`, `SalesOrderDetail`, and `Product` in place. The registered job definition is not a schema object. `definition.delete()` removes its staged files, and dropping `KUMO_ARTIFACTS` already does that.
 
 ## Conclusion And Resources
 
