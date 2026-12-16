@@ -2,7 +2,7 @@ author: Jacob Kranzler
 id: tasty-bytes-introduction-fr
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: fr
-summary: Présentation de Tasty Bytes 
+summary: Découvrez Tasty Bytes, la marque fictive de food trucks de Snowflake, et configurez son modèle de données, ses rôles, ses entrepôts et le contrôle d'accès RBAC.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

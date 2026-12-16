@@ -2,7 +2,7 @@ author: Swathi Jasti
 id: getting-started-with-predicting-insurance-claims-regression-model
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/model-development, snowflake-site:taxonomy/snowflake-feature/ml-functions
 language: en
-summary: This quickstart provides an end-to-end workflow for predicting insurance claim outcomes using machine learning, focusing on feature engineering, model training, and deployment. 
+summary: Predict insurance claim outcomes with machine learning in Snowflake: engineer features, train a regression model and deploy it for claims prediction.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

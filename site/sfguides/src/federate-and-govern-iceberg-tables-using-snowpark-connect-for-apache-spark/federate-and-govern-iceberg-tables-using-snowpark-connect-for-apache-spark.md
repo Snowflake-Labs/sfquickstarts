@@ -2,7 +2,7 @@ author: Nagesh Cherukuri
 id: federate-and-govern-iceberg-tables-using-snowpark-connect-for-apache-spark
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/snowpark, snowflake-site:taxonomy/snowflake-feature/iceberg
 language: en
-summary: Use Snowpark Connect for Apache Spark to create, govern, and federate Iceberg tables — from Snowflake-managed storage to AI enrichment pipelines and cross-platform open lakehouse access with Horizon governance enforced at every layer.
+summary: Create, govern and federate Apache Iceberg tables with Snowpark Connect for Apache Spark, with Horizon governance applied from storage to AI pipelines.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
