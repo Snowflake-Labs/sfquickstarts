@@ -19,7 +19,7 @@ This guide works with **four DCM Projects** that do exactly that. Each one is pl
 - **DCM_Platform_Demo** is owned by the platform. It defines a shared raw database with three staging tables, a stage filled from the project's own sample files, a file format and a load task, and a warehouse, a database and roles for each team.
 - **DCM_Finance_Demo** is owned by the Finance team. It reads the platform's raw tables and defines a silver and a gold layer of dynamic tables, data quality expectations that gate the refreshes, a semantic view, an alert and an agent.
 - **DCM_Marketing_Demo** is owned by the Marketing team. It defines a table, a Spark job shipped with the project, and a task graph that runs the job and writes rows into that table.
-- **DCM_InfoSec_Demo** is owned by the InfoSec team. It defines two streaming pipes that filter, enrich and redact records as they are ingested, joining the platform's raw tables, and two low-latency dynamic tables on top.
+- **DCM_InfoSec_Demo** is owned by the InfoSec team. It defines two streaming pipes that filter, enrich and redact records as they are ingested, joining the platform's raw tables, and two insert-triggered materialized views on top, created by a SQL post-hook.
 
 The three teams are completely separate. Each reads the shared raw layer and nothing else of the others'. Everything is declared in DCM and created by a deploy. Code, a Spark job or a task, only writes rows into tables that DCM created; it never runs a CREATE.
 
@@ -38,7 +38,7 @@ The three teams are completely separate. Each reads the shared raw layer and not
 - How to add a failure branch to a task graph with advanced branching
 - How to ship a Streamlit dashboard in the same project as the table it reads
 - How to define streaming pipes that filter, enrich and redact records in flight, joining another project's tables
-- How to build low-latency dynamic tables with a 15 second target lag
+- How to create insert-triggered materialized views with a SQL post-hook, for an object type DCM doesn't manage yet
 
 ### What You'll Need
 - A Snowflake account with ACCOUNTADMIN access, for the one-time setup script
@@ -48,7 +48,7 @@ The three teams are completely separate. Each reads the shared raw layer and not
 - A Platform project: one raw database with three staging tables, an ingestion stage and load task, and a warehouse, database, role and read-only role for the Finance, Marketing and InfoSec teams
 - A Finance project: one silver and two gold dynamic tables, five data quality expectations that act as gates, a semantic view, two alerts and an agent
 - A Marketing project: a customer segments Iceberg table, a Spark code bundle with a PyPI dependency, a task graph with four tasks and a failure branch, a Streamlit dashboard and an alert on failing tasks
-- An InfoSec project: two SQL functions, two streaming pipes with their target tables, two low-latency dynamic tables and two alerts on the pipes
+- An InfoSec project: two SQL functions, two streaming pipes with their target tables, two alerts on the pipes, and a post-hook that creates two insert-triggered materialized views
 
 <!-- ------------------------ -->
 ## Create a Workspace from Git
@@ -1129,8 +1129,9 @@ targets:
 
 | File | What it defines |
 |---|---|
-| sources/definitions/streaming.sql | The SECURITY schema, two SQL functions, two target tables, two streaming pipes and two low-latency dynamic tables |
+| sources/definitions/streaming.sql | The SECURITY schema, two SQL functions, two target tables and two streaming pipes |
 | sources/definitions/alerts.sql | STREAMING_ROW_ERRORS and PIPE_ERRORS, two alerts from templates |
+| sources/post_hooks/materialized_views.sql | Two insert-triggered materialized views, created after the deploy |
 
 #### Functions called from the pipes
 
@@ -1195,14 +1196,43 @@ Both target tables set ERROR_LOGGING = TRUE, so a record that can't be ingested,
 
 A pipe's definition can't be changed in place. Only its comment is mutable, so changing a transformation means removing the DEFINE PIPE, deploying, and defining the new pipe.
 
-#### Low-latency dynamic tables
+#### Materialized views from a post-hook
 
-Two dynamic tables sit on the pipes' target tables with TARGET_LAG = '15 seconds', so they stay within seconds of the streams:
+Two [insert-triggered materialized views](https://docs.snowflake.com/en/LIMITEDACCESS/streaming-transformations/materialized-views) sit on ACCESS_EVENTS. Snowflake maintains them as rows are ingested, in the same commit as the pipe's target table, so there is no target lag, no refresh and no warehouse:
 
-- SUSPICIOUS_ACTIVITY (lines 133 to 155) keeps the HIGH-severity events and adds when that customer last changed their contact details. A takeover often starts with a contact change, followed by activity on the account.
-- ACCOUNT_RISK (lines 157 to 171) counts each account's events by severity and keeps the time of its last event.
+- SUSPICIOUS_ACTIVITY (lines 17 to 29) keeps the HIGH-severity events.
+- ACCOUNT_RISK (lines 31 to 43) counts each account's events by severity and keeps the time of its last event.
 
-Both declare REFRESH_MODE = ADAPTIVE. A short target lag only pays off with incremental refreshes, so check REFRESH_MODE after a deploy. A non-deterministic function such as ANY_VALUE, or a range join, makes a dynamic table fall back to full refreshes, each of which recomputes the whole table every 15 seconds.
+DCM doesn't manage materialized views yet, so the project creates them with a [SQL post-hook](https://docs.snowflake.com/en/LIMITEDACCESS/dcm-projects/dcm-projects-early-access#label-dcm-sql-post-hook). The manifest lists the file, and DCM runs it after every successful deploy, with the same Jinja context as the definitions:
+
+```yaml
+post_hooks:
+  always_run:
+    - materialized_views.sql
+```
+
+```sql
+CREATE MATERIALIZED VIEW IF NOT EXISTS DCM_DEMO_2_INFOSEC{{env_suffix}}.SECURITY.ACCOUNT_RISK
+    REFRESH USING INSERT ONLY
+    COMMENT = 'Per-account event counts by severity, maintained as events stream in'
+AS
+SELECT
+    CA_ID,
+    C_ID,
+    COUNT_IF(SEVERITY = 'HIGH')   AS HIGH_EVENTS,
+    COUNT_IF(SEVERITY = 'MEDIUM') AS MEDIUM_EVENTS,
+    COUNT(*)                      AS ALL_EVENTS,
+    MAX(EVENT_TS)                 AS LAST_EVENT_TS
+FROM DCM_DEMO_2_INFOSEC{{env_suffix}}.SECURITY.ACCESS_EVENTS
+GROUP BY CA_ID, C_ID;
+```
+
+A few rules shape this file:
+
+- **Every statement must be safe to repeat.** The post-hook runs on every deploy, so CREATE ... IF NOT EXISTS leaves an existing view alone. Don't use CREATE OR REPLACE: dropping an insert-triggered materialized view stops the pipe that writes to its base table.
+- **DCM doesn't check or plan a post-hook.** The plan renders it but doesn't list what it creates, and a later change to a view's query doesn't reach an existing view. To change one, drop it, recreate the pipe and deploy again.
+- **A view reads one table.** Joins, subqueries and other views aren't allowed, which is why SUSPICIOUS_ACTIVITY doesn't join CONTACT_CHANGES. A query that needs the join reads both tables.
+- **Views don't backfill.** They only see rows ingested after they exist, which is why they are created in the same deploy as the pipes.
 
 #### Alerts on the pipes
 
@@ -1242,49 +1272,43 @@ The InfoSec project object, DCM_DEMO_2_DEV.DCM.INFOSEC_PIPELINE, was created by 
 snow dcm plan --target DCM_DEV --role DCM_DEMO_2_INFOSEC_DEV_ADMIN --save-output
 ```
 
-The plan creates what the two definition files declare: the SECURITY schema, the CLASSIFY_SEVERITY and HASH_PII functions, the ACCESS_EVENTS and CONTACT_CHANGES tables, the two pipes, the two dynamic tables and the two alerts.
+The plan creates what the two definition files declare: the SECURITY schema, the CLASSIFY_SEVERITY and HASH_PII functions, the ACCESS_EVENTS and CONTACT_CHANGES tables, the two pipes and the two alerts. It doesn't list the materialized views, because a plan doesn't run post-hooks.
 
 ### Deploy
 
-**In Snowsight:** set the operation to **Deploy**, add a deployment alias such as initial-infosec, and run it. The dialog shows the InfoSec role, the project owner.
+**In Snowsight:** set the operation to **Deploy**, add a deployment alias such as initial-infosec, and run it. The dialog shows the InfoSec role, the project owner. The Snowsight output doesn't show the post-hook phase yet, so check the views with the query below.
 
-**With the Snowflake CLI:**
+**With the Snowflake CLI:** post-hooks need the early-access build of the Snowflake CLI. Run it once with uvx, without replacing your installed CLI:
 
 ```bash
-snow dcm deploy --target DCM_DEV --role DCM_DEMO_2_INFOSEC_DEV_ADMIN --alias initial-infosec
+uvx --from 'git+https://github.com/snowflakedb/snowflake-cli.git@dcm-early-access' \
+    snow dcm deploy --target DCM_DEV --role DCM_DEMO_2_INFOSEC_DEV_ADMIN --alias initial-infosec
 ```
 
-The deploy reports "Deployed 12 entities (11 created, 1 altered, 0 dropped)."
+The deploy reports "Deployed 10 entities (9 created, 1 altered, 0 dropped)." The count covers the definitions only; the post-hook then creates the two materialized views.
 
-### Check the pipes and dynamic tables
+### Check the pipes and materialized views
 
 Run these as the InfoSec role:
 
 ```sql
 USE ROLE DCM_DEMO_2_INFOSEC_DEV_ADMIN;
 SHOW PIPES IN SCHEMA DCM_DEMO_2_INFOSEC_DEV.SECURITY;
-SHOW DYNAMIC TABLES IN SCHEMA DCM_DEMO_2_INFOSEC_DEV.SECURITY;
+SHOW MATERIALIZED VIEWS IN SCHEMA DCM_DEMO_2_INFOSEC_DEV.SECURITY;
 ```
 
-Both pipes show KIND STREAMING and an empty INVALID_REASON. Both dynamic tables show TARGET_LAG 15 seconds and REFRESH_MODE ADAPTIVE. SHOW ALERTS IN SCHEMA DCM_DEMO_2_INFOSEC_DEV.SECURITY reports STREAMING_ROW_ERRORS and PIPE_ERRORS as started.
+Both pipes show KIND STREAMING and an empty INVALID_REASON. Both materialized views show SOURCE_TABLE_NAME ACCESS_EVENTS, INVALID false and the InfoSec role as OWNER, because post-hooks run as the project owner. SHOW ALERTS IN SCHEMA DCM_DEMO_2_INFOSEC_DEV.SECURITY reports STREAMING_ROW_ERRORS and PIPE_ERRORS as started.
 
-The pipes are ready for a Snowpipe Streaming client. This guide doesn't send records to them, so the tables stay empty.
+Deploy again and the views keep their CREATED_ON time: IF NOT EXISTS skipped them.
 
-Because they refresh every 15 seconds, the two dynamic tables consume credits even with no new data. Stop their scheduling when you are not using them:
-
-```sql
-ALTER DYNAMIC TABLE DCM_DEMO_2_INFOSEC_DEV.SECURITY.SUSPICIOUS_ACTIVITY SET SCHEDULER = DISABLE;
-ALTER DYNAMIC TABLE DCM_DEMO_2_INFOSEC_DEV.SECURITY.ACCOUNT_RISK SET SCHEDULER = DISABLE;
-```
-
-The next deploy of the project sets SCHEDULER back to ENABLE and TARGET_LAG back to 15 seconds, because that is what the definition declares; its plan lists both as changes.
+The pipes are ready for a Snowpipe Streaming client. This guide doesn't send records to them, so the tables and views stay empty. The views are maintained only when rows arrive, so unlike a dynamic table with a short target lag, they consume no credits while the streams are idle.
 
 <!-- ------------------------ -->
 ## Cleanup
 
 To remove everything this guide created, open scripts/05_cleanup.sql and run it. It is irreversible. In order, it:
 
-1. **Purge the team projects.** PURGE drops every entity a project manages, revokes its grants and removes its attachments, including the three expectations. Each team project is purged by the team role that owns it, while the team's host database still exists, because the Platform purge drops those databases.
+1. **Purge the team projects.** PURGE drops every entity a project manages, revokes its grants and removes its attachments, including the three expectations. Each team project is purged by the team role that owns it, while the team's host database still exists, because the Platform purge drops those databases. PURGE doesn't know about the materialized views the InfoSec post-hook created, but they go with the SECURITY schema the project manages. A post-hook object in a container no project manages would survive the purge.
 2. **Drop the team project objects**, which PURGE leaves behind.
 3. **Purge the Platform project and drop its project object**, as DCM_DEVELOPER. This drops the raw and team databases, the warehouses, the team roles and the READER database roles.
 
@@ -1328,7 +1352,7 @@ To remove everything this guide created, open scripts/05_cleanup.sql and run it.
     -- ALTER ACCOUNT SET FEATURE_RBAC_INHERITED_GRANTS = 'DISABLED';
     ```
 
-7. **Verify.** SHOW statements for the databases, warehouses and roles whose names start with DCM_DEMO_2 all come back empty. The final SHOW DCM PROJECTS IN SCHEMA DCM_DEMO.PROJECTS no longer lists DCM_PLATFORM_DEV, but it still lists the project objects of any other guide in this series that you deployed. If a PURGE ever fails, the script's comments show how to suspend the load task, the alerts and the dynamic tables first, so nothing keeps consuming credits while you investigate:
+7. **Verify.** SHOW statements for the databases, warehouses and roles whose names start with DCM_DEMO_2 all come back empty. The final SHOW DCM PROJECTS IN SCHEMA DCM_DEMO.PROJECTS no longer lists DCM_PLATFORM_DEV, but it still lists the project objects of any other guide in this series that you deployed. If a PURGE ever fails, the script's comments show how to suspend the load task, the alerts and the Finance dynamic tables first, so nothing keeps consuming credits while you investigate:
 
     ```sql
     USE ROLE DCM_DEVELOPER;
@@ -1344,8 +1368,6 @@ To remove everything this guide created, open scripts/05_cleanup.sql and run it.
     USE ROLE DCM_DEMO_2_INFOSEC_DEV_ADMIN;
     ALTER ALERT DCM_DEMO_2_INFOSEC_DEV.SECURITY.STREAMING_ROW_ERRORS SUSPEND;
     ALTER ALERT DCM_DEMO_2_INFOSEC_DEV.SECURITY.PIPE_ERRORS SUSPEND;
-    ALTER DYNAMIC TABLE DCM_DEMO_2_INFOSEC_DEV.SECURITY.SUSPICIOUS_ACTIVITY SUSPEND;
-    ALTER DYNAMIC TABLE DCM_DEMO_2_INFOSEC_DEV.SECURITY.ACCOUNT_RISK SUSPEND;
     ```
 
 <!-- ------------------------ -->
@@ -1361,7 +1383,7 @@ In this guide, you:
 - **Declared a semantic view, alerts and an agent** next to the tables they describe, with the agent's specification in a YAML file Agent Studio can open
 - **Ran a Spark task graph** into a DCM-created Iceberg table, with a PyPI package installed from pyproject.toml and a failure branch built with advanced branching
 - **Shipped a Streamlit dashboard** with the table it reads, on adaptive warehouses throughout
-- **Defined streaming pipes** that filter, enrich and redact records in flight, joining the platform's raw tables, with low-latency dynamic tables on top
+- **Defined streaming pipes** that filter, enrich and redact records in flight, joining the platform's raw tables, with insert-triggered materialized views on top, created by a post-hook
 
 ### What's Next
 
