@@ -41,11 +41,13 @@ A GitHub insights dbt project deployed from Git as a Snowflake dbt project objec
 
 ### Fork the repo
 
-Fork [vinodhini-sd/WEBINAR_DBT_GITHUB_INSIGHTS](https://github.com/vinodhini-sd/WEBINAR_DBT_GITHUB_INSIGHTS). The demo uses three branches:
+Fork [vinodhini-sd/dbt-iceberg-state-aware-pipelines](https://github.com/vinodhini-sd/dbt-iceberg-state-aware-pipelines). The demo uses three branches:
 
 - `main`: the baseline project
 - `demo-step2-new-column`: adds `REPO_AGE_DAYS` to `dim_repos`
 - `demo-step4-broken`: references a column that does not exist, so the build fails
+
+> **Note:** On the fork page, clear **Copy the main branch only**. Otherwise your fork won't have the two demo branches.
 
 ### Project layout
 
@@ -59,7 +61,8 @@ models/
                             mart_ai_repo_leaderboard
   semantic/                 sv_github_activity
 macros/snowflake_managed_iceberg.sql
-ci/                         slim_ci.sql, deploy_prod.sql, agent.sql
+setup/                      load_data.sql, repo_metadata.csv
+ci/                         slim_ci.sql, deploy_prod.sql, agent.sql, service_user.sql
 demo/                       00_reset.sql to 05_semantic_view.sql
 .github/workflows/          slim-ci.yml, deploy-prod.yml
 .snowflake/cortex/skills/   dbt-iceberg-model
@@ -73,13 +76,14 @@ The DAG has two branches, and each selector in this guide picks a different part
 
 ### Create Snowflake objects
 
-The project references the database `GITHUB_INSIGHTS`, the role `DBT_ICEBERG_DEPLOYER_RL` and the warehouse `GITHUB_INSIGHTS_WH`. Create them with these names, and make sure the same names are used in `dbt_project.yml`, `profiles.yml`, `models/sources.yml` and the `ci/` and `demo/` SQL files.
+The project references the database `GITHUB_INSIGHTS`, the role `DBT_ICEBERG_DEPLOYER_RL` and the warehouse `GITHUB_INSIGHTS_WH`. Every file in the repo already uses these names, so create them exactly as shown.
 
 ```sql
 USE ROLE ACCOUNTADMIN;
 
 CREATE ROLE IF NOT EXISTS DBT_ICEBERG_DEPLOYER_RL;
-GRANT ROLE DBT_ICEBERG_DEPLOYER_RL TO USER IDENTIFIER(CURRENT_USER());
+SET my_user = CURRENT_USER();
+GRANT ROLE DBT_ICEBERG_DEPLOYER_RL TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS GITHUB_INSIGHTS_WH WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60;
 GRANT USAGE ON WAREHOUSE GITHUB_INSIGHTS_WH TO ROLE DBT_ICEBERG_DEPLOYER_RL;
@@ -111,7 +115,7 @@ GRANT USAGE ON INTEGRATION github_insights_git_api_integration TO ROLE DBT_ICEBE
 USE ROLE DBT_ICEBERG_DEPLOYER_RL;
 CREATE OR REPLACE GIT REPOSITORY GITHUB_INSIGHTS.GIT.WEBINAR_DBT_GITHUB_INSIGHTS
   API_INTEGRATION = github_insights_git_api_integration
-  ORIGIN = 'https://github.com/<your-github-user>/WEBINAR_DBT_GITHUB_INSIGHTS.git';
+  ORIGIN = 'https://github.com/<your-github-user>/dbt-iceberg-state-aware-pipelines.git';
 ```
 
 ### Allow dbt package downloads
@@ -133,9 +137,10 @@ GRANT USAGE ON INTEGRATION DBT_ICEBERG_DEMO_DEPS_EAI TO ROLE DBT_ICEBERG_DEPLOYE
 
 ### Load the GitHub events
 
-The landing table holds the GH Archive events for 2026-04-01 UTC. `INGESTED_AT` drives source freshness. Hours 22:00 and 23:00 stay in `RAW.GITHUB_EVENTS` and are landed during the demo.
+The landing table holds the GH Archive events for 2026-04-01 UTC. `INGESTED_AT` drives source freshness. Hours 22:00 and 23:00 stay in `RAW.GITHUB_EVENTS` and are landed during the fresh-data step.
 
 ```sql
+USE ROLE DBT_ICEBERG_DEPLOYER_RL;
 CREATE OR REPLACE TABLE GITHUB_INSIGHTS.WEBINAR_LANDING.GITHUB_EVENTS (
   EVENT_ID STRING, EVENT_TYPE STRING, ACTOR_ID NUMBER, ACTOR_LOGIN STRING,
   REPO_ID NUMBER, REPO_NAME STRING, ORG_ID NUMBER, ORG_LOGIN STRING,
@@ -143,7 +148,120 @@ CREATE OR REPLACE TABLE GITHUB_INSIGHTS.WEBINAR_LANDING.GITHUB_EVENTS (
 );
 ```
 
-TODO (author): add the load script for `RAW.GITHUB_EVENTS` (GH Archive, 2026-04-01) and `RAW.REPO_METADATA` (GitHub REST API enrichment), and the initial insert of hours 00 to 21 into the landing table.
+Now run **setup/load_data.sql**. It loads two raw tables and fills the landing table:
+
+- `RAW.GITHUB_EVENTS`: a Python stored procedure downloads the 24 hourly GH Archive files for 2026-04-01 into an internal stage, then loads them with one `COPY INTO`. GH Archive files never change, so you get the same counts as this guide.
+- `RAW.REPO_METADATA`: 868 repos enriched from the GitHub REST API. The repo ships them as **setup/repo_metadata.csv**, read straight from the Git repository object, so you don't need a GitHub token.
+- `WEBINAR_LANDING.GITHUB_EVENTS`: hours 00 to 21. `INGESTED_AT` keeps the event time, so the source starts out stale.
+
+The procedure needs an external access integration for `data.gharchive.org`, which only ACCOUNTADMIN can create:
+
+```sql
+USE ROLE ACCOUNTADMIN;
+CREATE OR REPLACE NETWORK RULE GITHUB_INSIGHTS.RAW.GHARCHIVE_NETWORK_RULE
+  MODE = EGRESS
+  TYPE = HOST_PORT
+  VALUE_LIST = ('data.gharchive.org');
+
+CREATE OR REPLACE EXTERNAL ACCESS INTEGRATION GHARCHIVE_EAI
+  ALLOWED_NETWORK_RULES = (GITHUB_INSIGHTS.RAW.GHARCHIVE_NETWORK_RULE)
+  ENABLED = TRUE;
+GRANT USAGE ON INTEGRATION GHARCHIVE_EAI TO ROLE DBT_ICEBERG_DEPLOYER_RL;
+```
+
+The rest runs as the deployer role. The procedure stages each file and loads them all in one pass:
+
+```sql
+USE ROLE DBT_ICEBERG_DEPLOYER_RL;
+USE WAREHOUSE GITHUB_INSIGHTS_WH;
+
+CREATE OR REPLACE TABLE GITHUB_INSIGHTS.RAW.GITHUB_EVENTS (
+  EVENT_ID STRING, EVENT_TYPE STRING, ACTOR_ID NUMBER, ACTOR_LOGIN STRING,
+  REPO_ID NUMBER, REPO_NAME STRING, ORG_ID NUMBER, ORG_LOGIN STRING,
+  CREATED_AT TIMESTAMP_NTZ, INGESTED_AT TIMESTAMP_NTZ, SOURCE_FILE STRING
+) COMMENT = 'GitHub public events from GH Archive';
+
+CREATE OR REPLACE TABLE GITHUB_INSIGHTS.RAW.REPO_METADATA (
+  REPO_ID NUMBER NOT NULL, REPO_NAME STRING, DESCRIPTION STRING, LANGUAGE STRING,
+  TOPICS ARRAY, LICENSE STRING, STARGAZERS_COUNT NUMBER, FORKS_COUNT NUMBER,
+  OPEN_ISSUES NUMBER, CREATED_AT TIMESTAMP_NTZ, UPDATED_AT TIMESTAMP_NTZ,
+  OWNER_TYPE STRING, IS_FORK BOOLEAN, ENRICHED_AT TIMESTAMP_NTZ
+) COMMENT = 'Repo metadata from the GitHub REST API, snapshot taken 2026-04-02';
+
+CREATE OR REPLACE STAGE GITHUB_INSIGHTS.RAW.GHARCHIVE_STAGE
+  COMMENT = 'GH Archive hourly .json.gz files';
+
+CREATE OR REPLACE PROCEDURE GITHUB_INSIGHTS.RAW.LOAD_GHARCHIVE_DAY(DAY STRING)
+  RETURNS STRING
+  LANGUAGE PYTHON
+  RUNTIME_VERSION = '3.11'
+  PACKAGES = ('snowflake-snowpark-python', 'requests')
+  HANDLER = 'run'
+  EXTERNAL_ACCESS_INTEGRATIONS = (GHARCHIVE_EAI)
+AS
+$$
+import os
+import requests
+
+def run(session, day):
+    for hour in range(24):
+        name = f"{day}-{hour}.json.gz"
+        path = f"/tmp/{name}"
+        with requests.get(f"https://data.gharchive.org/{name}", stream=True, timeout=300) as r:
+            r.raise_for_status()
+            with open(path, "wb") as f:
+                for chunk in r.iter_content(chunk_size=8 * 1024 * 1024):
+                    f.write(chunk)
+        session.file.put(path, "@GITHUB_INSIGHTS.RAW.GHARCHIVE_STAGE",
+                         auto_compress=False, overwrite=True)
+        os.remove(path)
+
+    session.sql("""
+        COPY INTO GITHUB_INSIGHTS.RAW.GITHUB_EVENTS
+        FROM (
+          SELECT $1:id::STRING, $1:type::STRING, $1:actor.id::NUMBER, $1:actor.login::STRING,
+                 $1:repo.id::NUMBER, $1:repo.name::STRING, $1:org.id::NUMBER, $1:org.login::STRING,
+                 $1:created_at::TIMESTAMP_NTZ, CURRENT_TIMESTAMP()::TIMESTAMP_NTZ, METADATA$FILENAME
+          FROM @GITHUB_INSIGHTS.RAW.GHARCHIVE_STAGE
+        )
+        FILE_FORMAT = (TYPE = JSON COMPRESSION = GZIP)
+    """).collect()
+    n = session.table("GITHUB_INSIGHTS.RAW.GITHUB_EVENTS").count()
+    return f"Loaded {n} events for {day}"
+$$;
+
+-- Downloads ~1.3 GB from GH Archive
+CALL GITHUB_INSIGHTS.RAW.LOAD_GHARCHIVE_DAY('2026-04-01');
+```
+
+Next, load the repo metadata snapshot from the Git repository object and land hours 00 to 21:
+
+```sql
+CREATE OR REPLACE FILE FORMAT GITHUB_INSIGHTS.RAW.CSV_HEADER
+  TYPE = CSV
+  SKIP_HEADER = 1
+  FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+  EMPTY_FIELD_AS_NULL = FALSE;
+
+INSERT INTO GITHUB_INSIGHTS.RAW.REPO_METADATA
+SELECT $1::NUMBER, $2, $3, $4, PARSE_JSON($5)::ARRAY, $6, $7::NUMBER, $8::NUMBER, $9::NUMBER,
+       $10::TIMESTAMP_NTZ, $11::TIMESTAMP_NTZ, $12, $13::BOOLEAN, $14::TIMESTAMP_NTZ
+FROM @GITHUB_INSIGHTS.GIT.WEBINAR_DBT_GITHUB_INSIGHTS/branches/main/setup/repo_metadata.csv
+  (FILE_FORMAT => 'GITHUB_INSIGHTS.RAW.CSV_HEADER');
+
+INSERT INTO GITHUB_INSIGHTS.WEBINAR_LANDING.GITHUB_EVENTS
+SELECT EVENT_ID, EVENT_TYPE, ACTOR_ID, ACTOR_LOGIN, REPO_ID, REPO_NAME, ORG_ID, ORG_LOGIN,
+       CREATED_AT, CREATED_AT AS INGESTED_AT, SOURCE_FILE
+FROM GITHUB_INSIGHTS.RAW.GITHUB_EVENTS
+WHERE CREATED_AT < '2026-04-01 22:00:00';
+
+SELECT
+  (SELECT COUNT(*) FROM GITHUB_INSIGHTS.RAW.GITHUB_EVENTS)            AS raw_events,
+  (SELECT COUNT(*) FROM GITHUB_INSIGHTS.RAW.REPO_METADATA)            AS repos,
+  (SELECT COUNT(*) FROM GITHUB_INSIGHTS.WEBINAR_LANDING.GITHUB_EVENTS) AS landed_events;
+```
+
+You should see about 3.76M raw events, 868 repos and about 3.45M landed events.
 
 ### Create the dbt project object
 
@@ -606,7 +724,34 @@ The branch name is validated before it is used in SQL, which prevents SQL inject
 
 Both workflows authenticate as a service user with key-pair auth (`SNOWFLAKE_JWT`) and the scoped role `DBT_ICEBERG_DEPLOYER_RL`. Add these repository secrets in GitHub: `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER` and `SNOWFLAKE_PRIVATE_KEY_RAW`. Never commit credentials.
 
-TODO (author): add the service user DDL (`SVC_DBT_ICEBERG_CI`, `TYPE = SERVICE`, `RSA_PUBLIC_KEY`) and the grants it needs.
+First generate a key pair on your machine. Keep **rsa_key.p8** out of the repo.
+
+```bash
+openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out rsa_key.p8 -nocrypt
+openssl rsa -in rsa_key.p8 -pubout -out rsa_key.pub
+```
+
+Then run **ci/service_user.sql** as ACCOUNTADMIN. Paste the body of **rsa_key.pub**, without the `BEGIN` and `END` lines, into `RSA_PUBLIC_KEY`:
+
+```sql
+USE ROLE ACCOUNTADMIN;
+
+CREATE USER IF NOT EXISTS SVC_DBT_ICEBERG_CI
+  TYPE = SERVICE
+  DEFAULT_ROLE = DBT_ICEBERG_DEPLOYER_RL
+  DEFAULT_WAREHOUSE = GITHUB_INSIGHTS_WH
+  COMMENT = 'GitHub Actions: Slim CI and prod deploys for the GitHub insights dbt project';
+
+ALTER USER SVC_DBT_ICEBERG_CI SET RSA_PUBLIC_KEY = '<paste rsa_key.pub body here>';
+
+GRANT ROLE DBT_ICEBERG_DEPLOYER_RL TO USER SVC_DBT_ICEBERG_CI;
+
+DESC USER SVC_DBT_ICEBERG_CI;
+```
+
+`TYPE = SERVICE` means the user can't log in with a password. The deployer role already owns `GITHUB_INSIGHTS` and has the warehouse, both integrations and `EXECUTE TASK`, so the CI user needs only that role. In `DESC USER`, `RSA_PUBLIC_KEY_FP` should show a fingerprint.
+
+Set the secrets: `SNOWFLAKE_ACCOUNT` is your account identifier (`<orgname>-<account_name>`), `SNOWFLAKE_USER` is `SVC_DBT_ICEBERG_CI`, and `SNOWFLAKE_PRIVATE_KEY_RAW` is the full contents of **rsa_key.p8**.
 
 ### Deploy to prod and schedule
 
@@ -696,4 +841,4 @@ Additional Reading:
 - [dbt Metadata and Snowflake dbt Projects, Part 2](https://jeremiahhansen.medium.com/dbt-metadata-and-snowflake-dbt-projects-part-2-03f3f2d3024d)
 - [dbt Metadata and State-Aware Operations, Part 3](https://jeremiahhansen.medium.com/dbt-metadata-and-state-aware-operations-part-3-a8240f6fcd4d)
 - [Getting Started with dbt Projects on Snowflake](https://www.snowflake.com/en/developers/guides/dbt-projects-on-snowflake/)
-- [Project repo](https://github.com/vinodhini-sd/WEBINAR_DBT_GITHUB_INSIGHTS)
+- [Project repo](https://github.com/vinodhini-sd/dbt-iceberg-state-aware-pipelines)
