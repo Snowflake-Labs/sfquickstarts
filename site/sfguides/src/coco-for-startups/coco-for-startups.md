@@ -18,6 +18,8 @@ feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 
 The Snowflake Startup team selects startups for a special CoCo offer: **12 months of Snowflake CoCo at no charge** for up to two individuals from each selected startup. If your startup hasn't been selected, you can't apply. CoCo is an AI coding partner that understands Snowflake and Streamlit. It plans the work, writes the code, runs it, and checks the result.
 
+Ready? **[Apply for CoCo for Startups](https://docs.google.com/forms/d/1W5OKE8bJFpQJR1ZZhh9zgBzF_pJ78EDvM62ih6EFOVg/viewform)**, or read on for what's included and who qualifies.
+
 This page has two parts:
 
 - **The program.** What you get, who can apply, and how to apply.
