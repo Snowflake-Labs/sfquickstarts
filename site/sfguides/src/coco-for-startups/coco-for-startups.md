@@ -4,7 +4,7 @@ categories: snowflake-site:taxonomy/solution-center/certification/quickstart, sn
 language: en
 summary: Individuals at selected Snowflake Startups can apply for 12 months of Snowflake CoCo at no charge. See what's included, who can apply, and how to set up CoCo and start building.
 environments: web
-status: Draft
+status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
 
 
