@@ -356,6 +356,26 @@ Every agent mode, sandbox boundary, CI check, and two-stage deployment gate has 
 | Production build cannot read a `RAW` table | Table was created by `ACCOUNTADMIN`; transfer ownership to `DBT_ROLE`. |
 | Workflow listed by file path (e.g., `.github/workflows/ci.yml`) | YAML syntax error in the workflow file; open the **Actions** tab to view the parser error. |
 
+## Cleanup
+
+When you no longer need this setup, suspend the Snowflake tasks as described in Exercise 5.1, then clean up the credentials and integrations:
+
+1. **Uninstall the GitHub App:** In GitHub, go to **Settings → Applications → Installed GitHub Apps**, or to the organization's settings if the app was installed there. Select the app created for DBT-Agent and click **Uninstall**. If the installation is shared, remove only the DBT-Agent repository from its access instead.
+2. **Delete the GitHub App (optional):** In **Settings → Developer settings → GitHub Apps**, select the app and click **Delete GitHub App** in the danger zone. Do this only if the app is no longer needed anywhere.
+3. **Remove GitHub Actions secrets and environments:** In your fork's **Settings → Secrets and variables → Actions**, delete the repository secrets `ANTHROPIC_API_KEY`, `APP_ID`, `APP_PRIVATE_KEY`, `SNOWFLAKE_ACCOUNT`, and `SF_AGENT_KEY`. Under **Settings → Environments**, delete `SF_DEPLOY_KEY` from `production` and `SF_INFRA_KEY` from `snowflake-infra`. Delete the `production` and `snowflake-infra` environments if they are no longer needed.
+4. **Revoke the Anthropic API key:** Sign in to [Claude Console](https://platform.claude.com), navigate to **Settings → API keys**, and delete or revoke the key created for DBT-Agent. Confirm the action, and do not revoke a key still used elsewhere.
+5. **Clean up local files and keys (optional):** If the virtual environment is active, run `deactivate` in PowerShell. From the parent directory of the clone, remove the repository and its virtual environment:
+
+   ```powershell
+   Remove-Item -Recurse -Force .\DBT-Agent
+   ```
+
+   Review the `.p8` files in `~\.snowflake\keys\` first. The following command removes **all** `.p8` files there, including keys unrelated to this guide; use specific paths instead if any keys are still needed:
+
+   ```powershell
+   Remove-Item -Force ~\.snowflake\keys\*.p8
+   ```
+
 ## Conclusion And Resources
 
 Congratulations! You now have a complete, production-validated guide to running native dbt Projects on Snowflake paired with a sandboxed Claude Managed Agent governed by human approval gates in GitHub Actions.
