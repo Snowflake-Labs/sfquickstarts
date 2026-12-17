@@ -86,6 +86,8 @@ Keep this URI handy — you'll paste it into Microsoft Entra ID in the next step
    - `vso.code_write` — read and write access to source code.
    - `vso.packaging_write` — read and write access to packages.
 
+   Then select **Add a permission** > **Microsoft Graph** > **Delegated permissions** and add `offline_access`. Without it, Microsoft Entra ID issues no refresh token, and the connection stops working when the one-hour access token expires.
+
    Select **Grant admin consent** if required by your organization.
 
    ![Entra API permissions for Azure DevOps](assets/05-entra-api-permissions.png)
@@ -107,7 +109,11 @@ CREATE OR REPLACE API INTEGRATION azdo_oauth_integration
     OAUTH_CLIENT_SECRET = '<your-client-secret>'
     OAUTH_ACCESS_TOKEN_VALIDITY = 3600
     OAUTH_REFRESH_TOKEN_VALIDITY = 31536000
-    OAUTH_ALLOWED_SCOPES = ('vso.code_write', 'vso.packaging_write')
+    OAUTH_ALLOWED_SCOPES = (
+      '499b84ac-1321-427f-aa17-267ca6975798/vso.code_write',
+      '499b84ac-1321-427f-aa17-267ca6975798/vso.packaging_write',
+      'offline_access'
+    )
     OAUTH_USERNAME = 'oauth2'
   )
   ENABLED = TRUE;
@@ -151,6 +157,12 @@ Verify that the redirect URI registered in Microsoft Entra ID exactly matches th
 - Confirm that `OAUTH_USERNAME` is set to `oauth2` in your API integration.
 - Check that `API_ALLOWED_PREFIXES` matches the repository URL you are connecting to (including organization and, if relevant, project segment).
 - Confirm that the **`vso.code_write`** and **`vso.packaging_write`** delegated permissions are added in Entra and that admin consent has been granted if required.
+
+### "AADSTS650053" or "AADSTS900144" error during authorization
+Microsoft Entra ID needs each Azure DevOps scope prefixed with the Azure DevOps resource ID, `499b84ac-1321-427f-aa17-267ca6975798`. This ID is the same for every tenant. A bare scope such as `vso.code_write` is read as a Microsoft Graph scope and rejected with `AADSTS650053`; an empty `OAUTH_ALLOWED_SCOPES` is rejected with `AADSTS900144`. Use the `OAUTH_ALLOWED_SCOPES` value shown in [Create an API integration in Snowflake](#create-an-api-integration-in-snowflake).
+
+### Connection stops working after about an hour
+Add `offline_access` to `OAUTH_ALLOWED_SCOPES` and as a delegated Microsoft Graph permission on the Entra application, then sign in again. Without it, no refresh token is issued.
 
 ### Wrong endpoints
 Make sure you are using `login.microsoftonline.com/<tenant-id>/oauth2/v2.0/authorize` and `…/oauth2/v2.0/token` — *not* the older `app.vssps.visualstudio.com` endpoints.
