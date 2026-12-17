@@ -74,11 +74,15 @@ CREATE OR REPLACE API INTEGRATION tb_dbt_git_api_integration
 
 ### Create a workspace from GitHub
 
-Let's now clone the example dbt project we will use in the rest of this lab. 
+Let's now clone the example dbt project we will use in the rest of this lab. Copy the repository URL:
+
+```
+https://github.com/Snowflake-Labs/getting-started-with-dbt-on-snowflake.git
+```
 
 1. Select the **+** button next to Workspaces and Databases, and then select **Git workspace**.
 2. In the popup, enter the following fields:
-    1. Repository URL: `https://github.com/Snowflake-Labs/getting-started-with-dbt-on-snowflake.git`
+    1. Repository URL: paste the URL you copied above
     2. Workspace name: `tasty_bytes`
     3. API Integration: `TB_DBT_GIT_API_INTEGRATION`
     4. Select **Public Repository**. Private repos can be authenticated with personal access tokens, and GitHub users can authenticate with [OAuth](https://docs.snowflake.com/en/developer-guide/git/git-setting-up#configure-for-authenticating-with-oauth).
@@ -89,11 +93,12 @@ Let's now clone the example dbt project we will use in the rest of this lab.
 
 ### Run the setup script
 
-The repository includes a setup script, **tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql**, that creates the warehouse, database, schemas, and Tasty Bytes source data for this lab.
+The repository includes a setup script, **tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql**, that creates the warehouse, database, schemas, and Tasty Bytes source data for this lab. It also sets the warehouse as your default warehouse, which the dev environment needs later.
 
 1. In your new workspace, open **tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql**.
 2. Comment out STEP 4 (the GitHub secret and API integration). You already created the API integration, and this lab uses a public repository, so you don't need a secret.
 3. Run all of the uncommented commands.
+4. Sign out of Snowsight and sign back in so your session picks up the new default warehouse. Refreshing the browser is not enough.
 
 ### Create the lab role
 
@@ -107,7 +112,10 @@ USE ROLE ACCOUNTADMIN;
 CREATE ROLE IF NOT EXISTS TB_DBT_ROLE;
 
 -- 2. Grant the role to the user who will run the Quickstart
-GRANT ROLE TB_DBT_ROLE TO USER <your_username>;
+-- Run this first to find your username:
+SELECT CURRENT_USER();
+-- Paste the result inside the double quotes:
+GRANT ROLE TB_DBT_ROLE TO USER "<your_username>";
 
 -- 3. Warehouse privileges
 GRANT USAGE ON WAREHOUSE tasty_bytes_dbt_wh TO ROLE TB_DBT_ROLE;
@@ -145,6 +153,8 @@ GRANT EXECUTE MANAGED ALERT ON ACCOUNT TO ROLE TB_DBT_ROLE;
 -- 9. Switch into the role for the rest of the Quickstart
 USE ROLE TB_DBT_ROLE;
 ```
+
+> **Note:** Keep the double quotes around your username. Usernames can contain lowercase letters or special characters, and Snowflake only matches those exactly when the name is quoted. Copying the `CURRENT_USER()` result inside the quotes always works.
 
 > **Note:** If you don't have ACCOUNTADMIN access, send the SQL block above to your Snowflake admin to run on your behalf. Once the role is granted, run `USE ROLE TB_DBT_ROLE;` and continue with the Quickstart.
 
@@ -268,6 +278,12 @@ tasty_bytes:
 ```
 
 > **Note:** In Workspaces, when the profile's `role` and `warehouse` come from **env.yml**, they must be the bare `{{ select CURRENT_ROLE() }}` and `{{ select CURRENT_WAREHOUSE() }}` expressions, as shown above.
+
+> **Note:** If the profile shows `Could not evaluate environment variable DBT_CURRENT_WH: Query returned no value`, your user has no default warehouse, so `CURRENT_WAREHOUSE()` returns nothing. Run the statement below, then sign out of Snowsight and sign back in. Refreshing the browser keeps your old session and may not pick up the change.
+>
+> ```sql
+> ALTER USER SET DEFAULT_WAREHOUSE = tasty_bytes_dbt_wh;
+> ```
 
 ![profiles](assets/profiles.png)
 
