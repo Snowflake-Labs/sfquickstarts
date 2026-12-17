@@ -1,5 +1,5 @@
 ---
-authors: Wondi Wolde
+author: Wondi Wolde
 id: dbt-agent
 language: en
 summary: Build end-to-end dbt pipelines running natively inside Snowflake and automate change requests, pipeline auto-healing, table onboarding, and project bootstrapping using Claude Managed Agents with human-in-the-loop approval gates.
