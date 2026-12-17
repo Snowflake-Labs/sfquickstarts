@@ -93,12 +93,11 @@ https://github.com/Snowflake-Labs/getting-started-with-dbt-on-snowflake.git
 
 ### Run the setup script
 
-The repository includes a setup script, **tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql**, that creates the warehouse, database, schemas, and Tasty Bytes source data for this lab. It also sets the warehouse as your default warehouse, which the dev environment needs later.
+The repository includes a setup script, **tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql**, that creates the warehouse, database, schemas, and Tasty Bytes source data for this lab.
 
 1. In your new workspace, open **tasty_bytes_dbt_demo/setup/tasty_bytes_setup.sql**.
 2. Comment out STEP 4 (the GitHub secret and API integration). You already created the API integration, and this lab uses a public repository, so you don't need a secret.
 3. Run all of the uncommented commands.
-4. Sign out of Snowsight and sign back in so your session picks up the new default warehouse. Refreshing the browser is not enough.
 
 ### Create the lab role
 
