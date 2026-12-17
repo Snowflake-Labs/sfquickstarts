@@ -2,7 +2,7 @@ author: Sho Tanaka, Dash Desai
 id: getting-started-with-snowflake-intelligence-ja
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/snowflake-intelligence
 language: ja
-summary: このガイドでは、Snowflake Intelligence の導入方法について説明します。
+summary: はじめてのSnowflake Intelligence。ビジネスユーザーを含む誰もが自然言語で質問し、ビジネスデータ全体から答えと理由を得られるAIエージェントを設定します。
 environments: web
 status: Published
 feedback link: <https://github.com/Snowflake-Labs/sfguides/issues>

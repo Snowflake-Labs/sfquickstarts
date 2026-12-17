@@ -2,7 +2,7 @@ author:
 id: data-apps-summit-lab-it
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/applications-and-collaboration, snowflake-site:taxonomy/snowflake-feature/marketplace-and-integrations, snowflake-site:taxonomy/snowflake-feature/build
 language: it
-summary: questo è un esempio di guida di Snowflake
+summary: Crea una data application con Snowflake Marketplace, Snowpark e Streamlit: elabora dati economici, addestra un modello ML con una UDF Python e visualizzalo.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

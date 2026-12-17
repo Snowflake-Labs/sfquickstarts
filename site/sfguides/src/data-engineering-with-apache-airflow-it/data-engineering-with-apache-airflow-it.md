@@ -2,7 +2,7 @@ autors: Adrian Lee
 id: data-engineering-with-apache-airflow-it
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering
 language: it
-summary: questo è un esempio di guida di Snowflake
+summary: Data engineering con Apache Airflow, Snowflake e dbt: crea e orchestra pipeline di dati con Airflow, trasforma i dati con dbt e caricali in Snowflake.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues
