@@ -8,12 +8,12 @@
 
 An **enterprise-grade autonomous governance system** for Snowflake that automatically:
 
-Γ£à Monitors & Optimizes - Real-time performance, cost, and health tracking  
-Γ£à Enforces Security - Access control, PII detection, spillage prevention  
-Γ£à Manages Resources - Auto-scale warehouses, suspend idle, abort runaway queries  
-Γ£à Prevents Breaches - Data spillage detection, user access monitoring  
-Γ£à Cleans Up Users - Auto-remove inactive users (90+ days)  
-Γ£à Alerts & Reports - Slack alerts, daily email reports, approval workflows  
+ Monitors & Optimizes - Real-time performance, cost, and health tracking  
+ Enforces Security - Access control, PII detection, spillage prevention  
+ Manages Resources - Auto-scale warehouses, suspend idle, abort runaway queries  
+ Prevents Breaches - Data spillage detection, user access monitoring  
+ Cleans Up Users - Auto-remove inactive users (90+ days)  
+ Alerts & Reports - Slack alerts, daily email reports, approval workflows  
 
 **Zero manual intervention required!** 
 
@@ -408,7 +408,7 @@ README.md
 
 ---
 
-## ≡ƒô₧ Support
+##  Support
 
 - Documentation: See IMPLEMENTATION_GUIDE.md
 - Issues: GitHub Issues
@@ -416,7 +416,7 @@ README.md
 
 ---
 
-## ≡ƒÄ» Ready to Deploy?
+##  Ready to Deploy?
 
 ```bash
 # 1. Clone
@@ -428,11 +428,11 @@ git clone https://github.com/wondisha/snowflake-ai-governance.git
 # 3. Deploy
 python deploy.py deployment_config.json
 
-# 4. Done! ≡ƒÄë
+# 4. Done! 
 ```
 
 **Your autonomous governance system is now LIVE!** ≡ƒÜÇ
 
 ---
 
-Made with Γ¥ñ∩╕Å for Snowflake
+Made  for Snowflake
