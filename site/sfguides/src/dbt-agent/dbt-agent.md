@@ -1,9 +1,9 @@
 ---
 authors: Wondi Wolde
-id: dbt-on-snowflake-ai-agent-human-approvals
+id: dbt-agent
 language: en
 summary: Build end-to-end dbt pipelines running natively inside Snowflake and automate change requests, pipeline auto-healing, table onboarding, and project bootstrapping using Claude Managed Agents with human-in-the-loop approval gates.
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/dbt-projects-on-snowflake, snowflake-site:taxonomy/snowflake-feature/cortex-ai
+categories: snowflake-site:taxonomy/solution-center/certification/quickstart
 environments: web
 status: Published
 feedback link: https://github.com/wondisha/sfquickstarts/issues
@@ -41,7 +41,7 @@ The repository is organized into two core components:
 ### What You'll Need
 - Snowsight access with an active warehouse
 - Git and OpenSSL installed locally
-- Python 3.8+ with `dbt` 1.10 and `snowflake-cli` (`snow`) 3.x
+- Python 3.9+ with `dbt` 1.10 and `snowflake-cli` (`snow`) 3.x
 
 ### What You'll Build
 - An automated, multi-layer dbt analytics pipeline (`STAGING`, `INTERMEDIATE`, `MARTS`, and `SNAPSHOTS`) processing both historical TPC-H data and a simulated hourly live Parquet feed
@@ -68,11 +68,25 @@ Before deploying the pipeline or wiring GitHub Actions, clone the repository and
 Clone the [DBT-Agent repository](https://github.com/wondisha/DBT-Agent) and activate your virtual environment:
 
 ```powershell
-git clone [https://github.com/wondisha/DBT-Agent.git](https://github.com/wondisha/DBT-Agent.git)
+# 1. Clone the repository and navigate into it
+git clone https://github.com/wondisha/DBT-Agent.git
 cd DBT-Agent
-.\.venv\Scripts\Activate.ps1
-```
 
+# 2. Create and activate the virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 3. Upgrade pip and install dbt and the Snowflake CLI
+python -m pip install --upgrade pip
+pip install dbt-snowflake snowflake-cli
+
+# 4. Verify installations
+dbt --version
+snow --version
+```
+```bash
+ source .venv/Scripts/activate
+```
 **Checkpoint:** Confirm `dbt --version` (1.10+) and `snow --version` (3.x) execute cleanly.
 
 ### Exercise 1.2: Generate RSA Key Pair and Configure Snowflake CLI
@@ -360,6 +374,47 @@ Every agent mode, sandbox boundary, CI check, and two-stage deployment gate has 
 
 When you no longer need this setup, suspend the Snowflake tasks as described in Exercise 5.1, then clean up the credentials and integrations:
 
+### Clean Up
+
+```sql
+USE ROLE ACCOUNTADMIN;
+
+-- 1. Suspend hourly tasks before dropping them
+ALTER TASK IF EXISTS ANALYTICS.RAW.GENERATE_FEED_HOURLY SUSPEND;
+ALTER TASK IF EXISTS ANALYTICS.DBT.LOAD_RAW SUSPEND;
+ALTER TASK IF EXISTS <DBT_DATABASE>.<DBT_SCHEMA>.<TPCH_HOURLY_TASK> SUSPEND;
+ALTER TASK IF EXISTS <DBT_DATABASE>.<DBT_SCHEMA>.<TPCDS_HOURLY_TASK> SUSPEND;
+
+-- 2. Drop the tasks
+DROP TASK IF EXISTS ANALYTICS.RAW.GENERATE_FEED_HOURLY;
+DROP TASK IF EXISTS ANALYTICS.DBT.LOAD_RAW;
+DROP TASK IF EXISTS <DBT_DATABASE>.<DBT_SCHEMA>.<TPCH_HOURLY_TASK>;
+DROP TASK IF EXISTS <DBT_DATABASE>.<DBT_SCHEMA>.<TPCDS_HOURLY_TASK>;
+
+-- 3. Drop dbt projects (if deployed as native dbt Projects on Snowflake)
+DROP DBT PROJECT IF EXISTS ANALYTICS.DBT.TPCH_PIPELINE;
+DROP DBT PROJECT IF EXISTS ANALYTICS.DBT.TPCDS_PIPELINE;
+
+-- 4. Drop database(s) / schema(s) created by the guide
+-- WARNING: Only run this if you created dedicated databases for this lab.
+DROP DATABASE IF EXISTS ANALYTICS;
+
+-- 5. Drop warehouses and the resource monitor
+DROP WAREHOUSE IF EXISTS AGENT_WH;
+DROP WAREHOUSE IF EXISTS <DBT_WAREHOUSE>;
+DROP RESOURCE MONITOR IF EXISTS AGENT_WH_MONITOR;
+
+-- 6. Drop service users and custom roles
+DROP USER IF EXISTS DBT_AGENT_SVC;
+DROP USER IF EXISTS DBT_DEPLOY_SVC;
+DROP USER IF EXISTS DBT_INFRA_SVC;
+DROP ROLE IF EXISTS DBT_AGENT_ROLE;
+DROP ROLE IF EXISTS DBT_CI_ROLE;
+DROP ROLE IF EXISTS DBT_INFRA_ROLE;
+DROP ROLE IF EXISTS DBT_DEPLOY_ROLE;
+DROP ROLE IF EXISTS DBT_ROLE;
+```
+
 1. **Uninstall the GitHub App:** In GitHub, go to **Settings → Applications → Installed GitHub Apps**, or to the organization's settings if the app was installed there. Select the app created for DBT-Agent and click **Uninstall**. If the installation is shared, remove only the DBT-Agent repository from its access instead.
 2. **Delete the GitHub App (optional):** In **Settings → Developer settings → GitHub Apps**, select the app and click **Delete GitHub App** in the danger zone. Do this only if the app is no longer needed anywhere.
 3. **Remove GitHub Actions secrets and environments:** In your fork's **Settings → Secrets and variables → Actions**, delete the repository secrets `ANTHROPIC_API_KEY`, `APP_ID`, `APP_PRIVATE_KEY`, `SNOWFLAKE_ACCOUNT`, and `SF_AGENT_KEY`. Under **Settings → Environments**, delete `SF_DEPLOY_KEY` from `production` and `SF_INFRA_KEY` from `snowflake-infra`. Delete the `production` and `snowflake-infra` environments if they are no longer needed.
@@ -368,14 +423,18 @@ When you no longer need this setup, suspend the Snowflake tasks as described in 
 
    ```powershell
    Remove-Item -Recurse -Force .\DBT-Agent
-   ```
-
+      ```
+    ```bash
+   rm -rf ./DBT-Agent
+      ```
    Review the `.p8` files in `~\.snowflake\keys\` first. The following command removes **all** `.p8` files there, including keys unrelated to this guide; use specific paths instead if any keys are still needed:
 
    ```powershell
    Remove-Item -Force ~\.snowflake\keys\*.p8
    ```
-
+   ```bash
+    rm -f ~/.snowflake/keys/*.p8
+     ```
 ## Conclusion And Resources
 
 Congratulations! You now have a complete, production-validated guide to running native dbt Projects on Snowflake paired with a sandboxed Claude Managed Agent governed by human approval gates in GitHub Actions.
