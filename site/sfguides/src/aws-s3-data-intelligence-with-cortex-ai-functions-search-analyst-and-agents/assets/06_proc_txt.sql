@@ -65,20 +65,25 @@ BEGIN
       -- 1. AI_EXTRACT — structured healthcare fields
       -----------------------------------------------------------
       AI_EXTRACT(
-        t.FILE_TEXT,
-        OBJECT_CONSTRUCT(
-          'patient_name',       'string: full name of the patient',
-          'date_of_birth',      'string: patient date of birth',
-          'provider_name',      'string: name of the doctor or provider',
-          'facility_name',      'string: hospital or clinic name',
-          'document_date',      'string: date of the document',
-          'diagnosis',          'string: primary diagnosis or findings',
-          'medications',        'array: list of medications mentioned',
-          'procedures',         'array: list of procedures or tests',
-          'follow_up_actions',  'array: recommended follow-up actions',
-          'insurance_id',       'string: insurance or policy number if present',
-          'total_amount',       'number: total billed amount if present'
-        )
+        text => t.FILE_TEXT,
+        responseFormat => {
+          'schema': {
+            'type': 'object',
+            'properties': {
+              'patient_name':      {'description': 'Full name of the patient', 'type': 'string'},
+              'date_of_birth':     {'description': 'Patient date of birth', 'type': 'string'},
+              'provider_name':     {'description': 'Name of the doctor or provider', 'type': 'string'},
+              'facility_name':     {'description': 'Hospital or clinic name', 'type': 'string'},
+              'document_date':     {'description': 'Date of the document', 'type': 'string'},
+              'diagnosis':         {'description': 'Primary diagnosis or findings', 'type': 'string'},
+              'medications':       {'description': 'List of medications mentioned', 'type': 'array'},
+              'procedures':        {'description': 'List of procedures or tests', 'type': 'array'},
+              'follow_up_actions': {'description': 'Recommended follow-up actions', 'type': 'array'},
+              'insurance_id':      {'description': 'Insurance or policy number if present', 'type': 'string'},
+              'total_amount':      {'description': 'Total billed amount as a number without currency symbols if present', 'type': 'string'}
+            }
+          }
+        }
       )                                                     AS EXTRACTED_FIELDS,
 
       -----------------------------------------------------------

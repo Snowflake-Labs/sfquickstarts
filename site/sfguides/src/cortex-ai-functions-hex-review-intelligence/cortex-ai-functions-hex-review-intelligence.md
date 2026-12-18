@@ -248,9 +248,9 @@ SELECT
   r.STARS,
   r.TITLE as review_title,
   AI_EXTRACT(
-    r.BODY, 
-    [{'name': 'defect', 'description': 'The specific mechanical or quality defect experienced by the reviewer'}]
-  ):response:description::VARCHAR as extracted_defect,
+    text => r.BODY,
+    responseFormat => {'defect': 'What is the specific mechanical or quality defect experienced by the reviewer?'}
+  ):response:defect::VARCHAR as extracted_defect,
   LEFT(r.BODY, 200) as review_preview
 FROM AMAZON_BEST_SELLERS_RATINGS_AND_REVIEWS.PUBLIC.REVIEWS r
 JOIN AMAZON_BEST_SELLERS_RATINGS_AND_REVIEWS.PUBLIC.PRODUCTS p ON r.ASIN = p.ASIN
@@ -495,9 +495,9 @@ SELECT
   ) as escalation_risk,
 
   AI_EXTRACT(
-    r.BODY, 
-    [{'name': 'defect', 'description': 'The specific defect, quality issue, or complaint experienced'}]
-  ):response:description::VARCHAR as extracted_defect,
+    text => r.BODY,
+    responseFormat => {'defect': 'What is the specific defect, quality issue, or complaint experienced?'}
+  ):response:defect::VARCHAR as extracted_defect,
 
   CASE 
     WHEN AI_FILTER(PROMPT('The reviewer describes a health or safety concern 

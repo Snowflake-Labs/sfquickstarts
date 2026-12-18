@@ -372,6 +372,13 @@ table.mutate(translated=ai_translate(table.body, "en", "es"))
 table.mutate(reply=ai_complete("claude-4-sonnet", "Reply to: " + table.body))
 table.filter(ai_filter("Is this a complaint? " + table.body))
 
+# Structured extraction / QA with confidence scores
+raw = ai_extract(table.body, {"answer": "What product is reviewed?"}, scores=True)
+table.mutate(
+    answer=variant_str(raw["response"], "answer"),
+    conf=variant_float(raw["scoring"]["scores"]["answer"], "score"),
+)
+
 # Aggregate (use inside .agg())
 table.group_by("product_id").agg(summary=ai_summarize_agg(table.body))
 table.group_by("product_id").agg(
@@ -384,15 +391,11 @@ table.group_by("product_id").agg(
 ```python
 from cortex_ibis import (
     cortex_complete, cortex_summarize, cortex_sentiment,
-    cortex_translate, cortex_extract_answer,
+    cortex_translate,
 )
 
 # cortex_sentiment returns float in [-1, 1]
 table.mutate(score=cortex_sentiment(table.body))
-
-# cortex_extract_answer returns VARIANT {answer, score}
-raw = cortex_extract_answer(table.body, "What product is reviewed?")
-table.mutate(answer=variant_str(raw, "answer"), conf=variant_float(raw, "score"))
 ```
 
 ## VARIANT Helpers
@@ -419,7 +422,7 @@ from cortex_ibis import add_sentiment, add_summary, add_classification, add_extr
 table = add_sentiment(table, "body")                                      # → float 'sentiment'
 table = add_summary(table, "body")                                        # → str 'summary'
 table = add_classification(table, "body", ["billing", "delivery"])        # → 'category', 'category_score'
-table = add_extraction(table, "body", {"order_id": {"type": "string"}})   # → VARIANT 'extracted'
+table = add_extraction(table, "body", {"order_id": "What is the order ID?"})  # → VARIANT 'extracted' with ['response']
 table = add_embeddings(table, "body", model="snowflake-arctic-embed-m-v1.5", dims=768)  # → VECTOR 'embedding'
 ```
 

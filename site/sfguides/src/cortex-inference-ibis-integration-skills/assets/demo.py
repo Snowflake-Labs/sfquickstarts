@@ -22,7 +22,7 @@ from cortex_ibis import (
     ai_extract, ai_filter, ai_summarize_agg, ai_agg,
     # SNOWFLAKE.CORTEX.* inference
     cortex_complete, cortex_summarize, cortex_sentiment,
-    cortex_translate, cortex_extract_answer,
+    cortex_translate,
     # Embeddings
     embed_768, embed_1024,
     # Vector similarity
@@ -30,7 +30,7 @@ from cortex_ibis import (
     # VARIANT helpers
     variant_str, variant_float, unpack_classify,
     # High-level helpers
-    add_classification, add_sentiment, add_summary,
+    add_classification, add_extraction, add_sentiment, add_summary,
     add_embeddings, semantic_search,
     # Pipeline builder
     EnrichmentPipeline,
@@ -87,13 +87,16 @@ classified = add_classification(
 # ── 2d. Structured extraction ────────────────────────────────────────────────
 extracted = add_extraction(
     reviews, "body",
-    schema={"order_number": {"type": "string"}, "amount": {"type": "number"}},
+    response_format={
+        "order_number": "What is the order number?",
+        "amount": "What is the order total amount as a number without currency symbols?",
+    },
     out="fields",
 )
-# Unpack individual fields:
+# Unpack individual fields from AI_EXTRACT's {"response": {...}} output:
 with_order = extracted.mutate(
-    order_number=variant_str(extracted.fields, "order_number"),
-    amount=variant_float(extracted.fields, "amount"),
+    order_number=variant_str(extracted.fields["response"], "order_number"),
+    amount=variant_float(extracted.fields["response"], "amount"),
 )
 
 # ── 2e. Translation ──────────────────────────────────────────────────────────
@@ -114,13 +117,17 @@ actionable = reviews.filter(
     ai_filter("Does this review request a specific action or refund? " + reviews.body)
 )
 
-# ── 2h. EXTRACT_ANSWER (classic two-arg QA) ──────────────────────────────────
+# ── 2h. Question answering with confidence scores (AI_EXTRACT) ───────────────
 answered = reviews.mutate(
-    qa_raw=cortex_extract_answer(reviews.body, "What product is being reviewed?")
+    qa_raw=ai_extract(
+        reviews.body,
+        {"answer": "What product is being reviewed?"},
+        scores=True,
+    )
 )
 with_answer = answered.mutate(
-    answer=variant_str(answered.qa_raw, "answer"),
-    answer_score=variant_float(answered.qa_raw, "score"),
+    answer=variant_str(answered.qa_raw["response"], "answer"),
+    answer_score=variant_float(answered.qa_raw["scoring"]["scores"]["answer"], "score"),
 )
 
 

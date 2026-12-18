@@ -228,7 +228,7 @@ This is the core of the pipeline: reading files directly from S3 stages using `T
 |---|---|---|---|
 | `AI_PARSE_DOCUMENT` | Extracts text from PDFs and documents | FILE + `OBJECT_CONSTRUCT('mode','OCR'/'LAYOUT')` | VARIANT with `:content` |
 | `AI_TRANSCRIBE` | Converts audio to text | FILE (single argument) | VARIANT with `:text`, `:segments` |
-| `AI_EXTRACT` | Pulls structured fields from text | text + OBJECT schema | VARIANT with named fields |
+| `AI_EXTRACT` | Pulls structured fields from files or text | file or text + responseFormat schema | VARIANT with `:response` fields |
 | `AI_CLASSIFY` | Categorizes text into labels | text + ARRAY of labels | VARIANT with `:labels[0]` |
 | `SNOWFLAKE.CORTEX.SENTIMENT` | Returns sentiment as a float | text | FLOAT (-1 to 1) |
 | `AI_SENTIMENT` | Returns multi-dimensional sentiment | text | VARIANT with categories |
@@ -280,17 +280,20 @@ BEGIN
       OBJECT_CONSTRUCT('mode', 'OCR')
     ):content::VARCHAR AS PARSED_TEXT,
 
-    -- Extract structured fields
+    -- Extract structured fields directly from the PDF file
     AI_EXTRACT(
-      AI_PARSE_DOCUMENT(
-        TO_FILE('@RAW.S3_MEDICAL_DOCS', f.FILE_NAME), OBJECT_CONSTRUCT('mode', 'OCR')
-      ):content::VARCHAR,
-      OBJECT_CONSTRUCT(
-        'patient_name', 'string: full name of the patient',
-        'diagnosis',    'string: primary diagnosis or findings',
-        'medications',  'array: list of medications mentioned'
-        -- ... additional fields
-      )
+      file => TO_FILE('@RAW.S3_MEDICAL_DOCS', f.FILE_NAME),
+      responseFormat => {
+        'schema': {
+          'type': 'object',
+          'properties': {
+            'patient_name': {'description': 'Full name of the patient', 'type': 'string'},
+            'diagnosis':    {'description': 'Primary diagnosis or findings', 'type': 'string'},
+            'medications':  {'description': 'List of medications mentioned', 'type': 'array'}
+            -- ... additional fields
+          }
+        }
+      }
     ) AS EXTRACTED_FIELDS,
 
     -- Classify document type
@@ -380,12 +383,12 @@ AS (
         COALESCE(PARSED_TEXT, ''), '\n\n',
         'SUMMARY: ', COALESCE(SUMMARY, ''), '\n\n',
         'INSIGHTS: ', COALESCE(KEY_INSIGHTS, ''), '\n\n',
-        'DIAGNOSIS: ', COALESCE(EXTRACTED_FIELDS:diagnosis::VARCHAR, '')
+        'DIAGNOSIS: ', COALESCE(NULLIF(EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None'), '')
       ) AS SEARCH_TEXT,
       DOC_CATEGORY,
-      COALESCE(EXTRACTED_FIELDS:patient_name::VARCHAR, 'Unknown') AS PATIENT_NAME,
-      COALESCE(EXTRACTED_FIELDS:provider_name::VARCHAR, 'Unknown') AS PROVIDER_NAME,
-      COALESCE(EXTRACTED_FIELDS:diagnosis::VARCHAR, '') AS DIAGNOSIS,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None'), 'Unknown') AS PATIENT_NAME,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None'), 'Unknown') AS PROVIDER_NAME,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None'), '') AS DIAGNOSIS,
       DETECTED_LANGUAGE,
       SENTIMENT_SCORE::VARCHAR AS SENTIMENT_SCORE,
       PROCESSED_AT::VARCHAR AS PROCESSED_AT

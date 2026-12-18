@@ -35,16 +35,16 @@ SELECT
     d.SENTIMENT_DIMENSIONS:patient_satisfaction::FLOAT  AS PATIENT_SATISFACTION_SCORE,
 
     -- Extracted fields
-    d.EXTRACTED_FIELDS:patient_name::VARCHAR            AS PATIENT_NAME,
-    d.EXTRACTED_FIELDS:provider_name::VARCHAR           AS PROVIDER_NAME,
-    d.EXTRACTED_FIELDS:facility_name::VARCHAR           AS FACILITY_NAME,
-    d.EXTRACTED_FIELDS:document_date::VARCHAR           AS DOCUMENT_DATE,
-    d.EXTRACTED_FIELDS:diagnosis::VARCHAR               AS DIAGNOSIS,
-    d.EXTRACTED_FIELDS:insurance_id::VARCHAR            AS INSURANCE_ID,
-    d.EXTRACTED_FIELDS:total_amount::FLOAT              AS BILLED_AMOUNT,
-    ARRAY_SIZE(d.EXTRACTED_FIELDS:medications)          AS MEDICATION_COUNT,
-    ARRAY_SIZE(d.EXTRACTED_FIELDS:procedures)           AS PROCEDURE_COUNT,
-    ARRAY_SIZE(d.EXTRACTED_FIELDS:follow_up_actions)    AS FOLLOW_UP_COUNT,
+    NULLIF(d.EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None')   AS PATIENT_NAME,
+    NULLIF(d.EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None')  AS PROVIDER_NAME,
+    NULLIF(d.EXTRACTED_FIELDS:response:facility_name::VARCHAR, 'None')  AS FACILITY_NAME,
+    NULLIF(d.EXTRACTED_FIELDS:response:document_date::VARCHAR, 'None')  AS DOCUMENT_DATE,
+    NULLIF(d.EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None')      AS DIAGNOSIS,
+    NULLIF(d.EXTRACTED_FIELDS:response:insurance_id::VARCHAR, 'None')   AS INSURANCE_ID,
+    TRY_TO_DOUBLE(NULLIF(d.EXTRACTED_FIELDS:response:total_amount::VARCHAR, 'None')) AS BILLED_AMOUNT,
+    ARRAY_SIZE(d.EXTRACTED_FIELDS:response:medications)                 AS MEDICATION_COUNT,
+    ARRAY_SIZE(d.EXTRACTED_FIELDS:response:procedures)                  AS PROCEDURE_COUNT,
+    ARRAY_SIZE(d.EXTRACTED_FIELDS:response:follow_up_actions)           AS FOLLOW_UP_COUNT,
 
     -- Language
     d.DETECTED_LANGUAGE,
@@ -77,16 +77,16 @@ SELECT
     t.SENTIMENT_DIMENSIONS:patient_satisfaction::FLOAT  AS PATIENT_SATISFACTION_SCORE,
 
     -- Extracted fields
-    t.EXTRACTED_FIELDS:patient_name::VARCHAR            AS PATIENT_NAME,
-    t.EXTRACTED_FIELDS:provider_name::VARCHAR           AS PROVIDER_NAME,
-    t.EXTRACTED_FIELDS:facility_name::VARCHAR           AS FACILITY_NAME,
-    t.EXTRACTED_FIELDS:document_date::VARCHAR           AS DOCUMENT_DATE,
-    t.EXTRACTED_FIELDS:diagnosis::VARCHAR               AS DIAGNOSIS,
-    t.EXTRACTED_FIELDS:insurance_id::VARCHAR            AS INSURANCE_ID,
-    t.EXTRACTED_FIELDS:total_amount::FLOAT              AS BILLED_AMOUNT,
-    ARRAY_SIZE(t.EXTRACTED_FIELDS:medications)          AS MEDICATION_COUNT,
-    ARRAY_SIZE(t.EXTRACTED_FIELDS:procedures)           AS PROCEDURE_COUNT,
-    ARRAY_SIZE(t.EXTRACTED_FIELDS:follow_up_actions)    AS FOLLOW_UP_COUNT,
+    NULLIF(t.EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None')   AS PATIENT_NAME,
+    NULLIF(t.EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None')  AS PROVIDER_NAME,
+    NULLIF(t.EXTRACTED_FIELDS:response:facility_name::VARCHAR, 'None')  AS FACILITY_NAME,
+    NULLIF(t.EXTRACTED_FIELDS:response:document_date::VARCHAR, 'None')  AS DOCUMENT_DATE,
+    NULLIF(t.EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None')      AS DIAGNOSIS,
+    NULLIF(t.EXTRACTED_FIELDS:response:insurance_id::VARCHAR, 'None')   AS INSURANCE_ID,
+    TRY_TO_DOUBLE(NULLIF(t.EXTRACTED_FIELDS:response:total_amount::VARCHAR, 'None')) AS BILLED_AMOUNT,
+    ARRAY_SIZE(t.EXTRACTED_FIELDS:response:medications)                 AS MEDICATION_COUNT,
+    ARRAY_SIZE(t.EXTRACTED_FIELDS:response:procedures)                  AS PROCEDURE_COUNT,
+    ARRAY_SIZE(t.EXTRACTED_FIELDS:response:follow_up_actions)           AS FOLLOW_UP_COUNT,
 
     -- Language
     t.DETECTED_LANGUAGE,
@@ -125,13 +125,13 @@ SELECT
     a.SENTIMENT_DIMENSIONS:resolution::FLOAT           AS RESOLUTION_SCORE,
 
     -- Extracted fields
-    a.EXTRACTED_FIELDS:patient_name::VARCHAR            AS PATIENT_NAME,
-    a.EXTRACTED_FIELDS:provider_name::VARCHAR           AS PROVIDER_NAME,
-    a.EXTRACTED_FIELDS:chief_complaint::VARCHAR         AS CHIEF_COMPLAINT,
-    a.EXTRACTED_FIELDS:diagnosis_discussed::VARCHAR     AS DIAGNOSIS_DISCUSSED,
-    ARRAY_SIZE(a.EXTRACTED_FIELDS:medications_discussed) AS MEDICATIONS_MENTIONED,
-    ARRAY_SIZE(a.EXTRACTED_FIELDS:follow_up_actions)   AS ACTION_ITEM_COUNT,
-    a.EXTRACTED_FIELDS:next_appointment::VARCHAR        AS NEXT_APPOINTMENT,
+    NULLIF(a.EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None')         AS PATIENT_NAME,
+    NULLIF(a.EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None')        AS PROVIDER_NAME,
+    NULLIF(a.EXTRACTED_FIELDS:response:chief_complaint::VARCHAR, 'None')      AS CHIEF_COMPLAINT,
+    NULLIF(a.EXTRACTED_FIELDS:response:diagnosis_discussed::VARCHAR, 'None')  AS DIAGNOSIS_DISCUSSED,
+    ARRAY_SIZE(a.EXTRACTED_FIELDS:response:medications_discussed)             AS MEDICATIONS_MENTIONED,
+    ARRAY_SIZE(a.EXTRACTED_FIELDS:response:follow_up_actions)                 AS ACTION_ITEM_COUNT,
+    NULLIF(a.EXTRACTED_FIELDS:response:next_appointment::VARCHAR, 'None')     AS NEXT_APPOINTMENT,
 
     -- Language
     a.DETECTED_LANGUAGE,

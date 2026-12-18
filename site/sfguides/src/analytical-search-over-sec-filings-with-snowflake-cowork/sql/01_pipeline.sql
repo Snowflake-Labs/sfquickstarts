@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS FILING_SIGNALS (
     MATERIAL_ITEMS         ARRAY,
     INDUSTRY_SECTOR        VARCHAR(100),
     INDUSTRY_TITLE         VARCHAR(200),
-    EXTRACTION_MODEL       VARCHAR(50)     DEFAULT 'arctic-extract',
+    EXTRACTION_MODEL       VARCHAR(50)     DEFAULT 'AI_EXTRACT',
     IS_AMENDMENT           BOOLEAN         DEFAULT FALSE,
     CREATED_AT             TIMESTAMP_TZ    DEFAULT CURRENT_TIMESTAMP()
 ) CLUSTER BY (FORM_TYPE, SIGNAL_DATE);
@@ -1197,15 +1197,38 @@ BEGIN
     ),
     extracted AS (
         SELECT s.*,
-            SNOWFLAKE.CORTEX.AI_EXTRACT(
+            AI_EXTRACT(
                 text => s.excerpt,
                 responseFormat => {
-                    'event_type':     'string - one of: Earnings, M&A, Leadership Change, Risk Disclosure, Guidance Update, Regulatory, Capital Markets, Bankruptcy, Other',
-                    'sentiment':      'string - one of: POSITIVE, NEGATIVE, NEUTRAL, MIXED',
-                    'summary':        'string - 2-3 sentence summary of the most material information',
-                    'key_metrics':    'object - financial figures: revenue, net_income, eps, guidance, yoy_change',
-                    'risk_flags':     'array of strings - specific risk categories mentioned',
-                    'material_items': 'array of strings - for 8-Ks: Item numbers reported'
+                    'schema': {
+                        'type': 'object',
+                        'properties': {
+                            'event_type': {
+                                'description': 'One of: Earnings, M&A, Leadership Change, Risk Disclosure, Guidance Update, Regulatory, Capital Markets, Bankruptcy, Other',
+                                'type': 'string'
+                            },
+                            'sentiment': {
+                                'description': 'One of: POSITIVE, NEGATIVE, NEUTRAL, MIXED',
+                                'type': 'string'
+                            },
+                            'summary': {
+                                'description': '2-3 sentence summary of the most material information',
+                                'type': 'string'
+                            },
+                            'key_metrics': {
+                                'description': 'Financial figures: revenue, net_income, eps, guidance, yoy_change',
+                                'type': 'string'
+                            },
+                            'risk_flags': {
+                                'description': 'Specific risk categories mentioned',
+                                'type': 'array'
+                            },
+                            'material_items': {
+                                'description': 'For 8-K filings, the Item numbers reported',
+                                'type': 'array'
+                            }
+                        }
+                    }
                 }
             ) AS ai_result
         FROM source s
@@ -1228,7 +1251,7 @@ BEGIN
              ELSE e.ai_result:response:risk_flags::ARRAY END,
         CASE WHEN e.ai_result:response:material_items::VARCHAR = 'None' THEN NULL
              ELSE e.ai_result:response:material_items::ARRAY END,
-        e.INDUSTRY_SECTOR, e.INDUSTRY_TITLE, 'arctic-extract', e.IS_AMENDMENT
+        e.INDUSTRY_SECTOR, e.INDUSTRY_TITLE, 'AI_EXTRACT', e.IS_AMENDMENT
     FROM extracted e
     WHERE e.ai_result IS NOT NULL;
 

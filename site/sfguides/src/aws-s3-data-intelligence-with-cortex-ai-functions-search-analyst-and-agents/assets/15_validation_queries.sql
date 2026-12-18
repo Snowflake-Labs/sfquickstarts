@@ -86,11 +86,11 @@ FROM PROCESSED.PDF_INTELLIGENCE;
 
 -- AI_EXTRACT — structured fields?
 SELECT DOC_ID, FILE_NAME,
-       EXTRACTED_FIELDS:patient_name::VARCHAR   AS PATIENT,
-       EXTRACTED_FIELDS:provider_name::VARCHAR   AS PROVIDER,
-       EXTRACTED_FIELDS:diagnosis::VARCHAR        AS DIAGNOSIS,
-       EXTRACTED_FIELDS:medications              AS MEDICATIONS,
-       EXTRACTED_FIELDS:total_amount::FLOAT      AS AMOUNT
+       NULLIF(EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None')   AS PATIENT,
+       NULLIF(EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None')  AS PROVIDER,
+       NULLIF(EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None')      AS DIAGNOSIS,
+       EXTRACTED_FIELDS:response:medications                             AS MEDICATIONS,
+       TRY_TO_DOUBLE(NULLIF(EXTRACTED_FIELDS:response:total_amount::VARCHAR, 'None')) AS AMOUNT
 FROM PROCESSED.PDF_INTELLIGENCE;
 
 -- AI_CLASSIFY — document categorization?
@@ -144,10 +144,10 @@ FROM PROCESSED.TXT_INTELLIGENCE;
 
 -- AI_EXTRACT
 SELECT TXT_ID, FILE_NAME,
-       EXTRACTED_FIELDS:patient_name::VARCHAR   AS PATIENT,
-       EXTRACTED_FIELDS:provider_name::VARCHAR   AS PROVIDER,
-       EXTRACTED_FIELDS:diagnosis::VARCHAR        AS DIAGNOSIS,
-       EXTRACTED_FIELDS:medications              AS MEDICATIONS
+       NULLIF(EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None')   AS PATIENT,
+       NULLIF(EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None')  AS PROVIDER,
+       NULLIF(EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None')      AS DIAGNOSIS,
+       EXTRACTED_FIELDS:response:medications                             AS MEDICATIONS
 FROM PROCESSED.TXT_INTELLIGENCE;
 
 -- AI_CLASSIFY
@@ -205,11 +205,11 @@ FROM PROCESSED.AUDIO_INTELLIGENCE;
 
 -- AI_EXTRACT
 SELECT AUDIO_ID, FILE_NAME,
-       EXTRACTED_FIELDS:patient_name::VARCHAR         AS PATIENT,
-       EXTRACTED_FIELDS:provider_name::VARCHAR         AS PROVIDER,
-       EXTRACTED_FIELDS:chief_complaint::VARCHAR       AS CHIEF_COMPLAINT,
-       EXTRACTED_FIELDS:medications_discussed          AS MEDICATIONS,
-       EXTRACTED_FIELDS:follow_up_actions              AS FOLLOW_UPS
+       NULLIF(EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None')     AS PATIENT,
+       NULLIF(EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None')    AS PROVIDER,
+       NULLIF(EXTRACTED_FIELDS:response:chief_complaint::VARCHAR, 'None')  AS CHIEF_COMPLAINT,
+       EXTRACTED_FIELDS:response:medications_discussed                     AS MEDICATIONS,
+       EXTRACTED_FIELDS:response:follow_up_actions                         AS FOLLOW_UPS
 FROM PROCESSED.AUDIO_INTELLIGENCE;
 
 -- AI_CLASSIFY
@@ -341,7 +341,7 @@ UNION ALL SELECT 'Shared Functions', 6;
   =============================================
   1.  AI_PARSE_DOCUMENT  — OCR + layout extraction from PDFs
   2.  AI_TRANSCRIBE      — speech-to-text from WAV/MP3 audio
-  3.  AI_EXTRACT         — structured field extraction from text
+  3.  AI_EXTRACT         — structured field extraction from files or text
   4.  AI_CLASSIFY        — document/call type categorization
   5.  AI_SENTIMENT       — sentiment analysis (overall + multi-dimensional)
   6.  AI_SUMMARIZE       — text summarization
