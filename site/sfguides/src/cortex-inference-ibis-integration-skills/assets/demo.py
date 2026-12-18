@@ -96,7 +96,7 @@ extracted = add_extraction(
 # Unpack individual fields from AI_EXTRACT's {"response": {...}} output:
 with_order = extracted.mutate(
     order_number=variant_str(extracted.fields["response"], "order_number"),
-    amount=variant_float(extracted.fields["response"], "amount"),
+    amount=variant_str(extracted.fields["response"], "amount"),
 )
 
 # ── 2e. Translation ──────────────────────────────────────────────────────────
