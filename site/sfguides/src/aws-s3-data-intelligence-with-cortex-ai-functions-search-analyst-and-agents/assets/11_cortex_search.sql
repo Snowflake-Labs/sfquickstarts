@@ -33,12 +33,12 @@ AS (
         COALESCE(PARSED_TEXT, ''), '\n\n',
         'SUMMARY: ', COALESCE(SUMMARY, ''), '\n\n',
         'INSIGHTS: ', COALESCE(KEY_INSIGHTS, ''), '\n\n',
-        'DIAGNOSIS: ', COALESCE(EXTRACTED_FIELDS:diagnosis::VARCHAR, '')
+        'DIAGNOSIS: ', COALESCE(NULLIF(EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None'), '')
       )                                                   AS SEARCH_TEXT,
       DOC_CATEGORY,
-      COALESCE(EXTRACTED_FIELDS:patient_name::VARCHAR, 'Unknown')  AS PATIENT_NAME,
-      COALESCE(EXTRACTED_FIELDS:provider_name::VARCHAR, 'Unknown') AS PROVIDER_NAME,
-      COALESCE(EXTRACTED_FIELDS:diagnosis::VARCHAR, '')   AS DIAGNOSIS,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None'), 'Unknown')  AS PATIENT_NAME,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None'), 'Unknown') AS PROVIDER_NAME,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None'), '')            AS DIAGNOSIS,
       DETECTED_LANGUAGE,
       SENTIMENT_SCORE::VARCHAR                            AS SENTIMENT_SCORE,
       PROCESSED_AT::VARCHAR                               AS PROCESSED_AT
@@ -63,12 +63,12 @@ AS (
         COALESCE(RAW_TEXT, ''), '\n\n',
         'SUMMARY: ', COALESCE(SUMMARY, ''), '\n\n',
         'INSIGHTS: ', COALESCE(KEY_INSIGHTS, ''), '\n\n',
-        'DIAGNOSIS: ', COALESCE(EXTRACTED_FIELDS:diagnosis::VARCHAR, '')
+        'DIAGNOSIS: ', COALESCE(NULLIF(EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None'), '')
       )                                                   AS SEARCH_TEXT,
       DOC_CATEGORY,
-      COALESCE(EXTRACTED_FIELDS:patient_name::VARCHAR, 'Unknown')  AS PATIENT_NAME,
-      COALESCE(EXTRACTED_FIELDS:provider_name::VARCHAR, 'Unknown') AS PROVIDER_NAME,
-      COALESCE(EXTRACTED_FIELDS:diagnosis::VARCHAR, '')   AS DIAGNOSIS,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None'), 'Unknown')  AS PATIENT_NAME,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None'), 'Unknown') AS PROVIDER_NAME,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:diagnosis::VARCHAR, 'None'), '')            AS DIAGNOSIS,
       DETECTED_LANGUAGE,
       SENTIMENT_SCORE::VARCHAR                            AS SENTIMENT_SCORE,
       PROCESSED_AT::VARCHAR                               AS PROCESSED_AT
@@ -93,12 +93,12 @@ AS (
         COALESCE(TRANSCRIPT_TEXT, ''), '\n\n',
         'SUMMARY: ', COALESCE(SUMMARY, ''), '\n\n',
         'CONSULTATION NOTES: ', COALESCE(CONSULTATION_NOTES, ''), '\n\n',
-        'CHIEF COMPLAINT: ', COALESCE(EXTRACTED_FIELDS:chief_complaint::VARCHAR, '')
+        'CHIEF COMPLAINT: ', COALESCE(NULLIF(EXTRACTED_FIELDS:response:chief_complaint::VARCHAR, 'None'), '')
       )                                                   AS SEARCH_TEXT,
       CALL_CATEGORY,
-      COALESCE(EXTRACTED_FIELDS:patient_name::VARCHAR, 'Unknown')  AS PATIENT_NAME,
-      COALESCE(EXTRACTED_FIELDS:provider_name::VARCHAR, 'Unknown') AS PROVIDER_NAME,
-      COALESCE(EXTRACTED_FIELDS:chief_complaint::VARCHAR, '')      AS CHIEF_COMPLAINT,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:patient_name::VARCHAR, 'None'), 'Unknown')  AS PATIENT_NAME,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:provider_name::VARCHAR, 'None'), 'Unknown') AS PROVIDER_NAME,
+      COALESCE(NULLIF(EXTRACTED_FIELDS:response:chief_complaint::VARCHAR, 'None'), '')      AS CHIEF_COMPLAINT,
       AUDIO_DURATION_SECS::VARCHAR                        AS DURATION_SECS,
       SPEAKER_COUNT::VARCHAR                              AS SPEAKER_COUNT,
       DETECTED_LANGUAGE,

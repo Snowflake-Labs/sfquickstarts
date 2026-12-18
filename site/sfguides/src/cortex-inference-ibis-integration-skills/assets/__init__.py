@@ -31,7 +31,6 @@ from cortex_ibis.cortex_ibis import (
     cortex_summarize,
     cortex_sentiment,
     cortex_translate,
-    cortex_extract_answer,
     # Embeddings
     embed_768,
     embed_1024,
@@ -62,7 +61,7 @@ __all__ = [
     "ai_extract", "ai_filter", "ai_redact",
     "ai_summarize_agg", "ai_agg",
     "cortex_complete", "cortex_summarize", "cortex_sentiment",
-    "cortex_translate", "cortex_extract_answer",
+    "cortex_translate",
     "embed_768", "embed_1024",
     "vector_cosine_similarity", "vector_l2_distance", "vector_inner_product",
     "variant_str", "variant_float", "variant_int", "unpack_classify",

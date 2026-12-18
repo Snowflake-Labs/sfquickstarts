@@ -72,16 +72,21 @@ BEGIN
       -- 3. AI_EXTRACT — structured fields from transcript
       -----------------------------------------------------------
       AI_EXTRACT(
-        t.RAW_TRANSCRIPT:text::VARCHAR,
-        OBJECT_CONSTRUCT(
-          'patient_name',        'string: full name of the patient',
-          'provider_name',       'string: name of the doctor or provider',
-          'chief_complaint',     'string: main reason for the consultation',
-          'diagnosis_discussed', 'string: any diagnosis or condition discussed',
-          'medications_discussed', 'array: medications mentioned',
-          'follow_up_actions',   'array: action items or follow-ups agreed upon',
-          'next_appointment',    'string: date or timeframe of next visit if mentioned'
-        )
+        text => t.RAW_TRANSCRIPT:text::VARCHAR,
+        responseFormat => {
+          'schema': {
+            'type': 'object',
+            'properties': {
+              'patient_name':          {'description': 'Full name of the patient', 'type': 'string'},
+              'provider_name':         {'description': 'Name of the doctor or provider', 'type': 'string'},
+              'chief_complaint':       {'description': 'Main reason for the consultation', 'type': 'string'},
+              'diagnosis_discussed':   {'description': 'Any diagnosis or condition discussed', 'type': 'string'},
+              'medications_discussed': {'description': 'Medications mentioned', 'type': 'array'},
+              'follow_up_actions':     {'description': 'Action items or follow-ups agreed upon', 'type': 'array'},
+              'next_appointment':      {'description': 'Date or timeframe of next visit if mentioned', 'type': 'string'}
+            }
+          }
+        }
       )                                                     AS EXTRACTED_FIELDS,
 
       -----------------------------------------------------------

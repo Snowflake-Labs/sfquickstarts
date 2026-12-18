@@ -28,7 +28,11 @@ from __future__ import annotations
 from typing import Optional
 import ibis
 import ibis.expr.datatypes as dt
+import ibis.expr.operations as ops
+import ibis.expr.rules as rlz
 import ibis.expr.types as ir
+import sqlglot.expressions as sge
+from ibis.backends.sql.compilers.snowflake import SnowflakeCompiler
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -59,10 +63,31 @@ def ai_classify(text: str, categories) -> dt.json:
     ...
 
 
-@ibis.udf.scalar.builtin
-def ai_extract(text: str, schema) -> dt.json:
-    """AI_EXTRACT(text, schema_object) → extracted fields as VARIANT."""
-    ...
+class _AIExtract(ops.Value):
+    text: ops.Value[dt.String]
+    response_format: ops.Value[dt.Any]
+    scores: ops.Value[dt.Boolean] = ops.Literal(False, dt.bool)
+
+    dtype = dt.json
+    shape = rlz.shape_like("args")
+
+
+def _visit_ai_extract(self, op, *, text, response_format, scores):
+    args = [
+        sge.Kwarg(this=sge.var("text"), expression=text),
+        sge.Kwarg(this=sge.var("responseFormat"), expression=response_format),
+    ]
+    if isinstance(op.scores, ops.Literal) and op.scores.value is True:
+        args.append(sge.Kwarg(this=sge.var("scores"), expression=sge.true()))
+    return sge.Anonymous(this="AI_EXTRACT", expressions=args)
+
+
+SnowflakeCompiler.visit__AIExtract = _visit_ai_extract
+
+
+def ai_extract(text, response_format, *, scores: bool = False) -> ir.JSONValue:
+    """AI_EXTRACT(text => ..., responseFormat => ...[, scores => TRUE]) → VARIANT with 'response' (and 'scoring' if scores=True)."""
+    return _AIExtract(text, response_format, scores).to_expr()
 
 
 @ibis.udf.scalar.builtin
@@ -115,12 +140,6 @@ def cortex_sentiment(text: str) -> float:
 @ibis.udf.scalar.builtin(name="SNOWFLAKE.CORTEX.TRANSLATE")
 def cortex_translate(text: str, source_language: str, target_language: str) -> str:
     """SNOWFLAKE.CORTEX.TRANSLATE — language translation."""
-    ...
-
-
-@ibis.udf.scalar.builtin(name="SNOWFLAKE.CORTEX.EXTRACT_ANSWER")
-def cortex_extract_answer(context: str, question: str) -> dt.json:
-    """SNOWFLAKE.CORTEX.EXTRACT_ANSWER — returns {answer, score}."""
     ...
 
 
@@ -236,16 +255,19 @@ def add_classification(
 def add_extraction(
     table: ir.Table,
     text_col: str,
-    schema: dict,
+    response_format: dict,
     *,
+    scores: bool = False,
     out: str = "extracted",
 ) -> ir.Table:
     """
     Append extracted fields (as a VARIANT column) via AI_EXTRACT.
 
-    Access individual keys afterwards with variant_str() / variant_float().
+    Returns ``{"response": {...}, "error": ...}`` (plus ``"scoring"`` when
+    ``scores=True``). Access individual keys with
+    ``variant_str(table[out]["response"], "<field>")``.
     """
-    return table.mutate(**{out: ai_extract(table[text_col], schema)})
+    return table.mutate(**{out: ai_extract(table[text_col], response_format, scores=scores)})
 
 
 def add_embeddings(
