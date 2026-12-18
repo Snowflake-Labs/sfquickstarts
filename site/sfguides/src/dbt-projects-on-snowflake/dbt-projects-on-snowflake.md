@@ -153,7 +153,7 @@ GRANT EXECUTE MANAGED ALERT ON ACCOUNT TO ROLE TB_DBT_ROLE;
 USE ROLE TB_DBT_ROLE;
 ```
 
-> **Note:** Keep the double quotes around your username. Usernames can contain lowercase letters or special characters, and Snowflake only matches those exactly when the name is quoted. Copying the `CURRENT_USER()` result inside the quotes always works.
+> **Note:** Keep the double quotes around your username. Usernames can contain lowercase letters or special characters, and Snowflake only matches those exactly when the name is quoted. Copying the `CURRENT_USER()` result inside the quotes is the most reliable method.
 
 > **Note:** If you don't have ACCOUNTADMIN access, send the SQL block above to your Snowflake admin to run on your behalf. Once the role is granted, run `USE ROLE TB_DBT_ROLE;` and continue with the Quickstart.
 
