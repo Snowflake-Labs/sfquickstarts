@@ -48,7 +48,7 @@ The lab features comprehensive analysis from specialized research firms created 
 
 Throughout the lab, you'll process and analyze:
 
-- **Research Reports** - 30 analyst reports from 6 research firms, extract structured insights (ratings, price targets, growth forecasts) using Document AI
+- **Research Reports** - 30 analyst reports from 6 research firms, extract structured insights (ratings, price targets, growth forecasts) using AI_EXTRACT
 - **Earnings Call Transcripts** - Process 92 audio recordings from 11 companies into searchable text with sentiment analysis
 - **Financial Infographics** - Extract key metrics from 11 quarterly earnings visuals using multimodal AI
 - **Analyst Emails** - 950+ professional analyst emails with 7 rating types (BUY, OVERWEIGHT, OUTPERFORM, HOLD, EQUAL-WEIGHT, UNDERWEIGHT, SELL)
@@ -73,7 +73,7 @@ This diverse dataset enables you to experience how modern AI can unify structure
 
 In this quickstart, you'll build a comprehensive AI-powered financial analysis platform called **StockOne** using Snowflake's Cortex AI capabilities. This end-to-end solution demonstrates how to:
 
-- Process unstructured financial documents (PDFs, HTML) with **Document AI**
+- Process unstructured financial documents (PDFs, HTML) with **AI_EXTRACT** and **AI_PARSE_DOCUMENT**
 - Transcribe and analyze earnings call audio with **AI Transcribe** and **AI Sentiment**
 - Create intelligent search experiences with **Cortex Search Services**
 - Build natural language data queries with **Cortex Analyst** and semantic views
@@ -98,7 +98,7 @@ In this quickstart, you'll build a comprehensive AI-powered financial analysis p
 
 **No downloads or CLI tools required!** Deploy directly from GitHub using Snowflake's Git integration.
 
-> **⚠️ Note for Trial Accounts:** The **Web Search** agent tool requires **External Access Integration**, which is not enabled by default on trial accounts. If you need this feature, contact your Snowflake representative to have it enabled. All other features (Document AI, Cortex Search, Cortex Analyst, ML predictions, email notifications) work without this.
+> **⚠️ Note for Trial Accounts:** The **Web Search** agent tool requires **External Access Integration**, which is not enabled by default on trial accounts. If you need this feature, contact your Snowflake representative to have it enabled. All other features (AI_EXTRACT, AI_PARSE_DOCUMENT, Cortex Search, Cortex Analyst, ML predictions, email notifications) work without this.
 
 ### Assets Created
 
@@ -136,7 +136,7 @@ This quickstart deploys a **complete multi-modal AI platform** combining:
 
 **AI Capabilities**:
 
-- Document AI (AI_PARSE_DOCUMENT, AI_EXTRACT)
+- Document Processing (AI_PARSE_DOCUMENT, AI_EXTRACT)
 - Audio AI (AI_TRANSCRIBE with timestamps)
 - Vision AI (AI_CLASSIFY, AI_FILTER on images)
 - Translation AI (AI_TRANSLATE for multi-language)
@@ -155,7 +155,7 @@ This quickstart deploys a **complete multi-modal AI platform** combining:
 - **Cortex Search**: 5 search services (created in Notebook 4) for semantic search and RAG
 - **Cortex Analyst**: 2 semantic views for natural language SQL
 - **Snowflake Intelligence**: Conversational agents with tool orchestration
-- **Document AI**: Automated document processing at scale
+- **Document Processing**: Automated document processing at scale with AI_EXTRACT and AI_PARSE_DOCUMENT
 - **Snowpark ML**: GPU-accelerated model training and inference
 
 <!-- ------------------------ -->
@@ -1641,7 +1641,7 @@ This is a **demonstration environment** showing FSI AI capabilities. **Do not ma
 
 ### What You've Accomplished
 
-In this quickstart, you've built a comprehensive AI-powered financial analysis platform using Snowflake's Cortex AI capabilities. You started by processing unstructured data—extracting insights from PDF analyst reports using Document AI, transcribing earnings call audio with AI_TRANSCRIBE, and analyzing sentiment across thousands of data points. This transformed raw, unstructured financial content into structured, queryable data that forms the foundation of intelligent applications.
+In this quickstart, you've built a comprehensive AI-powered financial analysis platform using Snowflake's Cortex AI capabilities. You started by processing unstructured data—extracting insights from PDF analyst reports using AI_EXTRACT, transcribing earnings call audio with AI_TRANSCRIBE, and analyzing sentiment across thousands of data points. This transformed raw, unstructured financial content into structured, queryable data that forms the foundation of intelligent applications.
 
 You then created the AI services layer that makes this data accessible and actionable. Cortex Search services enable semantic search across analyst reports, earnings transcripts, emails, and infographics—finding relevant information based on meaning rather than keywords. Cortex Analyst semantic views allow natural language queries against structured financial data, automatically generating SQL from plain English questions. Together, these services power the intelligence layer that connects users to insights without requiring technical expertise.
 
