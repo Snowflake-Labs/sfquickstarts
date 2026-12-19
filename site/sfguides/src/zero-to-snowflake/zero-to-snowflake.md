@@ -1033,9 +1033,6 @@ ORDER BY truck_brand_name, primary_city ASC
 LIMIT 10000;
 ```
 
-![assets/vignette-3/extract.png](assets/vignette-3/extract.png)
-
-
 > **Key Insight**: Notice how `AI_EXTRACT()` distills specific, actionable insights from long customer reviews. Rather than manual review, this function automatically identifies concrete feedback like "friendly staff was saving grace" and "hot dogs are cooked to perfection." The result is a transformation of dense text into specific, quotable feedback that the operations team can leverage instantly.
 
 #### Step 5 - Generate Executive Summaries

@@ -48,7 +48,7 @@ The lab features comprehensive analysis from specialized research firms created 
 
 Throughout the lab, you'll process and analyze:
 
-- **Research Reports** - 30 analyst reports from 6 research firms, extract structured insights (ratings, price targets, growth forecasts) using AI_EXTRACT
+- **Research Reports** - 30 analyst reports from 6 research firms, extract structured insights (ratings, price targets, growth forecasts) using Document AI
 - **Earnings Call Transcripts** - Process 92 audio recordings from 11 companies into searchable text with sentiment analysis
 - **Financial Infographics** - Extract key metrics from 11 quarterly earnings visuals using multimodal AI
 - **Analyst Emails** - 950+ professional analyst emails with 7 rating types (BUY, OVERWEIGHT, OUTPERFORM, HOLD, EQUAL-WEIGHT, UNDERWEIGHT, SELL)
@@ -1641,7 +1641,7 @@ This is a **demonstration environment** showing FSI AI capabilities. **Do not ma
 
 ### What You've Accomplished
 
-In this quickstart, you've built a comprehensive AI-powered financial analysis platform using Snowflake's Cortex AI capabilities. You started by processing unstructured data—extracting insights from PDF analyst reports using AI_EXTRACT, transcribing earnings call audio with AI_TRANSCRIBE, and analyzing sentiment across thousands of data points. This transformed raw, unstructured financial content into structured, queryable data that forms the foundation of intelligent applications.
+In this quickstart, you've built a comprehensive AI-powered financial analysis platform using Snowflake's Cortex AI capabilities. You started by processing unstructured data—extracting insights from PDF analyst reports using Document AI, transcribing earnings call audio with AI_TRANSCRIBE, and analyzing sentiment across thousands of data points. This transformed raw, unstructured financial content into structured, queryable data that forms the foundation of intelligent applications.
 
 You then created the AI services layer that makes this data accessible and actionable. Cortex Search services enable semantic search across analyst reports, earnings transcripts, emails, and infographics—finding relevant information based on meaning rather than keywords. Cortex Analyst semantic views allow natural language queries against structured financial data, automatically generating SQL from plain English questions. Together, these services power the intelligence layer that connects users to insights without requiring technical expertise.
 
