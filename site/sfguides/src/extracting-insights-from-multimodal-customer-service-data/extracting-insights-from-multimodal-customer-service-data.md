@@ -179,4 +179,4 @@ Congratulations! You've successfully built a comprehensive multimodal customer s
 - [Snowflake Cortex AI Functions](https://docs.snowflake.com/en/sql-reference/functions-ai)
 
 **Sample Code & Guides:**
-- [Snowflake Document AI](https://quickstarts.snowflake.com/guide/doc-ai-invoice-reconciliation/index.html?index=..%2F..index#0)
+- [Create a Document Processing Pipeline with AI_EXTRACT](https://www.snowflake.com/en/developers/guides/create-a-document-processing-pipeline-with-ai-extract/)

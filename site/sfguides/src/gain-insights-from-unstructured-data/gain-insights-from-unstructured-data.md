@@ -25,7 +25,7 @@ This guide shows you how to build a batch data extraction pipeline entirely with
 
 * A Snowflake account in a cloud region where Cortex AI Functions are [supported](https://docs.snowflake.com/user-guide/snowflake-cortex/llm-functions#availability). If you do not have a Snowflake account, you can register for a [free trial account](https://signup.snowflake.com/?utm_cta=quickstarts_&_fsi=yYZEVo4S&_fsi=yYZEVo4S).
   * Cortex AI Functions: AI_EXTRACT, AI_COMPLETE, AI_TRANSCRIBE
-  * Models: gemini-3.1-pro (video/audio), claude-sonnet-4-6 (text/images), arctic-extract (AI_EXTRACT)
+  * Models: gemini-3.1-pro (video/audio), claude-sonnet-4-6 (text/images)
 * Snowflake Notebooks enabled in your Snowflake account.
 
 ### What You'll Learn 
@@ -253,7 +253,7 @@ Use the following flowchart to determine which function to use for your text ext
 | Input definition | Schema via `responseFormat` | Free-form prompt instructions |
 | Output format | Automatically structured JSON | JSON via `structured_output` option |
 | Confidence scores | Available with `scores => TRUE` | Not built-in (can be prompted manually) |
-| Model selection | Automatic (arctic-extract) | Explicitly specified |
+| Model selection | Automatic | Explicitly specified |
 | Best use cases | Names, dates, categories — clear values | Judgment, reasoning, summarization, action generation |
 
 <!-- ------------------------ -->

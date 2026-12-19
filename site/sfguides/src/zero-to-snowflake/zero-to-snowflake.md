@@ -883,7 +883,7 @@ This seamless integration means your AI experimentation directly translates into
 
 #### Conclusion
 
-The Cortex Playground is an invaluable tool for experimenting with individual reviews, but true large-scale customer feedback analysis demands specialized AI functions. The prompt patterns and model selections you've refined here lay the groundwork for building scalable solutions. Our next step involves processing thousands of reviews using purpose-built AI Functions like **SENTIMENT()**, **CLASSIFY()**, **EXTRACT_ANSWER()**, and **AI_SUMMARIZE_AGG()**. This systematic approach ensures that AI-driven insights seamlessly become a core part of our operational strategy.
+The Cortex Playground is an invaluable tool for experimenting with individual reviews, but true large-scale customer feedback analysis demands specialized AI functions. The prompt patterns and model selections you've refined here lay the groundwork for building scalable solutions. Our next step involves processing thousands of reviews using purpose-built AI Functions like **SENTIMENT()**, **CLASSIFY()**, **AI_EXTRACT()**, and **AI_SUMMARIZE_AGG()**. This systematic approach ensures that AI-driven insights seamlessly become a core part of our operational strategy.
 
 ### AI Functions
 
@@ -896,7 +896,7 @@ You've successfully experimented with AI models in Cortex Playground to analyze 
 
 1.  **USE SENTIMENT()** to score and label truck customer reviews.
 2.  **Use AI_CLASSIFY()** to categorize reviews by themes.
-3.  **Use EXTRACT_ANSWER()** to pull specific complaints or praise.
+3.  **Use AI_EXTRACT()** to pull specific complaints or praise.
 4.  **Use AI_SUMMARIZE_AGG()** to generate quick summaries per truck brand.
 
 ### Get the SQL code and paste it into your SQL File.
@@ -1008,9 +1008,9 @@ ORDER BY
 
 #### Step 4 - Extract Specific Insights
 
-Next, to gain precise answers from unstructured text, we'll utilize the `EXTRACT_ANSWER()` function. This powerful function enables us to ask specific business questions about customer feedback and receive direct answers. In this step, our goal is to identify precise operational issues mentioned in customer reviews, highlighting specific problems that require immediate attention.
+Next, to gain precise answers from unstructured text, we'll utilize the `AI_EXTRACT()` function. This powerful function enables us to ask specific business questions about customer feedback and receive direct answers. In this step, our goal is to identify precise operational issues mentioned in customer reviews, highlighting specific problems that require immediate attention.
 
-**Business question:** “What specific improvement or complaint is mentioned in this review?"
+**Business question:** “What specific operational issues or positive mentions are found within each customer review?”
 
 Let's execute the next query:
 
@@ -1019,10 +1019,10 @@ Let's execute the next query:
     truck_brand_name,
     primary_city,
     LEFT(review, 100) || '...' AS review_preview,
-    SNOWFLAKE.CORTEX.EXTRACT_ANSWER(
-        review,
-        'What specific improvement or complaint is mentioned in this review?'
-    ) AS specific_feedback
+    AI_EXTRACT(
+        text => review,
+        responseFormat => {'specific_feedback': 'What specific complaint, problem, or praise does the customer mention?'}
+    ):response:specific_feedback::STRING AS specific_feedback
 FROM
     harmonized.truck_reviews_v
 WHERE
@@ -1033,10 +1033,7 @@ ORDER BY truck_brand_name, primary_city ASC
 LIMIT 10000;
 ```
 
-![assets/vignette-3/extract.png](assets/vignette-3/extract.png)
-
-
-> **Key Insight**: Notice how `EXTRACT_ANSWER()` distills specific, actionable insights from long customer reviews. Rather than manual review, this function automatically identifies concrete feedback like "friendly staff was saving grace" and "hot dogs are cooked to perfection." The result is a transformation of dense text into specific, quotable feedback that the operations team can leverage instantly.
+> **Key Insight**: Notice how `AI_EXTRACT()` distills specific, actionable insights from long customer reviews. Rather than manual review, this function automatically identifies concrete feedback like "friendly staff was saving grace" and "hot dogs are cooked to perfection." The result is a transformation of dense text into specific, quotable feedback that the operations team can leverage instantly.
 
 #### Step 5 - Generate Executive Summaries
 
