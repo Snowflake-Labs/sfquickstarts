@@ -41,7 +41,7 @@ This Quickstart showcases the complete Snow Bear analytics platform with:
 ### What You Will Learn
 - How to set up a production data pipeline with Snowflake stages
 - How to use Snowflake Notebooks for complex AI processing workflows
-- How to implement all Cortex AI functions (SENTIMENT, EXTRACT_ANSWER, COMPLETE)
+- How to implement all Cortex AI functions (SENTIMENT, AI_EXTRACT, COMPLETE)
 - How to build scalable analytics platforms with real data
 - How to create automated theme analysis and fan segmentation
 - How to deploy interactive Streamlit applications in Snowflake
@@ -181,7 +181,7 @@ Congratulations! You've successfully built the complete Snow Bear Fan Experience
 
 ### What You Learned
 - **7-Module Analytics Platform**: How to build Executive Dashboard, Sentiment Analysis, Theme Analysis, Fan Segments, AI Recommendations, Interactive Search, and AI Assistant
-- **Advanced AI Processing**: How to implement complete Cortex AI integration with SENTIMENT, EXTRACT_ANSWER, and COMPLETE functions
+- **Advanced AI Processing**: How to implement complete Cortex AI integration with SENTIMENT, AI_EXTRACT, and COMPLETE functions
 - **Cortex Search Service**: How to create semantic search across fan feedback with natural language queries
 - **Production-Ready Streamlit App**: How to develop complete interactive dashboard with advanced visualizations
 - **Real Data Processing**: How to work with 500+ realistic basketball fan survey responses
