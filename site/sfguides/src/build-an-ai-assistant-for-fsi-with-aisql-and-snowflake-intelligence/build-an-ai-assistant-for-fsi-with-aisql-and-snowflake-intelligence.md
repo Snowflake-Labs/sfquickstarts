@@ -73,7 +73,7 @@ This diverse dataset enables you to experience how modern AI can unify structure
 
 In this quickstart, you'll build a comprehensive AI-powered financial analysis platform called **StockOne** using Snowflake's Cortex AI capabilities. This end-to-end solution demonstrates how to:
 
-- Process unstructured financial documents (PDFs, HTML) with **AI_EXTRACT** and **AI_PARSE_DOCUMENT**
+- Process unstructured financial documents (PDFs, HTML) with **Document AI**
 - Transcribe and analyze earnings call audio with **AI Transcribe** and **AI Sentiment**
 - Create intelligent search experiences with **Cortex Search Services**
 - Build natural language data queries with **Cortex Analyst** and semantic views
@@ -98,7 +98,7 @@ In this quickstart, you'll build a comprehensive AI-powered financial analysis p
 
 **No downloads or CLI tools required!** Deploy directly from GitHub using Snowflake's Git integration.
 
-> **⚠️ Note for Trial Accounts:** The **Web Search** agent tool requires **External Access Integration**, which is not enabled by default on trial accounts. If you need this feature, contact your Snowflake representative to have it enabled. All other features (AI_EXTRACT, AI_PARSE_DOCUMENT, Cortex Search, Cortex Analyst, ML predictions, email notifications) work without this.
+> **⚠️ Note for Trial Accounts:** The **Web Search** agent tool requires **External Access Integration**, which is not enabled by default on trial accounts. If you need this feature, contact your Snowflake representative to have it enabled. All other features (Document AI, Cortex Search, Cortex Analyst, ML predictions, email notifications) work without this.
 
 ### Assets Created
 
@@ -136,7 +136,7 @@ This quickstart deploys a **complete multi-modal AI platform** combining:
 
 **AI Capabilities**:
 
-- Document Processing (AI_PARSE_DOCUMENT, AI_EXTRACT)
+- Document AI (AI_PARSE_DOCUMENT, AI_EXTRACT)
 - Audio AI (AI_TRANSCRIBE with timestamps)
 - Vision AI (AI_CLASSIFY, AI_FILTER on images)
 - Translation AI (AI_TRANSLATE for multi-language)
@@ -155,7 +155,7 @@ This quickstart deploys a **complete multi-modal AI platform** combining:
 - **Cortex Search**: 5 search services (created in Notebook 4) for semantic search and RAG
 - **Cortex Analyst**: 2 semantic views for natural language SQL
 - **Snowflake Intelligence**: Conversational agents with tool orchestration
-- **Document Processing**: Automated document processing at scale with AI_EXTRACT and AI_PARSE_DOCUMENT
+- **Document AI**: Automated document processing at scale
 - **Snowpark ML**: GPU-accelerated model training and inference
 
 <!-- ------------------------ -->
