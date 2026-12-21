@@ -883,7 +883,7 @@ This seamless integration means your AI experimentation directly translates into
 
 #### Conclusion
 
-The Cortex Playground is an invaluable tool for experimenting with individual reviews, but true large-scale customer feedback analysis demands specialized AI functions. The prompt patterns and model selections you've refined here lay the groundwork for building scalable solutions. Our next step involves processing thousands of reviews using purpose-built AI Functions like **SENTIMENT()**, **CLASSIFY()**, **AI_EXTRACT()**, and **AI_SUMMARIZE_AGG()**. This systematic approach ensures that AI-driven insights seamlessly become a core part of our operational strategy.
+The Cortex Playground is an invaluable tool for experimenting with individual reviews, but true large-scale customer feedback analysis demands specialized AI functions. The prompt patterns and model selections you've refined here lay the groundwork for building scalable solutions. Our next step involves processing thousands of reviews using purpose-built AI Functions like **SENTIMENT()**, **AI_CLASSIFY()**, **AI_EXTRACT()**, and **AI_SUMMARIZE_AGG()**. This systematic approach ensures that AI-driven insights seamlessly become a core part of our operational strategy.
 
 ### AI Functions
 
