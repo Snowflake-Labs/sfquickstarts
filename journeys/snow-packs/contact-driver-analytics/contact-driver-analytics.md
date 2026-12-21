@@ -1,6 +1,6 @@
 author: Oz Oral
 id: contact-driver-analytics
-categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/industry/financial-services
+categories: snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions, snowflake-site:taxonomy/industry/financial-services
 language: en
 summary: Find what drives repeat calls and escalations in a financial services contact center with Cortex AI functions and a Next.js app on Snowflake App Runtime, built from a Snowsight workspace on the Snowflake learning environment.
 environments: web
