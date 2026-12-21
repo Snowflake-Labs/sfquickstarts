@@ -422,9 +422,13 @@ df = df.withColumn(
 )
 
 # Intelligent address parsing using natural language extraction
-df = df.withColumn('state', 
-    extract_answer(col('address'), 'what is name of the state of the customer')[0]['answer']
-)
+silver_customer_df=silver_customer_df.withColumn('street_temp', 
+                  nullif(
+                      ai_extract(col('address'), {'state': 'Which US state is this address in? Infer it from the city if the state is not written.'})['response']['state'].cast(StringType()),
+                      lit('None'),
+                  )
+                  ).withColumn('state', when(col('street_temp').contains(lit(',')),trim(split(col('street_temp'),lit(','))[1])               
+        ).otherwise(col('street_temp')).cast(StringType()))
 ```
 
 This approach eliminates the complexity of managing separate AI/ML infrastructure while providing production-ready intelligence capabilities directly within your data transformation workflows.
