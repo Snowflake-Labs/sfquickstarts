@@ -145,7 +145,7 @@ It ends with two checks. You should see 2,857 calls over 13 weeks, and one row p
 
 With [your Contact Driver Analytics project](https://app.snowflake.com/_deeplink/#/workspaces/ws/USER%24/PUBLIC/Snowflake%20Learning%20Workspace/Contact%20Driver%20Analytics/README.md?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=contact-driver-analytics&utm_cta=developer-guides-deeplink) open in the workspace, select **Deploy**. Snowflake uploads the project, installs and builds it with the commands in `app.yml`, and starts the app at its own URL. The first deploy takes a few minutes.
 
-`app.yml` deploys the app as `CONTACT_DRIVER_ANALYTICS` in your personal database and runs its queries on the learning warehouse:
+`app.yml` deploys the app as `CONTACT_DRIVER_ANALYTICS` in your personal database, runs it as the learning role, and runs its queries on the learning warehouse:
 
 ```yaml
 version: 2
@@ -154,12 +154,15 @@ name: CONTACT_DRIVER_ANALYTICS
 database: USER$
 schema: PUBLIC
 query_warehouse: SNOWFLAKE_LEARNING_WH
+execute_as_role: SNOWFLAKE_LEARNING_ROLE
 auto_suspend_secs: 900
 ```
 
+`execute_as_role` makes the app's queries run as `SNOWFLAKE_LEARNING_ROLE`, whatever role you have selected when you select **Deploy**. It's set when the app is first created; to change it later, run `cleanup.sql` and deploy again.
+
 The app stops after 15 idle minutes and starts again on the next visit. Every copy of this project deploys as `CONTACT_DRIVER_ANALYTICS`, so deploying a second copy replaces the first. To keep both, change `name` in the second copy's `app.yml` first.
 
-The app reads only the schema `setup.sql` created. `lib/snowflake.ts` connects to `SNOWFLAKE_LEARNING_DB` on `SNOWFLAKE_LEARNING_WH` and selects your schema with the same expression `setup.sql` uses. Every request value reaches SQL as a bind variable.
+The app reads only the schema `setup.sql` created. `lib/snowflake.ts` connects to `SNOWFLAKE_LEARNING_DB` on `SNOWFLAKE_LEARNING_WH` and selects `<your user name>_CONTACT_DRIVER_ANALYTICS`. The deployed app runs under its own service identity, so it reads your user name from its personal database (`USER$<your user name>`) rather than from `CURRENT_USER()`. Every request value reaches SQL as a bind variable.
 
 ## Explore The App
 
