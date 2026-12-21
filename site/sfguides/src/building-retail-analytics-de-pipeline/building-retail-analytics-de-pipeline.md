@@ -422,8 +422,11 @@ df = df.withColumn(
 )
 
 # Intelligent address parsing using natural language extraction
-df = df.withColumn('state', 
-    extract_answer(col('address'), 'what is name of the state of the customer')[0]['answer']
+df = df.withColumn('state',
+    nullif(
+        ai_extract(col('address'), {'state': 'Which US state is this address in? Infer it from the city if the state is not written.'})['response']['state'].cast(StringType()),
+        lit('None'),
+    )
 )
 ```
 
