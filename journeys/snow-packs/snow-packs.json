@@ -1,0 +1,23 @@
+{
+  "categories": [
+    {
+      "id": "snow-packs",
+      "label": "Snow Packs",
+      "url": "https://www.snowflake.com/en/developers/guides/",
+      "subcategories": [
+        {
+          "id": "financial-services",
+          "label": "Financial Services",
+          "url": "https://www.snowflake.com/en/developers/guides/contact-driver-analytics/",
+          "topics": [
+            {
+              "id": "contact-driver-analytics",
+              "label": "Contact Driver Analytics",
+              "url": "https://www.snowflake.com/en/developers/guides/contact-driver-analytics/"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
