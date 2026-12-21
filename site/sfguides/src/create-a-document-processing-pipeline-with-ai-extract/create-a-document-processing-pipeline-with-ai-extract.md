@@ -340,7 +340,7 @@ SELECT * FROM pdf_reviews_view;
 <!-- ------------------------ -->
 ## Conclusion
 
-Congratulations! You have successfully completed this tutorial. You are now ready to start working with Document AI on your own use cases.
+Congratulations! You have successfully completed this tutorial. You are now ready to start working with AI_EXTRACT on your own use cases.
 
 ### What You Learned
 - How to set up the required objects and privileges to work with AI_EXTRACT
