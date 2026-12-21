@@ -54,7 +54,7 @@ The app and its setup scripts come as a Snowsight template, so there's nothing t
 1. Select **Open in Snowflake** at the top of this guide, or open the [Contact Driver Analytics template](https://app.snowflake.com/templates/?template=contact_driver_analytics&utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=contact-driver-analytics&utm_cta=developer-guides-deeplink) directly.
 2. Sign in to your Snowflake account if prompted.
 
-Snowsight creates a `Contact Driver Analytics` folder in your **Snowflake Learning Workspace**. The folder contains:
+Snowsight creates a `Contact Driver Analytics` folder in your **Snowflake Learning Workspace**. To come back to it later, open [your Contact Driver Analytics project](https://app.snowflake.com/_deeplink/#/workspaces/ws/USER%24/PUBLIC/Snowflake%20Learning%20Workspace/Contact%20Driver%20Analytics/README.md?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=contact-driver-analytics&utm_cta=developer-guides-deeplink). The folder contains:
 
 - `setup.sql`: creates the data, the Cortex enrichment, and the views the app reads
 - `cleanup.sql`: removes the app and the data
@@ -143,7 +143,7 @@ It ends with two checks. You should see 2,857 calls over 13 weeks, and one row p
 
 ## Deploy The App
 
-With the `Contact Driver Analytics` folder open in the workspace, select **Deploy**. Snowflake uploads the project, installs and builds it with the commands in `app.yml`, and starts the app at its own URL. The first deploy takes a few minutes.
+With [your Contact Driver Analytics project](https://app.snowflake.com/_deeplink/#/workspaces/ws/USER%24/PUBLIC/Snowflake%20Learning%20Workspace/Contact%20Driver%20Analytics/README.md?utm_source=snowflake-devrel&utm_medium=developer-guides&utm_content=contact-driver-analytics&utm_cta=developer-guides-deeplink) open in the workspace, select **Deploy**. Snowflake uploads the project, installs and builds it with the commands in `app.yml`, and starts the app at its own URL. The first deploy takes a few minutes.
 
 `app.yml` deploys the app as `CONTACT_DRIVER_ANALYTICS` in your personal database and runs its queries on the learning warehouse:
 
