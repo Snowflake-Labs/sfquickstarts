@@ -10,17 +10,29 @@ sidebar: true
 sidebar_json: snow-packs
 fork_repo_link: https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/contact-driver-analytics
 
-# Contact Driver Analytics with Cortex AI and App Runtime
+# Find What's Driving Repeat Calls and Escalations
 
 ## Overview
 
-Contact centers know their call volume. What they often can't see is why people call, which reasons are growing, and which ones end in an escalation. In this guide you score, summarize, and label synthetic call transcripts with Cortex AI functions, then explore the results in a Next.js app that you deploy on Snowflake App Runtime from a Snowsight workspace.
+**Financial Services · Operations · Snow Packs**
 
-The data runs entirely in the Snowflake learning environment: the `SNOWFLAKE_LEARNING_ROLE` role, the `SNOWFLAKE_LEARNING_WH` warehouse, and the `SNOWFLAKE_LEARNING_DB` database. You don't need `ACCOUNTADMIN`, and you don't create any roles, warehouses, or databases. The app deploys to your personal database, so only you can open it, and its queries run on `SNOWFLAKE_LEARNING_WH`.
+A contact-center leader at Northwind Financial, a fictional firm, sees escalations creeping up but can't tell why. Call reasons, sentiment, and outcomes sit in different places. This example brings them together: a dashboard of weekly volume, sentiment, and escalations by line of business, product, segment, and call reason; a drill-down into individual calls with an AI summary; and an AI-drafted executive summary with recommendations. It helps a team spot which drivers to fix first.
+
+You score, summarize, and label synthetic call transcripts with Cortex AI functions, then explore the results in a Next.js app that you deploy on Snowflake App Runtime from a Snowsight workspace.
 
 This guide is part of Snow Packs, a collection of industry examples. It is adapted from the [Contact Driver Analytics pack](https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/contact-driver-analytics).
 
 > **Disclaimer.** This is an illustrative example provided as is. It is not an official Snowflake product, is not part of the Snowflake Service, and is not supported by Snowflake Support; Snowflake has no obligation to support your use of it. It contains no customer data: Northwind Financial and every person in the transcripts are fictional, and all data is synthetic. Nothing here is legal, regulatory, compliance, or financial advice. AI output can be wrong; review it before acting on it. Running this example uses Snowflake credits that you pay for. Review and test before any production use.
+
+### At A Glance
+
+| | |
+|---|---|
+| **Where it runs** | The data runs entirely in the Snowflake learning environment: the `SNOWFLAKE_LEARNING_ROLE` role, the `SNOWFLAKE_LEARNING_WH` warehouse, and the `SNOWFLAKE_LEARNING_DB` database. You don't need `ACCOUNTADMIN`, and you don't create any roles, warehouses, or databases. |
+| **Who can open the app** | Only you. It deploys to your personal database, and its queries run on `SNOWFLAKE_LEARNING_WH`. |
+| **Time** | About 15 minutes: about a minute for `setup.sql`, and a few minutes for the first deploy to build. |
+| **Cost** | Queries run on the X-Small learning warehouse. The app runs on App Runtime compute and stops after 15 idle minutes. Each **Generate Insights** click is one `AI_COMPLETE` call. `cleanup.sql` removes everything. |
+| **Story in the data** | Fee Question calls grow from 8.9% to 26.5% of weekly calls over the quarter, and Complaint calls escalate 72.3% of the time in the past month. These numbers hold on this synthetic data set only. |
 
 ### Prerequisites
 
@@ -46,6 +58,44 @@ This guide is part of Snow Packs, a collection of industry examples. It is adapt
 - A schema with 2,857 synthetic calls over 13 weeks, each joined to an AI sentiment score, summary, and driver label
 - Two views of weekly call drivers and trends
 - A Snowflake-branded Next.js app with trends, a contact-drivers table, a call drill-down, and AI-drafted insights
+
+## Walkthrough
+
+The app has a dashboard with three tabs: **Trend Analysis**, **Contact Drivers**, and **AI Insights**. Every card, chart point, bar, and row opens the matching calls, and the filters at the top narrow everything to a line of business and customer segment. These screenshots show the app in **Sample** mode, on the same synthetic data `setup.sql` creates; in your account the header switch shows **Live**.
+
+### Trends
+
+![Dashboard with KPI cards for the latest week (230 calls, average sentiment 0.65, 41 escalations, 15 minute average duration), a 13-week call volume line chart, and a bar chart of calls by line of business](assets/01-dashboard.jpg)
+
+Latest-week calls, sentiment, escalations, and duration, plus 13-week call volume and the share of calls by line of business. The KPIs and trend come from `V_TREND_SUMMARY`, and the line-of-business split from `V_CALL_DRIVER_ANALYSIS`. Sentiment is a per-transcript score from -1 to 1, from `AI_COMPLETE` structured output.
+
+### Contact Drivers
+
+![Top Contact Drivers table for the last 4 weeks with line of business, product, segment, caller type, call count, AI sentiment, and resolution rate](assets/02-contact-drivers.jpg)
+
+The last 4 weeks by line of business, product, segment, and caller type, with volume, AI sentiment, and resolution rate, read from `V_CALL_DRIVER_ANALYSIS`. Select a row to see its calls.
+
+### Call Drill-Down
+
+![Escalated calls dialog with a complaint call open, showing a negative sentiment score of -1.000, an AI driver label of Service complaint, an AI summary, and the full synthetic transcript](assets/03-call-detail.jpg)
+
+Select any card, chart point, or row to list its calls, then open one for the transcript, sentiment, AI summary, and AI driver label from `CALL_TRANSCRIPTS`. The summary and sentiment come from `AI_COMPLETE`, and the driver label from `AI_CLASSIFY`, all computed once in `setup.sql`.
+
+### AI Insights
+
+![AI Insights tab with an executive summary, four key findings, and recommendations for the past month](assets/04-ai-insights.jpg)
+
+An executive summary, four findings, and four recommendations from `AI_COMPLETE` (`llama3.3-70b`, structured output), built only from aggregated totals by line of business and call reason. In Sample mode the text is scripted from the same totals and labeled as a sample.
+
+## How It Works
+
+| Step | What happens | Snowflake features |
+|---|---|---|
+| **Generate** | `setup.sql` creates 2,857 synthetic calls over 13 weeks from 10 fictional transcripts. A seeded hash makes the numbers identical on every run. | SQL UDFs, `GENERATOR` |
+| **Enrich** | Each transcript gets a sentiment score, a two-sentence summary, and a contact-driver label, stored in `TRANSCRIPT_AI` and joined into `CALL_TRANSCRIPTS`. | `AI_COMPLETE`, `AI_CLASSIFY` |
+| **Aggregate** | Two views roll calls up by week and by line of business, product, segment, and caller type. | Views |
+| **Explain** | On demand, the app totals the selected window and asks the model for a summary, findings, and recommendations in a fixed JSON shape. Request values are bind variables. | `AI_COMPLETE` with `response_format` |
+| **Run** | The app deploys from a Snowsight workspace to your personal database, runs as `SNOWFLAKE_LEARNING_ROLE`, and queries on `SNOWFLAKE_LEARNING_WH`. | Snowflake App Runtime, learning environment |
 
 ## Open The Template
 
@@ -166,12 +216,7 @@ The app reads only the schema `setup.sql` created. `lib/snowflake.ts` connects t
 
 ## Explore The App
 
-When the deploy finishes, open the app from the **Deploy** menu. The header switch shows **Live** when the app reads your Snowflake data, or **Sample** for the built-in synthetic copy.
-
-- **Trends**: latest-week calls, sentiment, escalations, and duration, plus 13-week call volume and the share of calls by line of business
-- **Contact drivers**: the last 4 weeks by line of business, product, segment, and caller type, with volume, AI sentiment, and resolution rate
-- **Call drill-down**: select any card, chart point, or row to list its calls, then open one for the transcript, sentiment, AI summary, and AI driver label
-- **AI insights**: an executive summary, four findings, and four recommendations from `AI_COMPLETE`, built only from aggregated totals
+When the deploy finishes, open the app from the **Deploy** menu. The header switch shows **Live** when the app reads your Snowflake data, or **Sample** for the built-in synthetic copy. The [Walkthrough](#walkthrough) describes each screen.
 
 Each click on **Generate Insights** is one `AI_COMPLETE` call, so it uses Cortex credits.
 
