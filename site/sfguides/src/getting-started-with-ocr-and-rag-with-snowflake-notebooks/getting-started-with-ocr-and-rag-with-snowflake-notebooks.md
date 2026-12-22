@@ -32,7 +32,7 @@ A full-stack application that enables users to:
 - View source images alongside answers
 
 ### Prerequisites
-- Snowflake account in a [supported region for Cortex functions](https://docs.snowflake.com/en/user-guide/snowflake-cortex/llm-functions#label-cortex-llm-availability)
+- A Snowflake account in a [region that supports](https://docs.snowflake.com/en/user-guide/snowflake-cortex/model-availability) `e5-base-v2` for embeddings and `llama3.1-8b` for answers
 - Account must have these features enabled:
   - [Snowflake Notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks)
   - [Anaconda Packages](https://docs.snowflake.com/en/developer-guide/udf/python/udf-python-packages#using-third-party-packages-from-anaconda)
@@ -155,7 +155,6 @@ docs_chunks_table = Table(
             TableColumn(name="chunk_vec", datatype="vector(float,768)")]
 )
 database.schemas["ocr_rag"].tables.create(docs_chunks_table, mode=CreateMode.or_replace)
-);
 ```
 
 This table stores:
@@ -259,6 +258,8 @@ SELECT COUNT(*) FROM docs_chunks_table;
 This section in the Notebook creates a Streamlit application that enables users to ask questions about their OCR-processed documents. 
 The application uses semantic search to find relevant text and generates answers using Snowflake Cortex LLMs.
 
+Before you run the `chat_app` cell in the downloaded Notebook, replace all of its contents with the following code. The downloaded cell queries a schema that this guide does not create and leaves out one of the retrieved chunks.
+
 ```python
 import streamlit as st
 from snowflake.snowpark.context import get_active_session
@@ -266,26 +267,26 @@ from snowflake.core import Root
 import pandas as pd
 
 num_chunks = 3 
-model = "mistral-7b"
+model = "llama3.1-8b"
 
 def create_prompt(myquestion):
     cmd = """
      with results as
      (SELECT RELATIVE_PATH,
-       VECTOR_COSINE_SIMILARITY(docs_chunks_schema.docs_chunks_table.chunk_vec,
+       VECTOR_COSINE_SIMILARITY(chunk_vec,
                 SNOWFLAKE.CORTEX.EMBED_TEXT_768('e5-base-v2', ?)) as similarity,
        chunk
-     from docs_chunks_schema.docs_chunks_table
+     from ocr_rag.docs_chunks_table
      order by similarity desc
      limit ?)
-     select chunk, relative_path from results 
+     select chunk, relative_path from results order by similarity desc
      """
     df_context = session.sql(cmd, params=[myquestion, num_chunks]).to_pandas()      
 
-    context_lenght = len(df_context) -1
-    prompt_context = ""
-    for i in range (0, context_lenght):
-        prompt_context += df_context._get_value(i, 'CHUNK')
+    if df_context.empty:
+        return None
+
+    prompt_context = "\n\n".join(df_context['CHUNK'])
     prompt_context = prompt_context.replace("'", "")
     relative_path =  df_context._get_value(0,'RELATIVE_PATH')
     prompt = f"""
@@ -304,7 +305,10 @@ def create_prompt(myquestion):
     return prompt, url_link, relative_path
 
 def complete(myquestion, model_name):
-    prompt, url_link, relative_path = create_prompt(myquestion)
+    prompt_result = create_prompt(myquestion)
+    if prompt_result is None:
+        return None
+    prompt, url_link, relative_path = prompt_result
     cmd = """
              select SNOWFLAKE.CORTEX.COMPLETE(?,?) as response
            """
@@ -312,17 +316,21 @@ def complete(myquestion, model_name):
     return df_response, url_link, relative_path
 
 def display_response(question, model):
-    response, url_link, relative_path = complete(question, model)
+    result = complete(question, model)
+    if result is None:
+        st.warning("No document text found. Run the OCR and embedding cells, then ask again.")
+        return
+    response, url_link, relative_path = result
     res_text = response[0].RESPONSE
     st.markdown(res_text)
     display_url = f"Link to [{relative_path}]({url_link}) that may be useful"
     st.markdown(display_url)
 
 st.title("Asking Questions to Your Scanned Documents with Snowflake Cortex:")
-docs_available = session.sql("ls @ocr_rag.images_to_ocr").collect()
 question = st.text_input("Enter question", placeholder="What are my documents about?", label_visibility="collapsed")
 if question:
-    display_response(question, model)
+    with st.spinner("In progress..."):
+        display_response(question, model)
 ```
 
 ### Code Walkthrough
@@ -335,7 +343,7 @@ The application:
 
 Key parameters:
 - `num_chunks`: Number of context chunks (default: 3)
-- `model`: LLM model (default: mistral-7b)
+- `model`: LLM model (default: llama3.1-8b)
 
 ## Conclusion and Resources
 
