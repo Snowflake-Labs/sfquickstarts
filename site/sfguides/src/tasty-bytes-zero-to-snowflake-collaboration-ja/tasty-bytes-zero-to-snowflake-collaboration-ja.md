@@ -2,7 +2,7 @@ author: Jacob Kranzler
 id: tasty-bytes-zero-to-snowflake-collaboration-ja
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/applications-and-collaboration
 language: ja
-summary: Tasty Bytes - ゼロからのSnowflake - コラボレーションクイックスタート
+summary: Tasty BytesでSnowflakeのコラボレーションを学ぶ。Snowflakeマーケットプレイスの気象データで自社データを補強し、ETLなしで分析に活用します。
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

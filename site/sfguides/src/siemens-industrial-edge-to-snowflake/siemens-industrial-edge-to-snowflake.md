@@ -1,6 +1,6 @@
 author: Dr. Michael Gerstlauer
 id: siemens-industrial-edge-to-snowflake
-summary: !quickstart reference architecture
+summary: Stream shop floor data from Siemens Industrial Edge to Snowflake with the Snowflake connector, then build harmonized data layers for industrial analytics.
 categories: snowflake-site:taxonomy/solution-center/certification/partner-solution
 environments: web
 language: en

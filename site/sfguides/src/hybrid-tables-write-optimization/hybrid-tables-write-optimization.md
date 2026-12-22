@@ -2,7 +2,7 @@ author: Adam Timm
 id: hybrid-tables-write-optimization
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/hybrid-tables
 language: en
-summary: Learn how to optimize write performance for Hybrid Tables — bound variables for plan cache reuse, batch INSERT patterns, stored procedure overhead, COPY INTO behavior, and common DML anti-patterns.
+summary: Speed up writes to Snowflake Hybrid Tables with bound variables, batch INSERT patterns, leaner stored procedures, COPY INTO tips and DML patterns to avoid.
 environments: web
 status: Published
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

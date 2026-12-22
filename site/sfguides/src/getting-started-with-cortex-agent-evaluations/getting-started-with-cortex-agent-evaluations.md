@@ -2,7 +2,7 @@ author: Elliott Botwick, Josh Reini
 id: getting-started-with-cortex-agent-evaluations
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/ai, snowflake-site:taxonomy/product/platform, snowflake-site:taxonomy/snowflake-feature/cortex-llm-functions
 language: en
-summary: Get started with Cortex Agent Evaluations
+summary: Evaluate Cortex Agents in Snowflake: build evaluation datasets, define custom metrics in YAML, run agent evaluations and compare agent versions side by side.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

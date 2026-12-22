@@ -1,6 +1,6 @@
 author: Brett Klein
 id: supply-chain-network-optimization-using-snowpark-and-cortex
-summary: The solution architecture shows how to optimize supply chain networks by solving for production planning, inbound purchasing, outbound selling, and transportation logistics decisions using Linear Programming.
+summary: Optimize a supply chain network with linear programming in Snowpark: plan production, purchasing, sales and transport, and explain results with Cortex.
 categories: snowflake-site:taxonomy/solution-center/certification/community-solution
 environments: web
 language: en

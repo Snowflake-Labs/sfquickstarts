@@ -2,7 +2,7 @@ author: Yoav Ostrinsky
 id: getting-started-with-snowflake-and-bigquery-via-iceberg
 categories: snowflake-site:taxonomy/solution-center/certification/quickstart, snowflake-site:taxonomy/product/data-engineering, snowflake-site:taxonomy/snowflake-feature/transformation, snowflake-site:taxonomy/snowflake-feature/apache-iceberg
 language: en
-summary: Interoperate between Snowflake and BigQuery on a single set of Apache Iceberg tables using the Google BigLake Iceberg REST catalog, catalog-linked databases, and workload identity federation — no metadata files to copy and no service-account keys to manage.
+summary: Share Apache Iceberg tables between Snowflake and BigQuery with the BigLake Iceberg REST catalog and catalog-linked databases, with no metadata copies or keys.
 environments: web
 status: Published 
 feedback link: https://github.com/Snowflake-Labs/sfguides/issues

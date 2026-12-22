@@ -1,6 +1,6 @@
 author: Chanin Nantasenamat
 id: building-an-llm-large-language-model-application-with-snowflake-and-streamlit
-summary: This solution architecture covers how to build an LLM application that uses different tool stack. It covers several use-cases such as: Text summarization with LLMs using Streamlit and Langchain Data exploration with LLM powered chatbot Run sentiment
+summary: Build an LLM app with Snowflake and Streamlit: summarize text with LangChain, explore data with an LLM chatbot and run sentiment analysis on your data.
 categories: snowflake-site:taxonomy/solution-center/certification/community-solution
 environments: web
 language: en
