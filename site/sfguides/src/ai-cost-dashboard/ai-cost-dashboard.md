@@ -18,8 +18,9 @@ A unified cost reporting dashboard for all Snowflake Cortex AI services, with dy
 This dashboard aggregates usage data from Cortex AI service views in `SNOWFLAKE.ACCOUNT_USAGE` into local tables for fast querying, computes dollar costs using a **service-tier and region-based pricing model**, then visualizes the data in a Streamlit app with an integrated Cortex Analyst chatbot.
 
 ### Prerequisites
-- Snowflake account with `ACCOUNTADMIN` role (or equivalent with `ACCOUNT_USAGE` access)
-- A warehouse for query execution
+- A Snowflake role with access to the required `SNOWFLAKE.ACCOUNT_USAGE` views and permission to create the demo objects and run tasks
+- An existing warehouse that your role can use
+- For manual setup, [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/index) with a configured connection to upload the app files
 - Streamlit in Snowflake (SiS) enabled
 
 ### What You'll Learn
@@ -28,10 +29,10 @@ This dashboard aggregates usage data from Cortex AI service views in `SNOWFLAKE.
 - How to build a Streamlit-in-Snowflake dashboard with an integrated Cortex Analyst chatbot
 
 ### What You'll Build
-- 16 Snowflake tables (1 unified summary + 1 user costs + 14 detail tables)
-- Reference tables for tiered credit rates and per-model token rates
+- 15 Snowflake tables (1 unified summary + 1 user costs + 13 detail tables)
+- 2 reference tables for tiered credit rates and per-model token rates
 - 2 stored procedures with dynamic pricing logic
-- A daily refresh task
+- 2 daily refresh tasks
 - A Streamlit dashboard with a Cortex Analyst chatbot
 
 <!-- ------------------------ -->
@@ -102,32 +103,66 @@ Duration: 15
 ## Setup option B (manual): Run the SQL Setup Script
 Duration: 10
 
-1. Download [`setup.sql`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/setup.sql) from this guide's assets folder.
-2. Connect to your Snowflake account with `SYSADMIN` role (or `ACCOUNTADMIN`).
-3. Open `setup.sql` in a Snowflake worksheet.
-4. (Optional) Modify the configuration at the top:
-   ```sql
-   USE ROLE ACCOUNTADMIN; -- Use role with appropriate privileges (Create DB, Create Task, IMPORTED PRIVILEGES on SNOWFLAKE DB, USAGE ON WAREHOUSE)
-   USE WAREHOUSE {{WAREHOUSE}};
-   USE DATABASE {{DATABASE}};
-   ```
-5. Run the entire script.
+Use a dedicated role with `CREATE DATABASE` and `EXECUTE TASK` on the account, access to the required `ACCOUNT_USAGE` views and `USAGE` on the warehouse. The initial 365-day load and both daily tasks use warehouse credits.
 
-This will create:
-- 16 tables (1 unified summary + 1 user costs + 14 detail tables)
-- 1 reference table (`CREDIT_BASE_RATES`) with tiered/regional rates
-- 1 reference table (`REST_API_TOKEN_RATES`) with per-model token rates
-- 2 stored procedures (`REFRESH_CORTEX_AI_COSTS`, `REFRESH_USER_AI_COSTS`) with dynamic pricing logic
-- 1 daily refresh task (runs at 6 AM UTC on `{{WAREHOUSE}}`, auto-resumed)
-- Initial data load for the last 365 days
+1. Download [`setup.sql`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/setup.sql) from this guide's assets folder and open your copy in a text editor.
+2. Replace the `CREATE DATABASE IF NOT EXISTS` and `CREATE SCHEMA IF NOT EXISTS` lines at the top with this block. Select your setup role in the worksheet first.
+   ```sql
+   USE WAREHOUSE {{WAREHOUSE}};
+   CREATE DATABASE {{DATABASE}};
+   CREATE SCHEMA {{DATABASE}}.{{SCHEMA}};
+   USE SCHEMA {{DATABASE}}.{{SCHEMA}};
+   SELECT CURRENT_ROLE(), CURRENT_WAREHOUSE(), CURRENT_DATABASE(), CURRENT_SCHEMA();
+   ```
+3. Replace every occurrence of these six placeholders, including the braces. All six are required.
+
+   | Placeholder | Replace with | Example |
+   |-------------|--------------|---------|
+   | `{{DATABASE}}` | Name for a new database used only by this demo | `AI_COST_DEMO` |
+   | `{{SCHEMA}}` | Name for a new schema, not `PUBLIC` | `AI_COSTS` |
+   | `{{WAREHOUSE}}` | Name of your existing warehouse | `COMPUTE_WH` |
+   | `{{CREDIT_RATE}}` | Your standard rate from 2026-04-01, in USD per credit | `2.88` |
+   | `{{HISTORICAL_CREDIT_RATE}}` | Your standard rate from 2025-01-01 to 2026-03-31, in USD per credit | `3.01` |
+   | `{{AI_TIER_DISCOUNT_PCT}}` | Your AI Services discount, as a percentage from 0 to 100 | `10` for 10%, `0` for none |
+
+   The rates and discount are examples. Use the values from your contract. Enter numbers only, without `$`, `%` or quotes. For names, use letters, digits and underscores, and start with a letter.
+4. Search the file for `{{`. There should be no matches.
+
+### Run the script
+
+> **Warning:** `setup.sql` uses `CREATE OR REPLACE` without database or schema names. In the wrong schema, it replaces any tables, procedures and tasks with the same names. Running it again also replaces the demo tables. To update data later, use the refresh procedures.
+
+1. Paste the edited script into a new Snowflake worksheet.
+2. Run only the block you added, one statement at a time. Stop if any statement fails. If the database already exists, choose another name and replace it throughout the script.
+3. Confirm that the last statement returns your role, warehouse, new database and new schema.
+4. In the same worksheet, run the rest of the script, starting at `CREATE OR REPLACE TABLE CORTEX_AI_UNIFIED_COSTS`.
+
+### Verify the setup
+
+Replace the placeholders in the remaining SQL examples with the same values, then run:
+
+```sql
+SELECT SERVICE_TIER, REGION_TYPE, BASE_RATE_PER_CREDIT, TIER_DISCOUNT_PCT,
+       EFFECTIVE_START_DATE, EFFECTIVE_END_DATE
+FROM {{DATABASE}}.{{SCHEMA}}.CREDIT_BASE_RATES;
+
+SHOW TASKS IN SCHEMA {{DATABASE}}.{{SCHEMA}};
+```
+
+Expect four rate rows with your rates and discount. Both daily tasks should show `started`. Check that both initial refresh calls completed successfully. An account with no recorded usage can have an empty dashboard.
 
 <!-- ------------------------ -->
 ## Setup: Deploy the Streamlit App
 Duration: 5
 
-Upload [`streamlit_app.py`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/streamlit_app.py) and [`cortex_ai_costs_model.yaml`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/cortex_ai_costs_model.yaml) and create the Streamlit object:
+These steps continue the manual setup. `PUT` does not run in a Snowflake worksheet, so use Snowflake CLI.
+
+1. Download [`streamlit_app.py`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/streamlit_app.py) and [`cortex_ai_costs_model.yaml`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/cortex_ai_costs_model.yaml). Keep both file names.
+2. In `cortex_ai_costs_model.yaml`, replace every `{{DATABASE}}` and `{{SCHEMA}}` with the values you used in `setup.sql`. Search for `{{` and confirm there are no matches. `streamlit_app.py` needs no changes.
+3. Save the following SQL as `deploy.sql`. Replace the placeholders and both file paths, and use the same role as in the setup.
 
 ```sql
+
 CREATE STAGE IF NOT EXISTS {{DATABASE}}.{{SCHEMA}}.STREAMLIT_STAGE;
 
 PUT file:///path/to/streamlit_app.py @{{DATABASE}}.{{SCHEMA}}.STREAMLIT_STAGE OVERWRITE=TRUE AUTO_COMPRESS=FALSE;
@@ -138,7 +173,18 @@ CREATE OR REPLACE STREAMLIT {{DATABASE}}.{{SCHEMA}}.CORTEX_AI_COST_DASHBOARD
   MAIN_FILE='/streamlit_app.py'
   QUERY_WAREHOUSE='{{WAREHOUSE}}'
   TITLE='Cortex AI Cost Dashboard';
+
+LIST @{{DATABASE}}.{{SCHEMA}}.STREAMLIT_STAGE;
+SHOW STREAMLITS LIKE 'CORTEX_AI_COST_DASHBOARD' IN SCHEMA {{DATABASE}}.{{SCHEMA}};
 ```
+
+4. Run the file with your Snowflake CLI connection and setup role.
+
+```bash
+snow sql -f deploy.sql --connection <connection_name> --role <setup_role>
+```
+
+Check that both files appear on the stage and the app appears in the schema. Open `CORTEX_AI_COST_DASHBOARD` in Snowsight.
 
 <!-- ------------------------ -->
 ## Using the Dashboard
@@ -189,11 +235,25 @@ CALL {{DATABASE}}.{{SCHEMA}}.REFRESH_USER_AI_COSTS(N); -- # of days
 
 ### Scheduled Refresh
 
-The daily task runs automatically at 6 AM UTC on `{{WAREHOUSE}}`. To check status:
+Two tasks run automatically at 6 AM UTC on `{{WAREHOUSE}}`. Each refreshes the last 7 days:
+
+- `REFRESH_CORTEX_AI_COSTS_DAILY` updates the unified and detail tables.
+- `REFRESH_USER_AI_COSTS_DAILY` updates the per-user costs.
+
+<!-- ------------------------ -->
+## Clean Up
+Duration: 1
+
+To stop the scheduled refreshes, suspend the two demo tasks. Use the role that created them, and replace the placeholders with the database and schema you deployed to.
 
 ```sql
-SHOW TASKS LIKE 'REFRESH_CORTEX_AI_COSTS_DAILY' IN SCHEMA {{DATABASE}}.{{SCHEMA}};
+ALTER TASK {{DATABASE}}.{{SCHEMA}}.REFRESH_CORTEX_AI_COSTS_DAILY SUSPEND;
+ALTER TASK {{DATABASE}}.{{SCHEMA}}.REFRESH_USER_AI_COSTS_DAILY SUSPEND;
+
+SHOW TASKS IN SCHEMA {{DATABASE}}.{{SCHEMA}};
 ```
+
+Confirm that both tasks show state `suspended`. This keeps the dashboard and its data, which still use storage. Opening the dashboard or refreshing it manually still uses warehouse credits. To restart a schedule, run the same `ALTER TASK` statement with `RESUME`.
 
 <!-- ------------------------ -->
 ## Conclusion And Resources
