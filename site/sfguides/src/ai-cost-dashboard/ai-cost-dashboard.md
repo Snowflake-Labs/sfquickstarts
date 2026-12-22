@@ -103,7 +103,11 @@ Duration: 15
 ## Setup option B (manual): Run the SQL Setup Script
 Duration: 10
 
-Use a dedicated role with `CREATE DATABASE` and `EXECUTE TASK` on the account, access to the required `ACCOUNT_USAGE` views and `USAGE` on the warehouse. The initial 365-day load and both daily tasks use warehouse credits.
+Use a dedicated role with `CREATE DATABASE` and `EXECUTE TASK` on the account and `USAGE` on the warehouse.
+
+Ask your administrator to check access to the `SNOWFLAKE.ACCOUNT_USAGE` views in `setup.sql`, including `QUERY_HISTORY` and `USERS` as well as the AI usage views. Use [Snowflake database roles](https://docs.snowflake.com/en/sql-reference/account-usage) to limit access to the views you need. `IMPORTED PRIVILEGES` on the `SNOWFLAKE` database also provides access but includes other sensitive views.
+
+The initial 365-day load and both daily tasks use warehouse credits.
 
 1. Download [`setup.sql`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/setup.sql) from this guide's assets folder and open your copy in a text editor.
 2. Replace the `CREATE DATABASE IF NOT EXISTS` and `CREATE SCHEMA IF NOT EXISTS` lines at the top with this block.
@@ -149,7 +153,9 @@ FROM {{DATABASE}}.{{SCHEMA}}.CREDIT_BASE_RATES;
 SHOW TASKS IN SCHEMA {{DATABASE}}.{{SCHEMA}};
 ```
 
-Expect four rate rows with your rates and discount. Both daily tasks should show `started`. In Query History, confirm that `CALL REFRESH_CORTEX_AI_COSTS(365)` and `CALL REFRESH_USER_AI_COSTS(365)` both succeeded. An account with no recorded usage can have an empty dashboard.
+Expect four rows. The two `AI_SERVICES` rows show the global and regional rates with your discount. The two `TRADITIONAL` rows show your current and historical rates with zero discount.
+
+Both daily tasks should show `started`. In Query History, confirm that `CALL REFRESH_CORTEX_AI_COSTS(365)` and `CALL REFRESH_USER_AI_COSTS(365)` both succeeded. An account with no recorded usage can have an empty dashboard.
 
 <!-- ------------------------ -->
 ## Setup: Deploy the Streamlit App
