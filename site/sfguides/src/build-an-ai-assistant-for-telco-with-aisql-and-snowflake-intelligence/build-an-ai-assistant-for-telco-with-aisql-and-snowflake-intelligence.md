@@ -1470,12 +1470,19 @@ Finally, you deployed and explored the Snowflake Intelligence Agent—the "Telco
 
 ## Re-deploying / Reset
 
-Since the Git repo is in a separate database, you can easily reset:
+The Git repository stays in `TELCO_AI_LAB` when you reset the demo.
+
+> **Warning:** Confirm that the named agent and the `TELCO_OPERATIONS_AI` database belong only to this demo. Save anything you want to keep before dropping them. Leave `SNOWFLAKE_INTELLIGENCE` in place because other agents may use it.
 
 ```sql
--- Drop the main database (Git repo stays safe!)
+-- Use the role that created the Git repository in Step 2a
+USE ROLE ACCOUNTADMIN;
+
+-- Drop only this demo's agent
+DROP AGENT IF EXISTS SNOWFLAKE_INTELLIGENCE.AGENTS."Telco Operations AI Agent";
+
+-- Drop the demo database
 DROP DATABASE IF EXISTS TELCO_OPERATIONS_AI;
-DROP DATABASE IF EXISTS SNOWFLAKE_INTELLIGENCE;
 
 -- Fetch latest code
 ALTER GIT REPOSITORY TELCO_AI_LAB.GIT_REPOS.TELCO_AI_REPO FETCH;
