@@ -8,7 +8,6 @@ import snowflake.connector
 REQUIRED_SETTINGS = [
     "SNOWFLAKE_ACCOUNT",
     "SNOWFLAKE_USER",
-    "SNOWFLAKE_PASSWORD",
     "SNOWFLAKE_WAREHOUSE",
     "SNOWFLAKE_DATABASE",
     "SNOWFLAKE_SCHEMA",
@@ -18,14 +17,22 @@ missing = [name for name in REQUIRED_SETTINGS if not os.getenv(name)]
 if missing:
     raise SystemExit(f"Missing environment variables: {', '.join(missing)}")
 
+private_key_file = os.path.expanduser(
+    os.getenv("SNOWFLAKE_PRIVATE_KEY_FILE", "~/.snowflake/rsa_key.p8")
+)
+if not os.path.exists(private_key_file):
+    raise SystemExit(f"Private key not found: {private_key_file}")
+
 connection = snowflake.connector.connect(
     account=os.environ["SNOWFLAKE_ACCOUNT"],
     user=os.environ["SNOWFLAKE_USER"],
-    password=os.environ["SNOWFLAKE_PASSWORD"],
+    authenticator="SNOWFLAKE_JWT",
+    private_key_file=private_key_file,
     role=os.getenv("SNOWFLAKE_ROLE", "SYSADMIN"),
     warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
     database=os.environ["SNOWFLAKE_DATABASE"],
     schema=os.environ["SNOWFLAKE_SCHEMA"],
+    enable_server_session_keep_alive_auto_detection=False,
 )
 
 rows = [

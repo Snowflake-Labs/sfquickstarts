@@ -1,1 +1,1 @@
-snowflake-connector-python
+snowflake-connector-python>=5.4

@@ -2,8 +2,8 @@
 
 These files accompany the **Getting Started with Snowflake on Fly.io Sprites** guide.
 
-- `setup.sql` creates the demo warehouse, database, and schema.
+- `setup.sql` creates the demo warehouse, database, and schema, plus a `SPRITES_DEMO` service user that signs in with a key pair.
 - `snowflake_demo.py` creates and loads a demo table, queries it, and writes a JSON summary.
 - `requirements.txt` contains the Python dependency.
 
-Validated on 2026-12-10 with Python 3.14 and `snowflake-connector-python` 5.3.0 in a Fly.io Sprite. The connector installation and script syntax were tested; running the script requires your own Snowflake account credentials.
+Validated on 2026-12-22 in a Fly.io Sprite with Python 3.14.8 and `snowflake-connector-python` 5.4.0, against a Snowflake trial account using key-pair authentication.
