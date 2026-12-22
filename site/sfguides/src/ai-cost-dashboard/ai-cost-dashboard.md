@@ -106,7 +106,7 @@ Duration: 10
 Use a dedicated role with `CREATE DATABASE` and `EXECUTE TASK` on the account, access to the required `ACCOUNT_USAGE` views and `USAGE` on the warehouse. The initial 365-day load and both daily tasks use warehouse credits.
 
 1. Download [`setup.sql`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/setup.sql) from this guide's assets folder and open your copy in a text editor.
-2. Replace the `CREATE DATABASE IF NOT EXISTS` and `CREATE SCHEMA IF NOT EXISTS` lines at the top with this block. Select your setup role in the worksheet first.
+2. Replace the `CREATE DATABASE IF NOT EXISTS` and `CREATE SCHEMA IF NOT EXISTS` lines at the top with this block.
    ```sql
    USE WAREHOUSE {{WAREHOUSE}};
    CREATE DATABASE {{DATABASE}};
@@ -132,10 +132,10 @@ Use a dedicated role with `CREATE DATABASE` and `EXECUTE TASK` on the account, a
 
 > **Warning:** `setup.sql` uses `CREATE OR REPLACE` without database or schema names. In the wrong schema, it replaces any tables, procedures and tasks with the same names. Running it again also replaces the demo tables. To update data later, use the refresh procedures.
 
-1. Paste the edited script into a new Snowflake worksheet.
+1. Open a new Snowflake worksheet, select your setup role and paste the edited script.
 2. Run only the block you added, one statement at a time. Stop if any statement fails. If the database already exists, choose another name and replace it throughout the script.
 3. Confirm that the last statement returns your role, warehouse, new database and new schema.
-4. In the same worksheet, run the rest of the script, starting at `CREATE OR REPLACE TABLE CORTEX_AI_UNIFIED_COSTS`.
+4. In the same worksheet, select from `CREATE OR REPLACE TABLE CORTEX_AI_UNIFIED_COSTS` to the end of the script. Run only the selection. **Run All** would repeat the database creation step.
 
 ### Verify the setup
 
@@ -149,7 +149,7 @@ FROM {{DATABASE}}.{{SCHEMA}}.CREDIT_BASE_RATES;
 SHOW TASKS IN SCHEMA {{DATABASE}}.{{SCHEMA}};
 ```
 
-Expect four rate rows with your rates and discount. Both daily tasks should show `started`. Check that both initial refresh calls completed successfully. An account with no recorded usage can have an empty dashboard.
+Expect four rate rows with your rates and discount. Both daily tasks should show `started`. In Query History, confirm that `CALL REFRESH_CORTEX_AI_COSTS(365)` and `CALL REFRESH_USER_AI_COSTS(365)` both succeeded. An account with no recorded usage can have an empty dashboard.
 
 <!-- ------------------------ -->
 ## Setup: Deploy the Streamlit App
@@ -159,10 +159,9 @@ These steps continue the manual setup. `PUT` does not run in a Snowflake workshe
 
 1. Download [`streamlit_app.py`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/streamlit_app.py) and [`cortex_ai_costs_model.yaml`](https://github.com/Snowflake-Labs/sfquickstarts/blob/master/site/sfguides/src/ai-cost-dashboard/assets/cortex_ai_costs_model.yaml). Keep both file names.
 2. In `cortex_ai_costs_model.yaml`, replace every `{{DATABASE}}` and `{{SCHEMA}}` with the values you used in `setup.sql`. Search for `{{` and confirm there are no matches. `streamlit_app.py` needs no changes.
-3. Save the following SQL as `deploy.sql`. Replace the placeholders and both file paths, and use the same role as in the setup.
+3. Save the following SQL as `deploy.sql`. Replace the placeholders and both file paths.
 
 ```sql
-
 CREATE STAGE IF NOT EXISTS {{DATABASE}}.{{SCHEMA}}.STREAMLIT_STAGE;
 
 PUT file:///path/to/streamlit_app.py @{{DATABASE}}.{{SCHEMA}}.STREAMLIT_STAGE OVERWRITE=TRUE AUTO_COMPRESS=FALSE;
