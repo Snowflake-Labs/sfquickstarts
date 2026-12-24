@@ -155,7 +155,9 @@ SHOW TASKS IN SCHEMA {{DATABASE}}.{{SCHEMA}};
 
 Expect four rows. The two `AI_SERVICES` rows show the global and regional rates with your discount. The two `TRADITIONAL` rows show your current and historical rates with zero discount.
 
-Both daily tasks should show `started`. In Query History, confirm that `CALL REFRESH_CORTEX_AI_COSTS(365)` and `CALL REFRESH_USER_AI_COSTS(365)` both succeeded. An account with no recorded usage can have an empty dashboard.
+Both daily tasks should show `started`. In Query History, confirm that `CALL REFRESH_CORTEX_AI_COSTS(365)` and `CALL REFRESH_USER_AI_COSTS(365)` both succeeded. If execution stops at either call, the script may not create the upload stage or the two tasks. Check the error in Query History before continuing.
+
+An account with no recorded usage can have an empty dashboard.
 
 <!-- ------------------------ -->
 ## Setup: Deploy the Streamlit App
