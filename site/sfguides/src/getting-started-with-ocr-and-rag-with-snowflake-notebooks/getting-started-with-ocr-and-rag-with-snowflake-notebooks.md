@@ -34,7 +34,7 @@ A full-stack application that enables users to:
 ### Prerequisites
 - A Snowflake account in a [region that supports](https://docs.snowflake.com/en/user-guide/snowflake-cortex/model-availability) `e5-base-v2` for embeddings and `llama3.1-8b` for answers
 - Account must have these features enabled:
-  - [Snowflake Notebooks](https://docs.snowflake.com/en/user-guide/ui-snowsight/notebooks)
+  - Access to create [Legacy Notebooks](https://docs.snowflake.com/en/release-notes/bcr-bundles/un-bundled/bcr-disable-legacy-notebooks) for the `.ipynb` import. Accounts with no Legacy Notebook activity in the 60 days before November 1, 2026 can no longer create them. Creation ends for all accounts on April 30, 2027.
   - [Anaconda Packages](https://docs.snowflake.com/en/developer-guide/udf/python/udf-python-packages#using-third-party-packages-from-anaconda)
   - [Cortex LLM Functions](https://docs.snowflake.com/en/sql-reference/functions/complete-snowflake-cortex)
   - [Streamlit in Snowflake](https://docs.snowflake.com/en/developer-guide/streamlit/about-streamlit)
