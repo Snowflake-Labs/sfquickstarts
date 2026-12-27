@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(SCRIPTS), str(SCRIPTS / "deploy")]
 
 import resolve_context  # noqa: E402
 
-from lib import gh  # noqa: E402
+from lib import gh, gha  # noqa: E402
 
 BASE_REPO = "Snowflake-Labs/sfquickstarts"
 FORK_REPO = "contributor/sfquickstarts"
@@ -135,6 +137,47 @@ class ResolveContextTest(unittest.TestCase):
         result = resolve_context.find_pull_request(client, BASE_REPO, self.source())
 
         self.assertIsNone(result)
+
+    def outputs(self, entries: list[gh.Json]) -> dict[str, Any]:
+        client = mock.Mock()
+        client.paginate.side_effect = [[pull(1)], entries]
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": BASE_REPO}),
+            mock.patch.object(resolve_context, "load_event"),
+            mock.patch.object(resolve_context, "read_workflow_head", return_value=self.source()),
+            mock.patch.object(resolve_context, "read_artifact", return_value=(True, {})),
+            mock.patch.object(gh, "GitHub", return_value=client),
+            mock.patch.object(gha, "set_output") as plain,
+            mock.patch.object(gha, "set_json_output") as encoded,
+        ):
+            resolve_context.main()
+        return dict(call.args for call in plain.mock_calls + encoded.mock_calls)
+
+    def test_removed_only_paths_stay_relevant_but_stage_nothing(self) -> None:
+        paths = (
+            "site/sfguides/src/old-guide/old-guide.md",
+            "journeys/area/old-topic/old-topic.md",
+            "journeys/area/sidebar.json",
+        )
+        for path in paths:
+            with self.subTest(path=path):
+                outputs = self.outputs([{"filename": path, "status": "removed"}])
+                self.assertIs(outputs["has_relevant_changes"], True)
+                self.assertEqual(outputs["guide_count"], 0)
+                self.assertEqual(outputs["quickstart_names_json"], [])
+                self.assertIs(outputs["has_journey_guides"], False)
+                self.assertIs(outputs["has_sidebar_changes"], False)
+
+    def test_removed_file_does_not_hide_a_surviving_change(self) -> None:
+        folder = "site/sfguides/src/my-guide"
+        outputs = self.outputs(
+            [
+                {"filename": f"{folder}/assets/old.png", "status": "removed"},
+                {"filename": f"{folder}/assets/new.png", "status": "added"},
+            ]
+        )
+
+        self.assertEqual(outputs["quickstart_names_json"], [{"name": "my-guide", "language": "en"}])
 
 
 if __name__ == "__main__":

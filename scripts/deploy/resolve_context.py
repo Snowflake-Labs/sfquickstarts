@@ -168,14 +168,16 @@ def from_same_repo(pull: dict[str, Any], repo: str) -> bool:
     return isinstance(full_name, str) and full_name.casefold() == repo.casefold()
 
 
-def changed_paths(client: gh.GitHub, repo: str, number: int) -> list[str]:
-    """Return every path touched by the pull request."""
+def changed_paths(client: gh.GitHub, repo: str, number: int) -> tuple[list[str], list[str]]:
+    """Return the paths the pull request leaves in place, then those it removes."""
     entries = client.paginate(f"/repos/{repo}/pulls/{number}/files", {"per_page": 100})
-    return [
-        entry["filename"]
-        for entry in entries
-        if isinstance(entry, dict) and isinstance(entry.get("filename"), str)
-    ]
+    present: list[str] = []
+    removed: list[str] = []
+    for entry in entries:
+        if isinstance(entry, dict) and isinstance(entry.get("filename"), str):
+            bucket = removed if entry.get("status") == "removed" else present
+            bucket.append(entry["filename"])
+    return present, removed
 
 
 def _accept(path: str) -> str | None:
@@ -255,6 +257,11 @@ def classify(paths: list[str]) -> dict[str, Any]:
     }
 
 
+def has_content(work: dict[str, Any]) -> bool:
+    """Whether any classified path was a quickstart, sidebar or journey guide."""
+    return bool(work["quickstarts"] or work["sidebar_files"] or work["journey_guides"])
+
+
 def _language_map(data: dict[str, Any]) -> dict[str, str]:
     languages: dict[str, str] = {}
     entries = data.get("quickstart_names_json")
@@ -309,13 +316,12 @@ def read_artifact(artifact_dir: Path, head_sha: str) -> tuple[bool, dict[str, st
     return data.get("all_validations_passed") is True, _language_map(data)
 
 
-def emit(resolved: Resolved, work: dict[str, Any]) -> None:
+def emit(resolved: Resolved, work: dict[str, Any], *, relevant: bool) -> None:
     """Publish the resolved context as step outputs."""
     quickstarts = [
         {"name": name, "language": resolved.languages.get(name, validate.DEFAULT_LANGUAGE)}
         for name in work["quickstarts"]
     ]
-    relevant = bool(quickstarts or work["sidebar_files"] or work["journey_guides"])
 
     # Quickstarts and journey guides each cost a staging job, so the limit is on
     # the two together rather than on either list alone.
@@ -365,11 +371,15 @@ def main() -> int:
     client = gh.GitHub(os.environ.get("GITHUB_TOKEN", ""))
     pull = find_pull_request(client, repo, source)
     if pull is None:
-        emit(Resolved(None, source.sha, same_repo=False, passed=False, languages={}), empty)
+        unresolved = Resolved(None, source.sha, same_repo=False, passed=False, languages={})
+        emit(unresolved, empty, relevant=False)
         return 0
 
     number = validate.pr_number(pull["number"])
-    work = classify(changed_paths(client, repo, number))
+    present, removed = changed_paths(client, repo, number)
+    work = classify(present)
+    # Removed content is never staged, but the required status must still be written.
+    relevant = has_content(work) or has_content(classify(removed))
     passed, languages = read_artifact(artifact_dir, source.sha)
     resolved = Resolved(
         number,
@@ -378,7 +388,7 @@ def main() -> int:
         passed=passed,
         languages=languages,
     )
-    emit(resolved, work)
+    emit(resolved, work, relevant=relevant)
     return 0
 
 

@@ -75,12 +75,16 @@ def markdown_in(folder: Path, name: str) -> Path | None:
 
 
 def quickstart_names(changes: dict[str, Any]) -> list[str]:
-    """Return the guides this pull request touched, in a stable order."""
+    """Return the guides this pull request touched, in a stable order.
+
+    Any surviving file counts, not just markdown: the deploy side stages a guide
+    whose only change is an image, so it needs a payload here too.
+    """
     names = set()
-    for prefixed in changes.get("changed_markdown", []):
-        if not isinstance(prefixed, str):
+    for path in changes.get("changed_files", []):
+        if not isinstance(path, str):
             continue
-        folder = checks.folder_of(checks.display(prefixed))
+        folder = checks.folder_of(path)
         if folder is None:
             continue
         try:

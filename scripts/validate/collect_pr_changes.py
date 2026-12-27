@@ -54,6 +54,7 @@ class Changes:
     sidebar_files: list[str] = field(default_factory=list)
     journey_guides: list[dict[str, str]] = field(default_factory=list)
     has_quickstart_changes: bool = False
+    has_removed_content: bool = False
 
     @property
     def all_changed_files(self) -> list[str]:
@@ -71,7 +72,12 @@ class Changes:
 
     @property
     def relevant(self) -> bool:
-        return bool(self.has_quickstart_changes or self.sidebar_files or self.journey_guides)
+        return bool(
+            self.has_quickstart_changes
+            or self.sidebar_files
+            or self.journey_guides
+            or self.has_removed_content
+        )
 
 
 def _is_quickstart(path: str) -> bool:
@@ -99,8 +105,20 @@ def _journey_guide(path: str) -> dict[str, str] | None:
 
 
 def classify(entries: list[dict[str, Any]]) -> Changes:
-    """Group the pull request's files into the buckets each check needs."""
-    changes = Changes(files=entries)
+    """Group the pull request's files, keeping removed ones out of the work lists.
+
+    A removed file has nothing to stage, but still makes the pull request relevant.
+    """
+    changes = _group([entry for entry in entries if entry.get("status") != "removed"])
+    removed = _group([entry for entry in entries if entry.get("status") == "removed"])
+    changes.files = entries
+    changes.has_removed_content = removed.relevant
+    return changes
+
+
+def _group(entries: list[dict[str, Any]]) -> Changes:
+    """Sort files into the buckets each check needs."""
+    changes = Changes()
     guides: dict[str, str] = {}
 
     for entry in entries:
@@ -109,12 +127,11 @@ def classify(entries: list[dict[str, Any]]) -> Changes:
             continue
         if _is_quickstart(path):
             changes.has_quickstart_changes = True
-            if entry.get("status") != "removed":
-                changes.changed_files.append(path)
+            changes.changed_files.append(path)
             continue
         # Journey files are downloaded and validated like quickstart files, so the
         # staging step has them on disk and the content checks cover them too.
-        if _is_journey(path) and entry.get("status") != "removed":
+        if _is_journey(path):
             changes.changed_files.append(path)
         if path.startswith(JOURNEY_PREFIX) and path.endswith(".json"):
             changes.sidebar_files.append(path)
