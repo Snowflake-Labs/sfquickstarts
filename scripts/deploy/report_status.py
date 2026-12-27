@@ -50,16 +50,18 @@ def verdict() -> tuple[str, str]:
     if (os.environ.get("VALIDATIONS_PASSED") or "").strip() == "false":
         return "failure", "Validation failed; nothing was staged"
 
+    # The sidebar job still runs when bulk changes skip guide previews.
+    results = (os.environ.get("STAGE_RESULTS") or "").split()
+    for result, description in BLOCKING_RESULTS.items():
+        if result in results:
+            return "failure", description
+
     # Deliberately a success: skipping the previews on a bulk change is the intended
     # behaviour, and a required check that never passes would block the merge.
     if (os.environ.get("STAGE_GUIDES") or "").strip() == "false":
         count = (os.environ.get("GUIDE_COUNT") or "").strip() or "too many"
         return "success", f"Skipped: {count} guides changed, previews are not staged"
 
-    results = (os.environ.get("STAGE_RESULTS") or "").split()
-    for result, description in BLOCKING_RESULTS.items():
-        if result in results:
-            return "failure", description
     staged = "success" in results
     return "success", "Staged to AEM" if staged else "No guide content to stage"
 
