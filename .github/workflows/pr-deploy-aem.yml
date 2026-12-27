@@ -437,7 +437,10 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           HEAD_SHA: ${{ needs.resolve_context.outputs.head_sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          VALIDATIONS_PASSED: ${{ needs.resolve_context.outputs.all_validations_passed }}
+          # Payload preparation can fail after the validation verdict was saved.
+          VALIDATIONS_PASSED: >-
+            ${{ github.event.workflow_run.conclusion == 'success' &&
+                needs.resolve_context.outputs.all_validations_passed == 'true' }}
           STAGE_GUIDES: ${{ needs.resolve_context.outputs.stage_guides }}
           GUIDE_COUNT: ${{ needs.resolve_context.outputs.guide_count }}
           STAGE_RESULTS: >-
