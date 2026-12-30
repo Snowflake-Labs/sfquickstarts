@@ -690,7 +690,7 @@ GRANT USAGE ON PROCEDURE SP_CC_DELETE_AI_BUDGET(VARCHAR) TO ROLE __APP_ROLE__;
 -- ---------------------------------------------------------------------------
 -- 4. INCREMENTAL REFRESH TASK
 -- ---------------------------------------------------------------------------
--- Merges new data from ACCOUNT_USAGE into pre-aggregated summary tables.
+-- Recomputes the latest days from ACCOUNT_USAGE into pre-aggregated summary tables.
 -- Runs every 30 minutes. Uses USAGE_TIME from source views.
 -- Joins with USERS view to get USER_NAME from USER_ID.
 -- Cohort resolution: joins CC_CREDIT_CONFIG to map user→cohort role.
@@ -751,7 +751,8 @@ BEGIN
     -- First day to recompute: the day before the last refresh (or 90 days ago
     -- for first run). The MERGEs below replace a day's or hour's totals, so they
     -- must read whole days, filtered by the same expression as USAGE_DATE.
-    -- The extra day picks up ACCOUNT_USAGE rows that arrive late.
+    -- The extra day picks up ACCOUNT_USAGE rows that arrive late. The second,
+    -- plain bound on the raw timestamp only lets Snowflake skip old data.
     SELECT COALESCE(DATEADD('day', -1, MAX(REFRESHED_AT)),
                     DATEADD('day', -90, CURRENT_TIMESTAMP()))::DATE
     INTO v_refresh_from
@@ -796,6 +797,7 @@ BEGIN
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = u.NAME
         LEFT JOIN LATERAL FLATTEN(INPUT => h.CREDITS_GRANULAR, OUTER => TRUE) f
         WHERE DATE_TRUNC('day', h.USAGE_TIME)::DATE >= :v_refresh_from
+          AND h.USAGE_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 4, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -837,6 +839,7 @@ BEGIN
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = u.NAME
         LEFT JOIN LATERAL FLATTEN(INPUT => h.CREDITS_GRANULAR, OUTER => TRUE) f
         WHERE DATE_TRUNC('day', h.USAGE_TIME)::DATE >= :v_refresh_from
+          AND h.USAGE_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 4, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -878,6 +881,7 @@ BEGIN
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = u.NAME
         LEFT JOIN LATERAL FLATTEN(INPUT => h.CREDITS_GRANULAR, OUTER => TRUE) f
         WHERE DATE_TRUNC('day', h.USAGE_TIME)::DATE >= :v_refresh_from
+          AND h.USAGE_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 4, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -912,6 +916,7 @@ BEGIN
         FROM SNOWFLAKE.ACCOUNT_USAGE.CORTEX_ANALYST_USAGE_HISTORY h
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = h.USERNAME
         WHERE DATE_TRUNC('day', h.START_TIME)::DATE >= :v_refresh_from
+          AND h.START_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 4, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -947,6 +952,7 @@ BEGIN
         JOIN SNOWFLAKE.ACCOUNT_USAGE.USERS u ON h.USER_ID = u.USER_ID
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = u.NAME
         WHERE DATE_TRUNC('day', h.START_TIME)::DATE >= :v_refresh_from
+          AND h.START_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 4, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -981,6 +987,7 @@ BEGIN
         FROM SNOWFLAKE.ACCOUNT_USAGE.SNOWFLAKE_INTELLIGENCE_USAGE_HISTORY h
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = h.USER_NAME
         WHERE DATE_TRUNC('day', h.START_TIME)::DATE >= :v_refresh_from
+          AND h.START_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 4, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -1015,6 +1022,7 @@ BEGIN
         JOIN SNOWFLAKE.ACCOUNT_USAGE.USERS u ON h.USER_ID = u.USER_ID
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = u.NAME
         WHERE DATE_TRUNC('day', h.USAGE_TIME)::DATE >= :v_refresh_from
+          AND h.USAGE_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 3, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -1047,6 +1055,7 @@ BEGIN
         JOIN SNOWFLAKE.ACCOUNT_USAGE.USERS u ON h.USER_ID = u.USER_ID
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = u.NAME
         WHERE DATE_TRUNC('day', h.USAGE_TIME)::DATE >= :v_refresh_from
+          AND h.USAGE_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 3, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -1079,6 +1088,7 @@ BEGIN
         JOIN SNOWFLAKE.ACCOUNT_USAGE.USERS u ON h.USER_ID = u.USER_ID
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = u.NAME
         WHERE DATE_TRUNC('day', h.USAGE_TIME)::DATE >= :v_refresh_from
+          AND h.USAGE_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 3, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -1110,6 +1120,7 @@ BEGIN
         FROM SNOWFLAKE.ACCOUNT_USAGE.CORTEX_ANALYST_USAGE_HISTORY h
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = h.USERNAME
         WHERE DATE_TRUNC('day', h.START_TIME)::DATE >= :v_refresh_from
+          AND h.START_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 3, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -1142,6 +1153,7 @@ BEGIN
         JOIN SNOWFLAKE.ACCOUNT_USAGE.USERS u ON h.USER_ID = u.USER_ID
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = u.NAME
         WHERE DATE_TRUNC('day', h.START_TIME)::DATE >= :v_refresh_from
+          AND h.START_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 3, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
@@ -1173,6 +1185,7 @@ BEGIN
         FROM SNOWFLAKE.ACCOUNT_USAGE.SNOWFLAKE_INTELLIGENCE_USAGE_HISTORY h
         LEFT JOIN CC_TEMP_USER_COHORT uc ON uc.USER_NAME = h.USER_NAME
         WHERE DATE_TRUNC('day', h.START_TIME)::DATE >= :v_refresh_from
+          AND h.START_TIME >= DATEADD('day', -1, :v_refresh_from)
         GROUP BY 1, 2, 3, 5
     ) src
     ON tgt.USAGE_DATE = src.USAGE_DATE
