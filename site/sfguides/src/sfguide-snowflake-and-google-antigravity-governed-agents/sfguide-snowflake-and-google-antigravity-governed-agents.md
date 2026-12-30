@@ -48,7 +48,7 @@ The data is synthetic: an outdoor retailer with orders, returns and tickets, and
 - How to run Antigravity SDK agents on Snowflake Cortex AI without API keys
 
 ### What You'll Need
-- The project code: [sfguide-snowflake-and-google-antigravity-governed-agents-code.zip](assets/sfguide-snowflake-and-google-antigravity-governed-agents-code.zip) (the app, MCP server, agent team and SQL scripts)
+- The project code: [sfguide-snowflake-and-google-antigravity-governed-agents-code.zip](https://github.com/Snowflake-Labs/sfquickstarts/raw/master/site/sfguides/src/sfguide-snowflake-and-google-antigravity-governed-agents/assets/sfguide-snowflake-and-google-antigravity-governed-agents-code.zip) (the app, MCP server, agent team and SQL scripts)
 - [Snowflake CLI](https://docs.snowflake.com/en/developer-guide/snowflake-cli/index) with a connection to your account
 - Python 3.11+ (only to run anything locally)
 - Optional: the Google Antigravity app, to connect from a laptop
@@ -258,7 +258,7 @@ final = await ask(orchestrator, f"Question: {question}\n\nAnalyst notes:\n{...}\
 <!-- ------------------------ -->
 ## Download the Code
 
-Download [sfguide-snowflake-and-google-antigravity-governed-agents-code.zip](assets/sfguide-snowflake-and-google-antigravity-governed-agents-code.zip) and unzip it. Every command in this guide runs from the `sfguide-snowflake-and-google-antigravity-governed-agents` folder it creates:
+Download [sfguide-snowflake-and-google-antigravity-governed-agents-code.zip](https://github.com/Snowflake-Labs/sfquickstarts/raw/master/site/sfguides/src/sfguide-snowflake-and-google-antigravity-governed-agents/assets/sfguide-snowflake-and-google-antigravity-governed-agents-code.zip) and unzip it. Every command in this guide runs from the `sfguide-snowflake-and-google-antigravity-governed-agents` folder it creates:
 
 ```bash
 unzip sfguide-snowflake-and-google-antigravity-governed-agents-code.zip
