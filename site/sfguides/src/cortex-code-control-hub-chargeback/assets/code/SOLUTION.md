@@ -102,7 +102,7 @@ App Tables (pre-aggregated, fast reads)
 **Performance design decisions:**
 - All dashboard queries hit pre-aggregated tables, never ACCOUNT_USAGE directly
 - `USAGE_CACHE_TTL = 300s` on all data reads (Streamlit `@st.cache_data`)
-- Incremental MERGE uses watermark (`MAX(REFRESHED_AT)`) — only processes new rows
+- Incremental MERGE uses watermark (`MAX(REFRESHED_AT)`) — recomputes whole days from the day before it, because each MERGE replaces a day's totals
 - LATERAL FLATTEN on `CREDITS_GRANULAR` extracts per-model breakdown at ETL time
 - Hourly summary table enables EWMA trend prediction without re-scanning raw data
 
@@ -288,7 +288,7 @@ All SPs are `EXECUTE AS OWNER` (CC_SP_OWNER_ROLE). Input validation inside each 
 
 ### Performance
 - **Dashboard latency:** All reads from pre-aggregated tables with 5-min cache. No ACCOUNT_USAGE queries at render time. Expected < 2s page loads.
-- **Incremental refresh:** MERGE uses watermark — scans only new rows since last refresh. Full backfill only on first run (30 days).
+- **Incremental refresh:** MERGE uses watermark — recomputes only the last one to two days. Full backfill only on first run (90 days).
 - **LATERAL FLATTEN:** Extracts per-model credits at ETL time, not at query time. Model breakdown pie chart is a simple GROUP BY on summary table.
 - **Cohort resolution in ETL:** User → cohort mapping resolved during refresh task via GRANTS_TO_USERS join. Dashboard queries just filter on COHORT_ROLE column.
 
